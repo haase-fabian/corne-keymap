@@ -47,7 +47,7 @@ enum custom_keycodes {
     CS_VALD,
     CS_RGBN,
     CS_RGBT,
-    
+
     CLOCKUP,
     CLOCKDN,
     CLOCKNX,
@@ -119,13 +119,13 @@ enum custom_keycodes {
 // Alt layout home row mods
 #define MTA_N LGUI_T(KC_N)
 #define MTA_R LALT_T(KC_R)
-#define MTA_T LCTL_T(KC_T)
-#define MTA_S LSFT_T(KC_S)
+#define MTA_T LSFT_T(KC_T)
+#define MTA_S LCTL_T(KC_S)
 
-#define MTA_H RSFT_T(KC_H)
-#define MTA_E RCTL_T(KC_E)
-#define MTA_I LALT_T(KC_I)
-#define MTA_A RGUI_T(KC_A)
+#define MTA_H RCTL_T(KC_H)
+#define MTA_A RSFT_T(KC_A)
+#define MTA_E LALT_T(KC_E)
+#define MTA_I RGUI_T(KC_I)
 
 // Symbol home row mods
 #define MT_EXLM LT(0,CS_EXLM)
@@ -209,11 +209,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_BASE] = LAYOUT( //1
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-           KC_ESC,    KC_Z,    KC_L,    KC_D,    KC_C,    KC_B,                         KC_J,    KC_F,    KC_O,    KC_U, KC_SCLN, CS_HASH,
+           KC_ESC,    KC_B,    KC_L,    KC_D,    KC_W,    KC_Z,                      KC_SCLN,    KC_F,    KC_O,    KC_U,    KC_J, CS_HASH,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          TABLSFT,   MTA_N,   MTA_R,   MTA_T,   MTA_S,    KC_G,                         KC_Y,   MTA_H,   MTA_E,   MTA_I,   MTA_A, TABRSFT,
+          TABLSFT,   MTA_N,   MTA_R,   MTA_T,   MTA_S,    KC_G,                         KC_Y,   MTA_H,   MTA_A,   MTA_E,   MTA_I, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_W,    KC_V,                         KC_K,    KC_P, KC_QUOT, COM_DOT, QUE_EXL, NEWSENT,
+          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_C,    KC_V,                         KC_K,    KC_P, KC_QUOT, COM_DOT, QUE_EXL, NEWSENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                                CS_LT3,  CS_LT2,  CS_LT1,     CS_RT1,  CS_RT2,  CS_RT3
                                           //`--------------------------'  `--------------------------'
@@ -326,7 +326,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                               _______, _______, _______,    _______,   KC_P0, _______
                                           //`--------------------------'  `--------------------------'
     ),
-    
+
     [_UTILITY] = LAYOUT( //12
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
            ALTTAB, CLOCKUP, CS_VALD, CS_VOLU, CS_VALU, OLEDSAV,                      CS_RGBN,   KC_F7,   KC_F8,   KC_F9,  KC_F10, CS_BOOT,
@@ -362,7 +362,7 @@ uint8_t time_setting = 0;
 uint8_t min = 0;
 uint8_t hrs = 0;
 uint8_t sec = 0;
- 
+
 // uint8_t t_min = 0;
 // uint8_t t_hrs = 0;
 // uint8_t t_sec = 0;
@@ -597,7 +597,7 @@ uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
         case CS_RT1:
         case CS_RT2:
         case CS_RT3:
-        
+
         case CS_AL1:
         case CS_AL2:
         case CS_AL3:
@@ -625,7 +625,7 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
         case CS_LT3:
         case CS_LT2:
         case CS_LT1:
-        
+
         case CS_RT1:
         case CS_RT2:
         case CS_RT3:
@@ -665,11 +665,11 @@ bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
         case CS_RT1:
         // case CS_RT2:
         case CS_RT3:
- 
+
         // case CS_AL1:
         case CS_AL2:
         case CS_AL3:
-        
+
         case TABLSFT:
         case TABRSFT:
             // Immediately select the hold action when another key is pressed.
@@ -697,7 +697,7 @@ uint16_t achordion_timeout(uint16_t tap_hold_keycode) {
         // case CS_AL1:
         case CS_AL2:
         case CS_AL3:
-        
+
         case CS_BOOT:
         case TABLSFT:
         case TABRSFT:
@@ -908,11 +908,11 @@ combo_t key_combos[] = {
     [SPC_3]         = COMBO(spc_3,          MS_BTN4),
     [SPC_2]         = COMBO(spc_2,          DELWORD),
     [SPC_1]         = COMBO(spc_1,          MS_BTN5),
-    
+
     [BSPC_1]        = COMBO(bspc_1,         SPC_UP),
     [BSPC_2]        = COMBO(bspc_2,         JOIN),
     [BSPC_3]        = COMBO(bspc_3,         SPC_DN),
-    
+
     [L_EXPONENT]    = COMBO(l_exponent,     CS_CIRC),
     [L_COMMA]       = COMBO(l_comma,        CS_COMM),
     [L_DOT]         = COMBO(l_dot,          CS_DOT),
@@ -921,10 +921,10 @@ combo_t key_combos[] = {
     [L_EQUALS]      = COMBO(l_equals,       CS_EQL),
     [L_PLUS]        = COMBO(l_plus,         CS_PLUS),
     [L_MINUS]       = COMBO(l_minus,        CS_MINS),
-    
+
     [AMPERSAND]     = COMBO(ampersand,      CS_AMPR),
     [COLON]         = COMBO(colon,          CS_COLN),
-    
+
     [R_EXPONENT]    = COMBO(r_exponent,     CS_CIRC),
     [R_COMMA]       = COMBO(r_comma,        CS_COMM),
     [R_DOT]         = COMBO(r_dot,          CS_DOT),
@@ -985,7 +985,7 @@ uint16_t get_combo_term(uint16_t index, combo_t *combo) {
         case BSPC_1:
         case BSPC_2:
         case BSPC_3:
-        
+
         case L_NEW:
         case R_NEW:
 
@@ -1043,7 +1043,7 @@ bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode
         case AMPERSAND:
         case COLON:
         case L_NEW:
-            if (layer_state_is(_EDIT)) { 
+            if (layer_state_is(_EDIT)) {
                 return false;
             }
 
@@ -1203,7 +1203,7 @@ bool process_key_tracking(uint16_t keycode, keyrecord_t* record) {
         }
         return true;
     }
-    
+
     // Reset rollback counter and recorded key on any other keypress
     if (!(is_bspc(keycode) || is_spc(keycode) || is_alpha(keycode) || is_hrm(keycode) || is_magic(keycode) || keycode == KC_LSFT)) {
         if (record->event.pressed) {
@@ -1244,7 +1244,7 @@ bool process_magic(uint16_t keycode, keyrecord_t* record) {
             }
 
             magic_override = true;
-            
+
             switch (last_key) {
                 // Left hand keys
                 case KC_Z: tap_code(KC_N); update_last_key(KC_N); break;
@@ -1643,9 +1643,6 @@ void render_clock(uint8_t shift, uint8_t line) {
     char time_str[8];
 
     // time_str[8] = '\0';
-    time_str[7] = '0' + sec % 10;
-    time_str[6] = '0' + sec / 10;
-    time_str[5] = ':';
     time_str[4] = '0' + min % 10;
     time_str[3] = '0' + min / 10;
     time_str[2] = ':';
@@ -2368,7 +2365,7 @@ bool wpm_keycode_user(uint16_t keycode) {
     } else if (keycode > 0xFF) {
         keycode = 0;
     }
-    
+
     switch (keycode) {
         case KC_A ... KC_0:
         case KC_TAB ... KC_NUBS:
@@ -2391,7 +2388,7 @@ void render_wpm(void) {
     render_str[2] = '0' + n % 10;
     render_str[1] = '0' + (n /= 10) % 10;
     render_str[0] = '0' + n / 10;
-    
+
     oled_write_P(PSTR("WPM: "), false);
     oled_write(render_str, false);
 }
@@ -2463,7 +2460,7 @@ void render_draw(void) {
     if (sync_data.oled_timeout_sync || sync_data.oled_disable_sync) {
         return;
     }
-    
+
     anim_timer = timer_elapsed(render_timer);
     if (anim_timer < 150) {
         show_text ? render_text_major() : render_logo_major();
@@ -2518,58 +2515,58 @@ void render_draw(void) {
 
 
 void render_linebreak(void) {
-    oled_write_P(PSTR("__________"), false);
+    oled_write_P(PSTR("_____"), false);
 }
 
 void render_mode(void) {
     if (IS_LAYER_ON(_TOUHOU)) {
-        oled_write_P(PSTR(" Touhou\n"), false);
+        oled_write_P(PSTR("Touho"), false);
     } else if (IS_LAYER_ON(_NUMPAD)) {
-        oled_write_P(PSTR(" Numpad\n"), false);
+        oled_write_P(PSTR("Numpa"), false);
     } else if (IS_LAYER_ON(_MOUSE)) {
-        oled_write_P(PSTR(" Mouse\n"), false);
+        oled_write_P(PSTR("Mouse"), false);
     } else if (IS_LAYER_ON(_STENO)) {
-        oled_write_P(PSTR(" Steno.\n"), false);
+        oled_write_P(PSTR("Steno"), false);
     } else if (IS_LAYER_ON(_QWERTY)) {
-        oled_write_P(PSTR(" QWERTY\n"), false);
+        oled_write_P(PSTR("QWERY"), false);
     } else if (IS_LAYER_ON(_BASE)) {
-        oled_write_P(PSTR(" Base\n"), false);
+        oled_write_P(PSTR("Base "), false);
     } else {
-        oled_write_P(PSTR(" Basic\n"), false);
+        oled_write_P(PSTR("Basic"), false);
     }
 }
 
 void render_layer(void) {
     if (IS_LAYER_ON(_DATA)) {
-        oled_write_P(PSTR(">Data\n"), false);
+        oled_write_P(PSTR(">Data"), false);
     } else {
-        oled_write_P(PSTR(" Data\n"), false);
+        oled_write_P(PSTR(" Data"), false);
     }
     if (IS_LAYER_ON(_SYMBOL)) {
-        oled_write_P(PSTR(">Symbol\n"), false);
+        oled_write_P(PSTR(">Symb"), false);
     } else {
-        oled_write_P(PSTR(" Symbol\n"), false);
+        oled_write_P(PSTR(" Symb"), false);
     }
     if (IS_LAYER_ON(_PROGRAM)) {
-        oled_write_P(PSTR(">Program\n"), false);
+        oled_write_P(PSTR(">Prog"), false);
     } else {
-        oled_write_P(PSTR(" Program\n"), false);
+        oled_write_P(PSTR(" Prog"), false);
     }
     if (IS_LAYER_ON(_EDIT)) {
-        oled_write_P(PSTR(">Edit\n"), false);
+        oled_write_P(PSTR(">Edit"), false);
     } else {
-        oled_write_P(PSTR(" Edit\n"), false);
+        oled_write_P(PSTR(" Edit"), false);
     }
     // if (IS_LAYER_ON(_MOUSE) || IS_LAYER_ON(_MOUSE_BTN)) {
     if (IS_LAYER_ON(_MOUSE)) {
-        oled_write_P(PSTR(">Mouse\n"), false);
+        oled_write_P(PSTR(">Mous"), false);
     } else {
-        oled_write_P(PSTR(" Mouse\n"), false);
+        oled_write_P(PSTR(" Mous"), false);
     }
     if (IS_LAYER_ON(_UTILITY)) {
-        oled_write_P(PSTR(">Utility\n"), false);
+        oled_write_P(PSTR(">Util"), false);
     } else {
-        oled_write_P(PSTR(" Utility\n"), false);
+        oled_write_P(PSTR(" Util"), false);
     }
 }
 
@@ -2604,7 +2601,7 @@ void render_locking_key_state(led_t led_usb_state) {
     } else {
         oled_write_char(196,false);
     }
-    
+
     if (led_usb_state.scroll_lock) {
         oled_write_char(209,false);
         oled_write_char(210,false);
@@ -2626,7 +2623,7 @@ void render_locking_key_state(led_t led_usb_state) {
         oled_write_char(199,false);
         oled_write_char(200,false);
     }
-    
+
     if (led_usb_state.num_lock) {
         oled_write_char(215,false);
         oled_write_char(216,false);
@@ -2754,14 +2751,14 @@ void render_layout(void) {
 void render_status(void) {
     if (menu == 0) {
         oled_set_cursor(0,3);
-        oled_write_ln_P(PSTR("Layer:"), false); // 1
+        oled_write_P(PSTR("Layr:"), false); // 1
         render_layer(); // 7
     } else if (menu == 1) {
         render_layout();
     }
-    
+
     oled_set_cursor(0,0);
-    oled_write_ln_P(PSTR("Mode:"), false); // 1
+    oled_write_P(PSTR("Mode:"), false); // 1
     render_mode(); // 1
 
     render_linebreak(); // 1
@@ -2776,11 +2773,11 @@ void render_status(void) {
 
     render_locking_key_state(host_keyboard_led_state()); // 1
     render_modifier_state(14); // 2
-    render_clock(1,11); // 1 (3)
+    render_clock(0,11); // 1 (3)
 }
 
 oled_rotation_t oled_init_user(oled_rotation_t rotation) {
-    return OLED_ROTATION_0;
+    return OLED_ROTATION_270;
 }
 
 bool oled_task_user(void) {
@@ -2865,7 +2862,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
         }
     }
 
-    
+
     // if (get_mods() == 0) {
     //     rgb_matrix_sethsv_noeeprom(255,255,225);
     // } else {
@@ -2923,7 +2920,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     return false;
 }
 //     ,-----------------------.
-//      36, 37, 44, 45, 50, 51, 
+//      36, 37, 44, 45, 50, 51,
 //     |---+---+---+---+---+---|
 //      35, 38, 43, 46, 49, 52,
 //     |---+---+---+---+---+---|
@@ -2949,7 +2946,7 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 }
 
 // =============================================================================
-// 
+//
 // =============================================================================
 
 void keyboard_post_init_user(void) {
@@ -2981,12 +2978,12 @@ void housekeeping_task_user(void) {
             }
         }
     } else { // slave side
-        if (sync_data.static_display_sync) { 
+        if (sync_data.static_display_sync) {
             oled_write_raw_P(static_left, frame_size);
         } else {
             // render_draw();
         }
-        if (sync_data.oled_timeout_sync || sync_data.oled_disable_sync) { 
+        if (sync_data.oled_timeout_sync || sync_data.oled_disable_sync) {
             oled_off();
         } else {
             oled_on();

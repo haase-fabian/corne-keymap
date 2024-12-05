@@ -28,14 +28,13 @@ timeout managed manually in keymap instead.
 */
 
 // #define OLED_UPDATE_INTERVAL 25
-
 //#define USE_MATRIX_I2C
-#define OLED_DISPLAY_64X128
+//#define OLED_DISPLAY_128x32
 // #define OLED_COLUMN_OFFSET 1
 
 
-// #define MASTER_LEFT
-#define MASTER_RIGHT
+#define MASTER_LEFT
+// #define MASTER_RIGHT
 // #define EE_HANDS
 
 //#define QUICK_TAP_TERM 0
@@ -54,13 +53,13 @@ timeout managed manually in keymap instead.
     // #define RGB_MATRIX_DEFAULT_MODE RGB_MATRIX_SOLID_REACTIVE
     #define RGB_MATRIX_TIMEOUT 900000
     #define RGB_MATRIX_SLEEP
-    
+
     #define ENABLE_RGB_MATRIX_RAINBOW_MOVING_CHEVRON
     #define ENABLE_RGB_MATRIX_RAINBOW_PINWHEELS
     #define ENABLE_RGB_MATRIX_TYPING_HEATMAP
     #define ENABLE_RGB_MATRIX_SOLID_REACTIVE
     #define ENABLE_RGB_MATRIX_MULTISPLASH
-    
+
     #define RGB_MATRIX_SOLID_REACTIVE_GRADIENT_MODE
 #endif
 
@@ -114,7 +113,7 @@ timeout managed manually in keymap instead.
 // #define AUTO_SHIFT_NO_SETUP
 
 // Auto Shift for modtaps
-// #define RETRO_SHIFT 500 
+// #define RETRO_SHIFT 500
 
 // Mouse key speed and acceleration.
 #define MK_COMBINED
