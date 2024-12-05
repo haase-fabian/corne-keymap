@@ -41,7 +41,7 @@ enum custom_keycodes {
     SELLEFT,
     SELECT,
     SELRGHT,
-    
+
     SELUP,
     SELDOWN,
 
@@ -119,7 +119,7 @@ enum custom_keycodes {
     WORDBRC,
 
     WRAPBRC,
-    
+
     SPC_DN,
     JOIN,
     SPC_UP,
@@ -857,12 +857,12 @@ uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
         case CS_RT1:
         case CS_RT2:
         case CS_RT3:
-        
+
         case CS_AL1:
         case CS_AL2:
         case CS_AL3:
         case CS_AL4:
-        
+
         case TABLSFT:
         case TABRSFT:
             return 0;
@@ -881,7 +881,7 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
         case CS_LT3:
         case CS_LT2:
         case CS_LT1:
-        
+
         case CS_RT1:
         case CS_RT2:
         case CS_RT3:
@@ -936,12 +936,12 @@ bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
         case CS_RT1:
         // case CS_RT2:
         case CS_RT3:
- 
+
         // case CS_AL1:
         // case CS_AL2:
         // case CS_AL3:
         // case CS_AL4:
-        
+
         case TABLSFT:
         case TABRSFT:
             // Immediately select the hold action when another key is pressed.
@@ -980,7 +980,7 @@ bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t* tap_hold_record,
         case TABLSFT:
         case TABRSFT:
             return true;
-            
+
         case CS_LT2:
             if (chordal_hold_handedness(other_record->event.key) == 'R' && (other_record->event.key.col == 1 || other_record->event.key.col == 2)) {
                 return false;
@@ -1195,10 +1195,10 @@ combo_t key_combos[] = {
     [L_EQUALS]      = COMBO(l_equals,       CS_EQL),
     [L_PLUS]        = COMBO(l_plus,         CS_PLUS),
     [L_MINUS]       = COMBO(l_minus,        CS_MINS),
-    
+
     [AMPERSAND]     = COMBO(ampersand,      CS_AMPR),
     [COLON]         = COMBO(colon,          CS_COLN),
-    
+
     [R_EXPONENT]    = COMBO(r_exponent,     CS_CIRC),
     [R_COMMA]       = COMBO(r_comma,        CS_COMM),
     [R_DOT]         = COMBO(r_dot,          CS_DOT),
@@ -1316,7 +1316,7 @@ bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode
         case AMPERSAND:
         case COLON:
         case L_NEW:
-            if (layer_state_is(_EDIT)) { 
+            if (layer_state_is(_EDIT)) {
                 return false;
             }
 
@@ -1363,7 +1363,7 @@ uint16_t separator_map(uint16_t keycode) {
         case CS_MINS:
             return KC_MINS;
 
-        case CS_DOT: 
+        case CS_DOT:
             return KC_DOT;
 
         case CS_SLSH:
@@ -1409,7 +1409,7 @@ bool process_case_capture(uint16_t keycode) {
         case KC_RSFT:
             unregister_mods(MOD_BIT(KC_RSFT));
             set_oneshot_mods(MOD_BIT(KC_RSFT));
-            
+
         case KC_LSFT:
             unregister_mods(MOD_BIT(KC_LSFT));
 
@@ -1477,7 +1477,7 @@ bool process_case_lock(uint16_t keycode, keyrecord_t* record) {
                     // dprintf("separator distance = %d\n", separator_distance);
                 }
                 return true;
-                
+
             case CS_LT2:
             case CS_RT2:
                 if (record->tap.count) {
@@ -1679,7 +1679,7 @@ bool process_edit_controls(uint16_t keycode, keyrecord_t* record) {
         edit_clip = false;
     }
     if (get_highest_layer(layer_state) != _EDIT
-     && get_highest_layer(layer_state) != _EDIT_OVERLAY 
+     && get_highest_layer(layer_state) != _EDIT_OVERLAY
      && get_highest_layer(layer_state) != _DATA_OVERLAY) {
         return true;
     }
@@ -1930,7 +1930,7 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
             }
             break;
 
-        case CY_COMP: 
+        case CY_COMP:
             if (record->event.pressed) {
                 switch (comp_macro_state) {
                     case 0: {
@@ -2141,7 +2141,7 @@ bool process_key_tracking(uint16_t keycode, keyrecord_t* record) {
         }
         return true;
     }
-    
+
     // Handle tap action of Tab-Shift keys
     if (keycode == TABLSFT || keycode == TABRSFT) {
         if (record->tap.count && record->event.pressed) {
@@ -2691,9 +2691,6 @@ void render_clock(uint8_t shift, uint8_t line) {
     char time_str[8];
 
     // time_str[8] = '\0';
-    time_str[7] = '0' + sec % 10;
-    time_str[6] = '0' + sec / 10;
-    time_str[5] = ':';
     time_str[4] = '0' + min % 10;
     time_str[3] = '0' + min / 10;
     time_str[2] = ':';
@@ -3195,7 +3192,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
                     tap_code(KC_SPC);
                     tap_code16(KC_AMPR);
                     tap_code(KC_SPC);
-                    
+
                 } else if (shifted()) {
                     del_mods(MOD_MASK_CSAG);
                     tap_code16(KC_AMPR);
@@ -3222,7 +3219,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
                     tap_code(KC_SPC);
                     tap_code16(LSFT(KC_NUBS));
                     tap_code(KC_SPC);
-                    
+
                 } else if (shifted()) {
                     del_mods(MOD_MASK_CSAG);
                     tap_code16(LSFT(KC_NUBS));
@@ -3525,7 +3522,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
             }
             return false;
 
-            
+
         case RG_UNDS:
             if (record->tap.count && record->event.pressed) {
                 const uint8_t mods = get_mods();
@@ -3610,7 +3607,7 @@ bool wpm_keycode_user(uint16_t keycode) {
     } else if (keycode > 0xFF) {
         keycode = 0;
     }
-    
+
     switch (keycode) {
         case KC_A ... KC_0:
         case KC_TAB ... KC_NUBS:
@@ -3633,7 +3630,7 @@ void render_wpm(void) {
     render_str[2] = '0' + n % 10;
     render_str[1] = '0' + (n /= 10) % 10;
     render_str[0] = '0' + n / 10;
-    
+
     oled_write_P(PSTR("WPM: "), false);
     oled_write(render_str, false);
 }
@@ -3707,7 +3704,7 @@ void render_draw(void) {
     if (sync_data.oled_timeout_sync || sync_data.oled_disable_sync) {
         return;
     }
-    
+
     anim_timer = timer_elapsed(render_timer);
     if (anim_timer < 150) {
         show_text ? render_text_major() : render_logo_major();
@@ -3759,24 +3756,24 @@ void render_draw(void) {
 
 
 void render_linebreak(void) {
-    oled_write_P(PSTR("__________"), false);
+    oled_write_P(PSTR("_____"), false);
 }
 
 void render_mode(void) {
     if (IS_LAYER_ON(_MOUSE)) {
-        oled_write_P(PSTR(" Mouse\n"), false);
+        oled_write_P(PSTR("Mouse\n"), false);
     } else if (IS_LAYER_ON(_TOUHOU)) {
-        oled_write_P(PSTR(" Touhou\n"), false);
+        oled_write_P(PSTR("Touhou\n"), false);
     } else if (IS_LAYER_ON(_NUMPAD)) {
-        oled_write_P(PSTR(" Numpad\n"), false);
+        oled_write_P(PSTR("Numpad\n"), false);
     } else if (IS_LAYER_ON(_STENO)) {
-        oled_write_P(PSTR(" Steno.\n"), false);
+        oled_write_P(PSTR("Steno\n"), false);
     } else if (IS_LAYER_ON(_QWERTY)) {
-        oled_write_P(PSTR(" QWERTY\n"), false);
+        oled_write_P(PSTR("QWERY\n"), false);
     } else if (IS_LAYER_ON(_BASE)) {
-        oled_write_P(PSTR(" Base\n"), false);
+        oled_write_P(PSTR("Base\n"), false);
     } else {
-        oled_write_P(PSTR(" Basic\n"), false);
+        oled_write_P(PSTR("Basic\n"), false);
     }
 }
 
@@ -3787,14 +3784,14 @@ void render_layer(void) {
         oled_write_P(PSTR(" Data\n"), false);
     }
     if (IS_LAYER_ON(_SYMBOL)) {
-        oled_write_P(PSTR(">Symbol\n"), false);
+        oled_write_P(PSTR(">Symb\n"), false);
     } else {
-        oled_write_P(PSTR(" Symbol\n"), false);
+        oled_write_P(PSTR(" Symb\n"), false);
     }
     if (IS_LAYER_ON(_PROGRAM)) {
-        oled_write_P(PSTR(">Program\n"), false);
+        oled_write_P(PSTR(">Prog\n"), false);
     } else {
-        oled_write_P(PSTR(" Program\n"), false);
+        oled_write_P(PSTR(" Prog\n"), false);
     }
     if (IS_LAYER_ON(_EDIT)) {
         oled_write_P(PSTR(">Edit\n"), false);
@@ -3803,14 +3800,14 @@ void render_layer(void) {
     }
     // if (IS_LAYER_ON(_MOUSE) || IS_LAYER_ON(_MOUSE_BTN)) {
     if (IS_LAYER_ON(_MOUSE)) {
-        oled_write_P(PSTR(">Mouse\n"), false);
+        oled_write_P(PSTR(">Mous\n"), false);
     } else {
-        oled_write_P(PSTR(" Mouse\n"), false);
+        oled_write_P(PSTR(" Mous\n"), false);
     }
     if (IS_LAYER_ON(_UTILITY)) {
-        oled_write_P(PSTR(">Utility\n"), false);
+        oled_write_P(PSTR(">Util\n"), false);
     } else {
-        oled_write_P(PSTR(" Utility\n"), false);
+        oled_write_P(PSTR(" Util\n"), false);
     }
 }
 
@@ -3845,7 +3842,7 @@ void render_locking_key_state(led_t led_usb_state) {
     } else {
         oled_write_char(196,false);
     }
-    
+
     if (led_usb_state.scroll_lock) {
         oled_write_char(209,false);
         oled_write_char(210,false);
@@ -3867,7 +3864,7 @@ void render_locking_key_state(led_t led_usb_state) {
         oled_write_char(199,false);
         oled_write_char(200,false);
     }
-    
+
     if (led_usb_state.num_lock) {
         oled_write_char(215,false);
         oled_write_char(216,false);
@@ -4029,7 +4026,7 @@ void render_layout(void) {
 }
 
 
-void render_right_thumb(const char* progmem_data) {    
+void render_right_thumb(const char* progmem_data) {
     oled_set_cursor(8,6);
     oled_write_raw_P(&progmem_data[0], 16);
     oled_set_cursor(8,7);
@@ -4070,8 +4067,8 @@ void render_overlays(void) {
         return;
     }
     if (ctrl_on() &&
-       (get_highest_layer(layer_state) == _EDIT 
-     || get_highest_layer(layer_state) == _EDIT_OVERLAY 
+       (get_highest_layer(layer_state) == _EDIT
+     || get_highest_layer(layer_state) == _EDIT_OVERLAY
      || get_highest_layer(layer_state) == _DATA_OVERLAY) ) {
         oled_set_cursor(1,5);
         oled_write_raw_P(menu_layout_control_overlay, 42);
@@ -4104,11 +4101,11 @@ void render_status(void) {
 
     render_locking_key_state(host_keyboard_led_state()); // 1
     render_modifier_state(14); // 2
-    render_clock(1,11); // 1 (3)
+    render_clock(0,11); // 1 (3)
 }
 
 oled_rotation_t oled_init_user(oled_rotation_t rotation) {
-    return OLED_ROTATION_0;
+    return OLED_ROTATION_270;
 }
 
 bool oled_task_user(void) {
@@ -4343,7 +4340,7 @@ bool shutdown_user(bool jump_to_bootloader) {
 
 
 // =============================================================================
-// 
+//
 // =============================================================================
 
 
@@ -4384,7 +4381,7 @@ void housekeeping_task_user(void) {
         last_key = KC_NO;
         last_key_2 = KC_NO;
         last_key_3 = KC_NO;
-        
+
         // Reset Case Lock capture
         if (!case_lock_active) {
             case_lock_capture_off();
@@ -4440,12 +4437,12 @@ void housekeeping_task_user(void) {
             }
         }
     } else { // slave side
-        if (sync_data.static_display_sync) { 
+        if (sync_data.static_display_sync) {
             oled_write_raw_P(static_left, frame_size);
         } else {
             // render_draw();
         }
-        if (sync_data.oled_timeout_sync || sync_data.oled_disable_sync) { 
+        if (sync_data.oled_timeout_sync || sync_data.oled_disable_sync) {
             oled_off();
         } else {
             oled_on();
