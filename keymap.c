@@ -1,5 +1,12 @@
 #include QMK_KEYBOARD_H
 #include "print.h"
+#ifdef COMBO_ENABLE
+    // #include "combos.h"
+#endif // COMBO_ENABLE
+#ifdef CAPS_WORD_ENABLE
+    #include "features/caps_word.h"
+#endif // CAPS_WORD_ENABLE
+
 
 // #include "ps2_mouse.h"
 // #include "ps2.h"
@@ -101,6 +108,9 @@ enum custom_keycodes {
     SPC_DN,
     JOIN,
     SPC_UP,
+
+    // CAPS_WORD
+
 };
 
 
@@ -182,6 +192,69 @@ enum custom_keycodes {
 #define DUPL LCTL(KC_J)
 
 
+// Making all the positions generic (for the combos.c file) so that if I change
+// my layout, I don't have to re-do all the combos. This works for me because
+// primarily (not exclusively) I'm doing combos by shape/position, not by letter
+// and modifier
+
+// L/R   Left/Right hand
+// B/T/H Bottom/Top/Home row
+// 1 = index finger ... 4 = pinky
+
+#define CB_LT0 KC_Z
+#define CB_LT1 KC_W
+#define CB_LT2 KC_D
+#define CB_LT3 KC_L
+#define CB_LT4 KC_B
+#define CB_LT5 KC_ESC
+
+#define CB_LH0 KC_G
+#define CB_LH1 MTA_S
+#define CB_LH2 MTA_T
+#define CB_LH3 MTA_R
+#define CB_LH4 MTA_N
+#define CB_LH5 TABLSFT
+
+#define CB_LB0 KC_V
+#define CB_LB1 KC_C
+#define CB_LB2 KC_M
+#define CB_LB3 KC_X
+#define CB_LB4 KC_Q
+#define CB_LB5 CS_LCTL
+
+
+#define CB_LP3 LT(_UTILITY,KC_ENT)
+#define CB_LP2 LT(_EDIT,MAGIC)
+#define CB_LP1 LT(_DATA,KC_SPC)
+
+#define CB_RP1 LT(_SYMBOL,KC_BSPC)
+#define CB_RP2 LT(_PROGRAM,REP)
+#define CB_RP3 LT(_UTILITY,KC_SLSH)
+
+
+#define CB_RT0 KC_SCLN
+#define CB_RT1 KC_F
+#define CB_RT2 KC_O
+#define CB_RT3 KC_U
+#define CB_RT4 KC_J
+#define CB_RT5 CS_HASH
+
+#define CB_RH0 KC_Y
+#define CB_RH1 MTA_H
+#define CB_RH2 MTA_A
+#define CB_RH3 MTA_E
+#define CB_RH4 MTA_I
+#define CB_RH5 TABRSFT
+
+#define CB_RB0 KC_K
+#define CB_RB1 KC_P
+#define CB_RB2 KC_QUOT
+#define CB_RB3 COM_DOT
+#define CB_RB4 QUE_EXL
+#define CB_RB5 NEWSENT
+
+
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASIC] = LAYOUT( //3
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
@@ -219,6 +292,17 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                           //`--------------------------'  `--------------------------'
     ),
 
+    [_BASE] = LAYOUT( //1
+      //,-----------------------------------------------------.                    ,-----------------------------------------------------.
+          CB_LT5 , CB_LT4 , CB_LT3 , CB_LT2 , CB_LT1 , CB_LT0 ,                      CB_RT0 , CB_RT1 , CB_RT2 , CB_RT3 , CB_RT4 , CB_RT5 ,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          CB_LH5 , CB_LH4 , CB_LH3 , CB_LH2 , CB_LH1 , CB_LH0 ,                      CB_RH0 , CB_RH1 , CB_RH2 , CB_RH3 , CB_RH4 , CB_RH5 ,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          CB_LB5 , CB_LB4 , CB_LB3 , CB_LB2 , CB_LB1 , CB_LB0 ,                      CB_RB0 , CB_RB1 , CB_RB2 , CB_RB3 , CB_RB4 , CB_RB5 ,
+      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+                                              CB_LP3 , CB_LP2 , CB_LP1,      CB_RP1 , CB_RP2 , CB_RP3
+                                          //`--------------------------'  `--------------------------'
+    ),
     [_CONTROL] = LAYOUT( //2
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
           _______,   LEVEL,   MERGE,   CLOSE, REFRESH,     TAB,                         REDO, _______, _______, _______, _______, _______,
@@ -262,6 +346,17 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
           _______, CS_PIPE,   CS_LT, CS_MINS,   CS_GT,  CS_EQL,                        CS_LT, MT_RPRN, MT_LPRN, MT_UNDS, MT_EXLM, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           _______, CS_TILD, CS_COLN,  CS_DOT, CS_COMM, CS_UNDS,                        CS_GT, KC_RBRC, KC_LBRC, CS_TILD, CS_QUES,  KC_ENT,
+      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+                                              CS_SLSH,  CS_AL2,  KC_SPC,    _______, _______, _______
+                                          //`--------------------------'  `--------------------------'
+    ),
+    [_SYMBOL] = LAYOUT( //6
+      //,-----------------------------------------------------.                    ,---------------------------------------------------.
+          _______, KC_QUOT,   KC_LT,   KC_GT, KC_DQUO,  KC_DOT,                      KC_AMPR, CS_CIRC, KC_RBRC, KC_LBRC, KC_PERC, KC_DEL ,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          _______, KC_EXLM, KC_MINS, KC_PLUS, KC_EQL , KC_HASH,                      KC_PIPE, KC_COLN, KC_RPRN, KC_LPRN, KC_QUES, TABRSFT,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          _______, KC_CIRC, KC_SLSH, KC_ASTR, KC_CIRC, CS_UNDS,                      KC_TILD, KC_DLR , KC_RCBR, KC_LCBR,   KC_AT,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               CS_SLSH,  CS_AL2,  KC_SPC,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
@@ -1712,7 +1807,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
     if (!process_select_word(keycode, record, SELECT)) { return false; }
     if (!process_vol_repeat(keycode, record)) { return false; }
     if (!process_clock(keycode, record)) { return false; }
-
+        #ifdef COMBO_ENABLEXXX
+        if (!process_combo_keycode_user(keycode, record)) { return false; }
+    #endif
     switch (keycode) {
 
         // =====================================================================

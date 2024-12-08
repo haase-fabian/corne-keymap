@@ -4,6 +4,7 @@ OLED_DRIVER = ssd1306
 WPM_ENABLE = yes
 SRC += features/achordion.c
 COMBO_ENABLE = yes
+# SRC += combos.c
 
 DEFERRED_EXEC_ENABLE = yes
 # KEY_OVERRIDE_ENABLE = yes
@@ -26,7 +27,7 @@ EXTRAKEY_ENABLE = yes # Audio control and System control
 
 
 # include "quantum.h"
-
+# INTROSPECTION_KEYMAP_C = combos.c
 
 
 # Save space
