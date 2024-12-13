@@ -3,7 +3,9 @@ OLED_ENABLE = yes
 OLED_DRIVER = ssd1306
 WPM_ENABLE = yes
 SRC += features/achordion.c
+SRC += features/caps_word.c
 COMBO_ENABLE = yes
+LEADER_ENABLE = yes
 # SRC += combos.c
 
 DEFERRED_EXEC_ENABLE = yes
@@ -22,7 +24,7 @@ RGB_MATRIX_ENABLE = yes
 MOUSEKEY_ENABLE = yes # Mouse keys
 EXTRAKEY_ENABLE = yes # Audio control and System control
 # AUTO_SHIFT_ENABLE = yes # Auto Shift
-# CAPS_WORD_ENABLE = yes
+CAPS_WORD_ENABLE = yes
 # REPEAT_KEY_ENABLE = yes
 
 

@@ -1,5 +1,6 @@
 #include QMK_KEYBOARD_H
 #include "print.h"
+#include "layers.h"
 #ifdef COMBO_ENABLE
     // #include "combos.h"
 #endif // COMBO_ENABLE
@@ -11,22 +12,7 @@
 // #include "ps2_mouse.h"
 // #include "ps2.h"
 
-enum corne_layers {
-    _BASIC,
-    _QWERTY,
-    _BASE,
-    _CONTROL,
-    _STENO,
-    _DATA,
-    _PROGRAM,
-    _SYMBOL,
-    _EDIT,
-    _MOUSE,
-    // _MOUSE_BTN,
-    _NUMPAD,
-    _UTILITY,
-    _TOUHOU,
-};
+
 
 
 enum custom_keycodes {
@@ -171,7 +157,7 @@ enum custom_keycodes {
 #define TABRSFT RSFT_T(KC_TAB)
 
 // Control keys
-#define CS_LCTL LM(_CONTROL, MOD_LCTL)
+#define CS_LCTL LM(_NAV, MOD_LCTL)
 
 #define UNDO LCTL(KC_Z)
 #define REDO LCTL(KC_Y)
@@ -224,11 +210,11 @@ enum custom_keycodes {
 
 
 #define CB_LP3 LT(_UTILITY,KC_ENT)
-#define CB_LP2 LT(_EDIT,MAGIC)
+#define CB_LP2 LT(_EDIT,KC_SPC)
 #define CB_LP1 LT(_DATA,KC_SPC)
 
 #define CB_RP1 LT(_SYMBOL,KC_BSPC)
-#define CB_RP2 LT(_PROGRAM,REP)
+#define CB_RP2 LT(_PROGRAM,KC_ENT)
 #define CB_RP3 LT(_UTILITY,KC_SLSH)
 
 
@@ -251,7 +237,7 @@ enum custom_keycodes {
 #define CB_RB2 KC_QUOT
 #define CB_RB3 COM_DOT
 #define CB_RB4 QUE_EXL
-#define CB_RB5 NEWSENT
+#define CB_RB5 TT(_NAV)
 
 
 
@@ -300,20 +286,20 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           CB_LB5 , CB_LB4 , CB_LB3 , CB_LB2 , CB_LB1 , CB_LB0 ,                      CB_RB0 , CB_RB1 , CB_RB2 , CB_RB3 , CB_RB4 , CB_RB5 ,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                              CB_LP3 , CB_LP2 , CB_LP1,      CB_RP1 , CB_RP2 , CB_RP3
+                                              CB_LP3 , CB_LP2 , CB_LP1,      CB_RP1 , CB_RP2 , CB_RP2
                                           //`--------------------------'  `--------------------------'
     ),
-    [_CONTROL] = LAYOUT( //2
+    //[_CONTROL] = LAYOUT( //2
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______,   LEVEL,   MERGE,   CLOSE, REFRESH,     TAB,                         REDO, _______, _______, _______, _______, _______,
+      //    _______,   LEVEL,   MERGE,   CLOSE, REFRESH,     TAB,                         REDO, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______,    DUPL,     ALL,    SAVE,    FIND,  WINDOW,                        GROUP, _______, _______, _______, _______, _______,
+      //    _______,    DUPL,     ALL,    SAVE,    FIND,  WINDOW,                        GROUP, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                         BOLD, _______, _______, _______, _______, _______,
+     //     _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                         BOLD, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                              _______, _______, _______,    _______, _______, _______
+  //                                            _______, _______, _______,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
-    ),
+ //   ),
 
     [_STENO] = LAYOUT( //4
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
@@ -385,7 +371,17 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                               _______, _______, _______,    _______,    KC_0,  KC_SPC
                                           //`--------------------------'  `--------------------------'
     ),
-
+    [_NAV] = LAYOUT( //8
+      //,-----------------------------------------------------.                    ,-----------------------------------------------------.
+          _______, KC_PAUS, CS_HOME,   KC_UP,  CS_END,  KC_TAB,                       CS_EQL, KC_RCBR, KC_LCBR, CS_CIRC, CS_SCLN,  KC_DEL,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          _______,  KC_INS, KC_LEFT, KC_DOWN, KC_RGHT,  KC_DEL,                      KC_LEFT, KC_DOWN, KC_UP  , KC_RGHT, KC_CAPS, TABRSFT,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          _______, KC_PSCR, KC_PGUP, KC_PGDN, KC_CAPS,  SELECT,                        CS_GT, KC_RBRC, KC_LBRC, CS_TILD, CS_QUES,  KC_ENT,
+      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+                                              _______, _______, _______,    _______,    KC_0,  KC_SPC
+                                          //`--------------------------'  `--------------------------'
+    ),
     [_MOUSE] = LAYOUT( //9
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
           _______, XXXXXXX, MS_BTN4,   MS_UP, MS_BTN5,  KC_TAB,                      _______, _______, _______, _______, _______, _______,
@@ -893,6 +889,39 @@ bool process_cs_layer_tap(uint16_t keycode, keyrecord_t* record) {
         return false;
     }
     return true;
+}
+
+//==============================================================================
+// Leader
+//==============================================================================
+#include "features/caps_word.h"
+#define LEADER_TIMEOUT 350
+#define LEADER_PER_KEY_TIMING
+
+void leader_start_user(void) {
+    // Do something when the leader key is pressed
+}
+
+void leader_end_user(void) {
+    if (leader_sequence_one_key(KC_F)) {
+        // Leader, f => Types the below string
+        SEND_STRING("QMK is awesome.");
+    } else if (leader_sequence_two_keys(KC_C, KC_H)) {
+        //  camelCase
+        toggle_caps_word_mode(CWMODE_CAMEL_CASE);
+    } else if (leader_sequence_two_keys(KC_C, KC_A)) {
+        // CONSTANT_CASE
+        toggle_caps_word_mode(CWMODE_CONSTANT_CASE);
+    } else if (leader_sequence_two_keys(KC_C, KC_O)) {
+        //  snake_case
+        toggle_caps_word_space_sub(KC_UNDERSCORE);
+    } else if (leader_sequence_three_keys(KC_D, KC_D, KC_S)) {
+        // Leader, d, d, s => Types the below string
+        SEND_STRING("https://start.duckduckgo.com\n");
+    } else if (leader_sequence_two_keys(KC_A, KC_S)) {
+        // Leader, a, s => GUI+S
+        tap_code16(LGUI(KC_S));
+    }
 }
 
 //==============================================================================

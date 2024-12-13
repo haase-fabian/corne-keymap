@@ -1,22 +1,5 @@
 #pragma once
 
-enum corne_layers {
-    _BASIC,
-    _QWERTY,
-    _BASE,
-    _CONTROL,
-    _STENO,
-    _DATA,
-    _PROGRAM,
-    _SYMBOL,
-    _EDIT,
-    _MOUSE,
-    // _MOUSE_BTN,
-    _NUMPAD,
-    _UTILITY,
-    _TOUHOU,
-};
-
 enum custom_keycodes {
     SELECT = SAFE_RANGE,
 
