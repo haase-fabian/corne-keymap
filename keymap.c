@@ -187,57 +187,57 @@ enum custom_keycodes {
 // B/T/H Bottom/Top/Home row
 // 1 = index finger ... 4 = pinky
 
-#define CB_LT0 KC_Z
-#define CB_LT1 KC_W
-#define CB_LT2 KC_D
-#define CB_LT3 KC_L
-#define CB_LT4 KC_B
+#define CB_LT0 KC_T
+#define CB_LT1 KC_R
+#define CB_LT2 KC_E
+#define CB_LT3 KC_W
+#define CB_LT4 KC_Q
 #define CB_LT5 KC_ESC
 
 #define CB_LH0 KC_G
-#define CB_LH1 MTA_S
-#define CB_LH2 MTA_T
-#define CB_LH3 MTA_R
-#define CB_LH4 MTA_N
-#define CB_LH5 TABLSFT
+#define CB_LH1 KC_F
+#define CB_LH2 KC_D
+#define CB_LH3 KC_S
+#define CB_LH4 KC_A
+#define CB_LH5 KC_LSFT
 
-#define CB_LB0 KC_V
-#define CB_LB1 KC_C
-#define CB_LB2 KC_M
+#define CB_LB0 KC_B
+#define CB_LB1 KC_V
+#define CB_LB2 KC_C
 #define CB_LB3 KC_X
-#define CB_LB4 KC_Q
-#define CB_LB5 CS_LCTL
+#define CB_LB4 KC_Z
+#define CB_LB5 KC_LCTL
 
 
-#define CB_LP3 LT(_UTILITY,KC_ENT)
-#define CB_LP2 LT(_EDIT,KC_SPC)
-#define CB_LP1 LT(_DATA,KC_SPC)
+#define CB_LP3 CS_LT3
+#define CB_LP2 CS_LT2
+#define CB_LP1 CS_LT1
 
-#define CB_RP1 LT(_SYMBOL,KC_BSPC)
-#define CB_RP2 LT(_PROGRAM,KC_ENT)
-#define CB_RP3 LT(_UTILITY,KC_SLSH)
+#define CB_RP1 CS_RT1
+#define CB_RP2 CS_RT2
+#define CB_RP3 CS_RT3
 
 
-#define CB_RT0 KC_SCLN
-#define CB_RT1 KC_F
-#define CB_RT2 KC_O
-#define CB_RT3 KC_U
-#define CB_RT4 KC_J
+#define CB_RT0 KC_Y
+#define CB_RT1 KC_U
+#define CB_RT2 KC_I
+#define CB_RT3 KC_O
+#define CB_RT4 KC_P
 #define CB_RT5 CS_HASH
 
-#define CB_RH0 KC_Y
-#define CB_RH1 MTA_H
-#define CB_RH2 MTA_A
-#define CB_RH3 MTA_E
-#define CB_RH4 MTA_I
-#define CB_RH5 TABRSFT
+#define CB_RH0 KC_H
+#define CB_RH1 KC_J
+#define CB_RH2 KC_K
+#define CB_RH3 KC_L
+#define CB_RH4 KC_SCLN
+#define CB_RH5 KC_TAB
 
-#define CB_RB0 KC_K
-#define CB_RB1 KC_P
+#define CB_RB0 KC_N
+#define CB_RB1 KC_M
 #define CB_RB2 KC_QUOT
 #define CB_RB3 COM_DOT
 #define CB_RB4 QUE_EXL
-#define CB_RB5 TT(_NAV)
+#define CB_RB5 NEWSENT
 
 
 
@@ -254,6 +254,18 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                           //`--------------------------'  `--------------------------'
     ),
 
+
+    [_BASIC] = LAYOUT( //1
+      //,-----------------------------------------------------.                    ,-----------------------------------------------------.
+          CB_LT5 , CB_LT4 , CB_LT3 , CB_LT2 , CB_LT1 , CB_LT0 ,                      CB_RT0 , CB_RT1 , CB_RT2 , CB_RT3 , CB_RT4 , CB_RT5 ,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          CB_LH5 , CB_LH4 , CB_LH3 , CB_LH2 , CB_LH1 , CB_LH0 ,                      CB_RH0 , CB_RH1 , CB_RH2 , CB_RH3 , CB_RH4 , CB_RH5 ,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          CB_LB5 , CB_LB4 , CB_LB3 , CB_LB2 , CB_LB1 , CB_LB0 ,                      CB_RB0 , CB_RB1 , CB_RB2 , CB_RB3 , CB_RB4 , CB_RB5 ,
+      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+                                              CB_LP3 , CB_LP2 , CB_LP1,      CB_RP1 , CB_RP2 , CB_RP3
+                                          //`--------------------------'  `--------------------------'
+    ),
     [_QWERTY] = LAYOUT( //0
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
            KC_ESC,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P, CS_HASH,
@@ -268,25 +280,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_BASE] = LAYOUT( //1
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-           KC_ESC,    KC_B,    KC_L,    KC_D,    KC_W,    KC_Z,                      KC_SCLN,    KC_F,    KC_O,    KC_U,    KC_J, CS_HASH,
+           KC_ESC,    KC_B,    KC_L,    KC_D,    KC_W,    KC_Z,                         KC_Q,    KC_F,    KC_O,    KC_U,    KC_J, CS_HASH,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           TABLSFT,   MTA_N,   MTA_R,   MTA_T,   MTA_S,    KC_G,                         KC_Y,   MTA_H,   MTA_A,   MTA_E,   MTA_I, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_C,    KC_V,                         KC_K,    KC_P, KC_QUOT, COM_DOT, QUE_EXL, NEWSENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                                CS_LT3,  CS_LT2,  CS_LT1,     CS_RT1,  CS_RT2,  CS_RT3
-                                          //`--------------------------'  `--------------------------'
-    ),
-
-    [_BASE] = LAYOUT( //1
-      //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          CB_LT5 , CB_LT4 , CB_LT3 , CB_LT2 , CB_LT1 , CB_LT0 ,                      CB_RT0 , CB_RT1 , CB_RT2 , CB_RT3 , CB_RT4 , CB_RT5 ,
-      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          CB_LH5 , CB_LH4 , CB_LH3 , CB_LH2 , CB_LH1 , CB_LH0 ,                      CB_RH0 , CB_RH1 , CB_RH2 , CB_RH3 , CB_RH4 , CB_RH5 ,
-      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          CB_LB5 , CB_LB4 , CB_LB3 , CB_LB2 , CB_LB1 , CB_LB0 ,                      CB_RB0 , CB_RB1 , CB_RB2 , CB_RB3 , CB_RB4 , CB_RB5 ,
-      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                              CB_LP3 , CB_LP2 , CB_LP1,      CB_RP1 , CB_RP2 , CB_RP2
                                           //`--------------------------'  `--------------------------'
     ),
     //[_CONTROL] = LAYOUT( //2
@@ -338,11 +338,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
     [_SYMBOL] = LAYOUT( //6
       //,-----------------------------------------------------.                    ,---------------------------------------------------.
-          _______, KC_QUOT,   KC_LT,   KC_GT, KC_DQUO,  KC_DOT,                      KC_AMPR, CS_CIRC, KC_RBRC, KC_LBRC, KC_PERC, KC_DEL ,
+          _______, KC_QUOT,   KC_LT,   KC_GT, KC_DQUO,  KC_DOT,                      KC_AMPR, KC_LBRC, KC_RBRC, CS_CIRC, KC_PERC, KC_DEL ,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, KC_EXLM, KC_MINS, KC_PLUS, KC_EQL , KC_HASH,                      KC_PIPE, KC_COLN, KC_RPRN, KC_LPRN, KC_QUES, TABRSFT,
+          _______, KC_EXLM, KC_MINS, KC_PLUS, KC_EQL , KC_HASH,                      KC_PIPE, KC_LPRN, KC_RPRN, KC_COLN, KC_QUES, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, KC_CIRC, KC_SLSH, KC_ASTR, KC_CIRC, CS_UNDS,                      KC_TILD, KC_DLR , KC_RCBR, KC_LCBR,   KC_AT,  KC_ENT,
+          _______, KC_CIRC, KC_SLSH, KC_ASTR, KC_CIRC, CS_UNDS,                      KC_TILD, KC_LCBR, KC_RCBR, KC_DLR ,   KC_AT,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               CS_SLSH,  CS_AL2,  KC_SPC,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
@@ -970,6 +970,46 @@ enum combo_events {
     L_NEW,
     R_NEW,
 
+    //Common symbols
+    BASE_DOT,
+    BASE_COMM,
+    BASE_COLN,
+    BASE_SCLN,
+    BASE_QUOT,
+    BASE_DQUO,
+
+    //Basic math symbols
+    BASE_EQL,
+    BASE_MINS,
+    BASE_PLUS,
+    BASE_UNDS,
+
+    //Parentheses
+    BASE_LBRC,
+    BASE_RBRC,
+    BASE_LPRN,
+    BASE_RPRN,
+    BASE_LCBR,
+    BASE_RCBR,
+
+    //Association
+    BASE_HASH,
+    BASE_AT,
+    BASE_AMP,
+    BASE_ASTR,
+
+    //Control keys
+    BASE_ENT,
+    BASE_TAB,
+    NUMB_ENT,
+
+    //Navigation keys
+    BASE_HOME,
+    BASE_END,
+    BASE_PGUP,
+    BASE_PGDN,
+    BASE_INS,
+
     COMBO_LENGTH
 };
 uint16_t COMBO_LEN = COMBO_LENGTH;
@@ -1021,6 +1061,49 @@ const uint16_t PROGMEM r_new[]          = {KC_QUOT, COM_DOT, COMBO_END};
 // const uint16_t PROGMEM num_4[]          = {KC_R, KC_F, COMBO_END};
 // const uint16_t PROGMEM num_5[]          = {KC_T, KC_G, COMBO_END};
 
+
+    //Common symbols
+    const uint16_t PROGMEM base_dot[] = { CB_RH3, CB_RH4, COMBO_END};
+    const uint16_t PROGMEM base_comm[] = { CB_RH2, CB_RH3, COMBO_END};
+    const uint16_t PROGMEM base_coln[] = { CB_RH1, CB_RH3, CB_RH4, COMBO_END};
+    const uint16_t PROGMEM base_scln[] = { CB_RH1, CB_RH2, CB_RH3, COMBO_END};
+    const uint16_t PROGMEM base_quot[] = { CB_RT2, CB_RH3, COMBO_END};
+    const uint16_t PROGMEM base_dquo[] = { CB_RT1, CB_RH3, COMBO_END};
+
+    //Basic math symbols
+    const uint16_t PROGMEM base_eql[] = { CB_RT0, CB_RT1, COMBO_END};
+    const uint16_t PROGMEM base_mins[] = { CB_RH0, CB_RH1, COMBO_END};
+    const uint16_t PROGMEM base_plus[] = { CB_RH0, CB_RH1, CB_RH2, COMBO_END};
+    const uint16_t PROGMEM base_unds[] = { CB_RB0, CB_RB1, COMBO_END};
+
+    //Parentheses
+    const uint16_t PROGMEM base_lbrc[] = { CB_RP1, CB_RT1, COMBO_END};
+    const uint16_t PROGMEM base_rbrc[] = { CB_RP1, CB_RT2, COMBO_END};
+    const uint16_t PROGMEM base_lprn[] = { CB_RP1, CB_RH1, COMBO_END};
+    const uint16_t PROGMEM base_rprn[] = { CB_RP1, CB_RH2, COMBO_END};
+    const uint16_t PROGMEM base_lcbr[] = { CB_RP1, CB_RB1, COMBO_END};
+    const uint16_t PROGMEM base_rcbr[] = { CB_RP1, CB_RB2, COMBO_END};
+
+    //Association
+    const uint16_t PROGMEM base_hash[] = { CB_RT0, CB_RT1, CB_RT2, COMBO_END};
+    const uint16_t PROGMEM base_at[] = { CB_RT1, CB_RH2, CB_RH3, COMBO_END};
+    const uint16_t PROGMEM base_amp[] = { CB_RH0, CB_RH2, COMBO_END};
+    const uint16_t PROGMEM base_astr[] = { CB_RB0, CB_RB1, CB_RB2, COMBO_END};
+
+    //Control keys
+    const uint16_t PROGMEM base_ent[] = { CB_RH2, CB_RH3, CB_RH4, COMBO_END};
+    const uint16_t PROGMEM base_tab[] = { CB_RH1, CB_RH2, COMBO_END};
+    const uint16_t PROGMEM numb_ent[] = { KC_5, KC_6, CB_RH4, COMBO_END};
+
+    //Navigation keys
+    const uint16_t PROGMEM base_home[] = { CB_RT1, CB_RT2, CB_RT3, COMBO_END};
+    const uint16_t PROGMEM base_end[] = {CB_RT2, CB_RT3, CB_RT4, COMBO_END};
+    const uint16_t PROGMEM base_pgup[] = { CB_RH0, CB_RH3, COMBO_END};
+    const uint16_t PROGMEM base_pgdn[] = { CB_RB0, CB_RB3, COMBO_END};
+    const uint16_t PROGMEM base_ins[] = { KC_SPC, KC_DEL, COMBO_END};
+
+
+
 combo_t key_combos[] = {
     [TOUHOU]        = COMBO_ACTION(touhou),
     [STENO]         = COMBO_ACTION(steno),
@@ -1063,6 +1146,48 @@ combo_t key_combos[] = {
 
     [L_NEW]         = COMBO(r_new,          NEWSENT),
     [R_NEW]         = COMBO(l_new,          NEWSENT),
+
+       //Common symbols
+    [BASE_DOT] = COMBO(base_dot, CS_DOT),
+    [BASE_COMM] = COMBO(base_comm, CS_COMM),
+    [BASE_COLN] = COMBO(base_coln, CS_COLN),
+    [BASE_SCLN] = COMBO(base_scln, CS_SCLN),
+    [BASE_QUOT] = COMBO(base_quot, KC_QUOT),
+    [BASE_DQUO] = COMBO(base_dquo, KC_DQUO),
+
+    //Basic math symbols
+    [BASE_EQL] = COMBO(base_eql, CS_EQL),
+    [BASE_MINS] = COMBO(base_mins, CS_MINS),
+    [BASE_PLUS] = COMBO(base_plus, CS_PLUS),
+    [BASE_UNDS] = COMBO(base_unds, CS_UNDS),
+
+    //Parentheses
+    [BASE_LBRC] = COMBO(base_lbrc, KC_LBRC),
+    [BASE_RBRC] = COMBO(base_rbrc, KC_RBRC),
+    [BASE_LPRN] = COMBO(base_lprn, KC_LPRN),
+    [BASE_RPRN] = COMBO(base_rprn, KC_RPRN),
+    [BASE_LCBR] = COMBO(base_lcbr, KC_LCBR),
+    [BASE_RCBR] = COMBO(base_rcbr, KC_RCBR),
+
+    //Association
+    [BASE_HASH] = COMBO(base_hash, KC_HASH),
+    [BASE_AT] = COMBO(base_at, KC_AT),
+    [BASE_AMP] = COMBO(base_amp, KC_AMPR),
+    [BASE_ASTR] = COMBO(base_astr, KC_ASTR),
+
+
+    //Control keys
+    [BASE_ENT] = COMBO(base_ent, KC_ENT),
+    [BASE_TAB] = COMBO(base_tab, KC_TAB),
+    [NUMB_ENT] = COMBO(numb_ent, KC_ENT),
+
+    //Navigation keys
+    [BASE_HOME] = COMBO(base_home, KC_HOME),
+    [BASE_END] = COMBO(base_end, KC_END),
+    [BASE_PGUP] = COMBO(base_pgup, KC_PGUP),
+    [BASE_PGDN] = COMBO(base_pgdn, KC_PGDN),
+    [BASE_INS] = COMBO(base_ins, KC_INS),
+
 };
 
 
@@ -1099,39 +1224,21 @@ void process_combo_event(uint16_t combo_index, bool pressed) {
     }
 }
 
+#define SHORT_COMBO_TERM (0.8 * COMBO_TERM)
+#define LONG_COMBO_TERM  (2.3 * COMBO_TERM)
+
 // 50ms default
 uint16_t get_combo_term(uint16_t index, combo_t *combo) {
-    switch (index) {
-        case SPC_3:
-        case SPC_2:
-        case SPC_1:
 
-        case BSPC_1:
-        case BSPC_2:
-        case BSPC_3:
+    return COMBO_TERM;
 
-        case L_NEW:
-        case R_NEW:
+    size_t size = sizeof(combo->keys) / sizeof(uint16_t) ;
 
-        case L_COMMA:
-        case R_COMMA:
-        case L_UNDERSCORE:
-        case R_UNDERSCORE:
-            return 30;
-
-        case L_EXPONENT:
-        case R_EXPONENT:
-        case L_MINUS:
-        case R_MINUS:
-            return 15;
-
-        case MOUSE:
-        case MOUSE2:
-            return 75;
-
-        default:
-            return 20;
+  if(size >= 3){
+    return 300;
     }
+
+    return 30;
 }
 
 bool get_combo_must_tap(uint16_t index, combo_t *combo) {
