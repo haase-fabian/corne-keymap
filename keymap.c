@@ -1,9 +1,6 @@
 #include QMK_KEYBOARD_H
 #include "print.h"
-#include "layers.h"
-#ifdef COMBO_ENABLE
-    // #include "combos.h"
-#endif // COMBO_ENABLE
+
 #ifdef CAPS_WORD_ENABLE
     #include "features/caps_word.h"
 #endif // CAPS_WORD_ENABLE
@@ -13,7 +10,26 @@
 // #include "ps2.h"
 
 
-
+enum corne_layers {
+    _BASIC,
+    _QWERTY,
+    _BASE,
+    _DE,
+    _CONTROL,
+    _STENO,
+    _DATA,
+    _PROGRAM,
+    _SYMBOL,
+    _EDIT,
+    _EDIT_OVERLAY,
+    _NAV,
+    _MOUSE,
+    // _MOUSE_BTN,
+    _NUMPAD,
+    _UTILITY,
+    _TOUHOU,
+    _CAPS_WORD,
+};
 
 enum custom_keycodes {
     SELECT = SAFE_RANGE,
@@ -48,6 +64,15 @@ enum custom_keycodes {
     OLEDSAV,
     OLEDTOG,
 
+
+    CS_F1,
+    CS_F2,
+    CS_F3,
+    CS_F4,
+    CS_F5,
+
+    DB_INFO,
+
     // Custom Symbols
     COM_DOT,
     QUE_EXL,
@@ -81,6 +106,12 @@ enum custom_keycodes {
     CS_QUES,
     CS_SCLN,
 
+    // Bracket macros
+    CS_NORM,
+    CS_CBRS,
+    CS_PRNS,
+    CS_BRCS,
+
     // Home block mods
     CS_RBRC,
     CS_RPRN,
@@ -95,11 +126,30 @@ enum custom_keycodes {
     JOIN,
     SPC_UP,
 
+    // Edit overlay keys
+    WORDCBR,
+    WORDPRN,
+    WORDBRC,
+    DELLINE,
+
+    EO_HOME,
+    EO_END,
+
     // CAPS_WORD
+    MC_AR1,
+    MC_AR2,
+    MC_AR3,
 
 };
 
-
+// Edit overlay keys
+#define DELLEFT RSFT_T(KC_BSPC)
+#define DELRGHT RALT_T(KC_DEL)
+#define MT_DEL  RGUI_T(KC_DEL)
+#define SELECT  RCTL_T(KC_INS)
+#define EO_PGUP LCTL(KC_PGUP)
+#define EO_PGDN LCTL(KC_PGDN)
+#define EO_DEL  LCTL(KC_DEL)
 
 // Home row mods
 #define MT_A LGUI_T(KC_A)
@@ -134,18 +184,24 @@ enum custom_keycodes {
 #define MT_MINS LT(0,CS_MINS)
 #define MT_EQL  LT(0,CS_EQL)
 
-#define MT_1 RSFT_T(KC_1)
-#define MT_2 RCTL_T(KC_2)
+#define MT_1 RCTL_T(KC_1)
+#define MT_2 RSFT_T(KC_2)
 #define MT_3 LALT_T(KC_3)
+#define MT_0 LGUI_T(KC_0)
+
+#define MT_PIPE LGUI_T(KC_PIPE)
+#define MT_COLN LALT_T(KC_COLN)
+#define MT_DOT LCTL_T(KC_DOT)
+#define MT_COMM LSFT_T(KC_COMM)
 
 // Layer keys
 #define CS_LT3 LT(_UTILITY,KC_ENT)
-#define CS_LT2 LT(_EDIT,MAGIC)
+#define CS_LT2 LT(_EDIT,KC_ESC)
 #define CS_LT1 LT(_DATA,KC_SPC)
 
 #define CS_RT1 LT(_SYMBOL,KC_BSPC)
-#define CS_RT2 LT(_PROGRAM,REP)
-#define CS_RT3 LT(_UTILITY,KC_SLSH)
+#define CS_RT2 LT(_PROGRAM,KC_SLSH)
+#define CS_RT3 LT(_UTILITY,KC_DEL)
 
 #define CS_AL1 LT(_DATA,KC_0)
 #define CS_AL2 LT(_EDIT,CS_BSLS)
@@ -157,27 +213,32 @@ enum custom_keycodes {
 #define TABRSFT RSFT_T(KC_TAB)
 
 // Control keys
-#define CS_LCTL LM(_NAV, MOD_LCTL)
+#define CS_LCTL LM(_CONTROL, MOD_LCTL)
 
-#define UNDO LCTL(KC_Z)
-#define REDO LCTL(KC_Y)
-#define CUT LCTL(KC_X)
-#define COPY LCTL(KC_C)
-#define PASTE LCTL(KC_V)
-#define FIND LCTL(KC_F)
-#define SAVE LCTL(KC_S)
-#define ALL LCTL(KC_A)
-#define CLOSE LCTL(KC_W)
-#define TAB LCTL(KC_T)
-#define WINDOW LCTL(KC_N)
+#define UNDO    LCTL(KC_Z)
+#define REDO    LCTL(KC_Y)
+#define CUT     LCTL(KC_X)
+#define COPY    LCTL(KC_C)
+#define PASTE   LCTL(KC_V)
+#define FIND    LCTL(KC_F)
+#define SAVE    LCTL(KC_S)
+#define ALL     LCTL(KC_A)
+#define CLOSE   LCTL(KC_W)
+#define TAB     LCTL(KC_T)
+#define WINDOW  LCTL(KC_N)
 #define REFRESH LCTL(KC_R)
-#define MERGE LCTL(KC_E)
-#define BOLD LCTL(KC_B)
-#define GROUP LCTL(KC_G)
-#define LEVEL LCTL(KC_L)
-#define DUPL LCTL(KC_J)
+#define MERGE   LCTL(KC_E)
+#define BOLD    LCTL(KC_B)
+#define GROUP   LCTL(KC_G)
+#define LEVEL   LCTL(KC_L)
+#define DUPL    LCTL(KC_J)
 
+#define DE_AE ALGR(KC_Q)
+#define DE_OE ALGR(KC_P)
+#define DE_UE ALGR(KC_Y)
+#define DE_SS ALGR(KC_S)
 
+#define KC_EUR ALGR(KC_5)
 // Making all the positions generic (for the combos.c file) so that if I change
 // my layout, I don't have to re-do all the combos. This works for me because
 // primarily (not exclusively) I'm doing combos by shape/position, not by letter
@@ -239,8 +300,16 @@ enum custom_keycodes {
 #define CB_RB4 QUE_EXL
 #define CB_RB5 NEWSENT
 
+// Hyprland Key
+#define HY_TGSP LGUI(KC_S)
+#define HY_NXWI LGUI(KC_D)
+#define HY_NXWS LGUI(KC_W)
 
-
+// Other
+#define NXT_TAB LCTL(KC_PGDN)
+#define PRV_TAB LCTL(KC_PGUP)
+#define OSMLSFT OSM(MOD_LSFT)
+#define OSLDATA OSL(_DATA)
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASIC] = LAYOUT( //3
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
@@ -280,26 +349,39 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_BASE] = LAYOUT( //1
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-           KC_ESC,    KC_B,    KC_L,    KC_D,    KC_W,    KC_Z,                         KC_Q,    KC_F,    KC_O,    KC_U,    KC_J, CS_HASH,
+           KC_ESC,    KC_B,    KC_L,    KC_D,    KC_W,    KC_Z,                         KC_J,    KC_F,    KC_O,    KC_U,    KC_Q, HY_TGSP,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          TABLSFT,   MTA_N,   MTA_R,   MTA_T,   MTA_S,    KC_G,                         KC_Y,   MTA_H,   MTA_A,   MTA_E,   MTA_I, TABRSFT,
+          TABLSFT,   MTA_N,   MTA_R,   MTA_T,   MTA_S,    KC_G,                         KC_Y,   MTA_H,   MTA_A,   MTA_E,   MTA_I, HY_NXWI,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_C,    KC_V,                         KC_K,    KC_P, KC_QUOT, COM_DOT, QUE_EXL, NEWSENT,
+          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_C,    KC_V,                         KC_K,    KC_P, COM_DOT, APO_QUO, QUE_EXL, HY_NXWS,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                                CS_LT3,  CS_LT2,  CS_LT1,     CS_RT1,  CS_RT2,  CS_RT3
                                           //`--------------------------'  `--------------------------'
     ),
-    //[_CONTROL] = LAYOUT( //2
+
+    [_DE] = LAYOUT( //1
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-      //    _______,   LEVEL,   MERGE,   CLOSE, REFRESH,     TAB,                         REDO, _______, _______, _______, _______, _______,
+          _______, _______, _______, _______, _______, _______,                      _______, _______,  DE_OE ,  DE_UE , _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-      //    _______,    DUPL,     ALL,    SAVE,    FIND,  WINDOW,                        GROUP, _______, _______, _______, _______, _______,
+          _______, _______, _______, _______,  DE_SS , _______,                      _______, _______,  DE_AE , _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-     //     _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                         BOLD, _______, _______, _______, _______, _______,
+          _______, _______, _______, _______, _______, _______,                      _______, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-  //                                            _______, _______, _______,    _______, _______, _______
+                                              _______, _______, _______,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
- //   ),
+    ),
+
+    [_CONTROL] = LAYOUT( //3
+      //,-----------------------------------------------------.                    ,-----------------------------------------------------.
+          _______,   LEVEL,   MERGE,   CLOSE, REFRESH,     TAB,                      _______, _______, _______, _______, _______, _______,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          _______,    DUPL,     ALL,    SAVE,    FIND,  WINDOW,                      _______, _______, _______, _______, _______, _______,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                      _______, _______, _______, _______, _______, _______,
+      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+                                              _______, _______, _______,    _______, _______, _______
+                                          //`--------------------------'  `--------------------------'
+    ),
 
     [_STENO] = LAYOUT( //4
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
@@ -315,13 +397,25 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_DATA] = LAYOUT( //5
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______,   KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                       CS_EQL,    KC_7,    KC_8,    KC_9, CS_SCLN,  KC_DEL,
+          _______,   CS_F1,   CS_F2,   CS_F3,   CS_F4,   CS_F5,                       CS_EQL,    KC_7,    KC_8,    KC_9,   CS_AT,  KC_DEL,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, MT_CIRC, MT_PLUS, MT_MINS,  MT_EQL, CS_PIPE,                        CS_LT,    MT_1,    MT_2,    MT_3, MT_EXLM, TABRSFT,
+          OSMLSFT, MT_PIPE, MT_COLN,  MT_DOT, MT_COMM, CS_PRNS,                      CS_PLUS,    MT_1,    MT_2,    MT_3,    MT_0, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, CS_TILD, CS_ASTR,  CS_DOT, CS_COMM, CS_POUN,                        CS_GT,    KC_4,    KC_5,    KC_6, CS_QUES,  KC_ENT,
+          KC_LCTL, CS_TILD, CS_UNDS, CS_ASTR, CS_CIRC, CS_BRCS,                      CS_MINS,    KC_4,    KC_5,    KC_6, CS_QUES,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               _______, _______, _______,    KC_BSPC,  CS_AL1, CS_SLSH
+                                          //`--------------------------'  `--------------------------'
+    ),
+
+    [_SYMBOL] = LAYOUT( //6
+      //,-----------------------------------------------------.                    ,---------------------------------------------------.
+          _______, KC_QUOT,   KC_LT,   KC_GT, KC_DQUO,  KC_DOT,                      KC_AMPR, KC_LBRC, KC_RBRC, CS_CIRC, KC_PERC, KC_DEL ,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          _______, KC_EXLM, KC_MINS, KC_PLUS, KC_EQL , KC_HASH,                      KC_PIPE, KC_LPRN, KC_RPRN, KC_COLN, KC_QUES, TABRSFT,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          _______, KC_CIRC, KC_SLSH, KC_ASTR, KC_CIRC, CS_UNDS,                      KC_TILD, KC_LCBR, KC_RCBR, KC_DLR ,   KC_AT,  KC_ENT,
+      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+                                              CS_SLSH,  CS_AL2,  KC_SPC,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
     ),
 
@@ -336,17 +430,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                               CS_SLSH,  CS_AL2,  KC_SPC,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
     ),
-    [_SYMBOL] = LAYOUT( //6
-      //,-----------------------------------------------------.                    ,---------------------------------------------------.
-          _______, KC_QUOT,   KC_LT,   KC_GT, KC_DQUO,  KC_DOT,                      KC_AMPR, KC_LBRC, KC_RBRC, CS_CIRC, KC_PERC, KC_DEL ,
-      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, KC_EXLM, KC_MINS, KC_PLUS, KC_EQL , KC_HASH,                      KC_PIPE, KC_LPRN, KC_RPRN, KC_COLN, KC_QUES, TABRSFT,
-      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, KC_CIRC, KC_SLSH, KC_ASTR, KC_CIRC, CS_UNDS,                      KC_TILD, KC_LCBR, KC_RCBR, KC_DLR ,   KC_AT,  KC_ENT,
-      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                              CS_SLSH,  CS_AL2,  KC_SPC,    _______, _______, _______
-                                          //`--------------------------'  `--------------------------'
-    ),
+
 
     [_PROGRAM] = LAYOUT( //7
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
@@ -522,14 +606,14 @@ uint16_t last_key_3 = KC_NO;
 
 bool is_magic(uint16_t keycode) {
     if ((keycode == CS_LT2) || (keycode == CS_RT2)) {
-        return true;
+        return false;
     } else {
         return false;
     }
 }
 
 bool is_bspc(uint16_t keycode) {
-    if ((keycode == CS_RT1) || (keycode == KC_BSPC)) {
+    if ((keycode == CS_RT2) || (keycode == KC_BSPC)) {
         return true;
     } else {
         return false;
@@ -537,7 +621,7 @@ bool is_bspc(uint16_t keycode) {
 }
 
 bool is_spc(uint16_t keycode) {
-    if ((keycode == CS_RT1) || (keycode == KC_SPC)) {
+    if ((keycode == CS_LT2) || (keycode == KC_SPC)) {
         return true;
     } else {
         return false;
@@ -778,11 +862,11 @@ bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
 uint16_t achordion_timeout(uint16_t tap_hold_keycode) {
     switch (tap_hold_keycode) {
         case CS_LT3:
-        // case CS_LT2:
+        case CS_LT2:
         case CS_LT1:
 
         case CS_RT1:
-        // case CS_RT2:
+        case CS_RT2:
         case CS_RT3:
 
         // case CS_AL1:
@@ -984,6 +1068,11 @@ enum combo_events {
     BASE_PLUS,
     BASE_UNDS,
 
+    //Basic math symbols
+    BASE_AR1,
+    BASE_AR2,
+    BASE_AR3,
+
     //Parentheses
     BASE_LBRC,
     BASE_RBRC,
@@ -1001,7 +1090,6 @@ enum combo_events {
     //Control keys
     BASE_ENT,
     BASE_TAB,
-    NUMB_ENT,
 
     //Navigation keys
     BASE_HOME,
@@ -1010,6 +1098,12 @@ enum combo_events {
     BASE_PGDN,
     BASE_INS,
 
+    BASE_LSFT,
+    BASE_LCTL,
+
+    //Layer keys
+    BASE_NAV,
+    BASE_DE,
     COMBO_LENGTH
 };
 uint16_t COMBO_LEN = COMBO_LENGTH;
@@ -1020,29 +1114,29 @@ const uint16_t PROGMEM numpad[]         = {KC_O, KC_P, CS_HASH, COMBO_END};
 const uint16_t PROGMEM mouse[]          = {KC_SCLN, QUE_EXL, COMBO_END};
 const uint16_t PROGMEM mouse2[]         = {KC_TAB, NEWSENT, COMBO_END};
 
-const uint16_t PROGMEM l_exponent[]     = {KC_W, KC_E, COMBO_END};
-const uint16_t PROGMEM l_comma[]        = {KC_D, KC_V, COMBO_END};
-const uint16_t PROGMEM l_dot[]          = {KC_S, KC_D, COMBO_END};
-const uint16_t PROGMEM l_underscore[]   = {KC_C, KC_V, COMBO_END};
-const uint16_t PROGMEM l_asterisk[]     = {KC_F, KC_B, COMBO_END};
-const uint16_t PROGMEM l_equals[]       = {KC_E, KC_R, COMBO_END};
-const uint16_t PROGMEM l_plus[]         = {KC_F, KC_G, COMBO_END};
-const uint16_t PROGMEM l_minus[]        = {KC_D, KC_F, COMBO_END};
+// const uint16_t PROGMEM l_exponent[]     = {KC_W, KC_E, COMBO_END};
+// const uint16_t PROGMEM l_comma[]        = {KC_D, KC_V, COMBO_END};
+// const uint16_t PROGMEM l_dot[]          = {KC_S, KC_D, COMBO_END};
+// const uint16_t PROGMEM l_underscore[]   = {KC_C, KC_V, COMBO_END};
+// const uint16_t PROGMEM l_asterisk[]     = {KC_F, KC_B, COMBO_END};
+// const uint16_t PROGMEM l_equals[]       = {KC_E, KC_R, COMBO_END};
+// const uint16_t PROGMEM l_plus[]         = {KC_F, KC_G, COMBO_END};
+// const uint16_t PROGMEM l_minus[]        = {KC_D, KC_F, COMBO_END};
 
-const uint16_t PROGMEM ampersand[]      = {KC_S, KC_E, COMBO_END};
-const uint16_t PROGMEM colon[]          = {KC_E, KC_F, COMBO_END};
+// const uint16_t PROGMEM ampersand[]      = {KC_S, KC_E, COMBO_END};
+// const uint16_t PROGMEM colon[]          = {KC_E, KC_F, COMBO_END};
 
-const uint16_t PROGMEM r_exponent[]     = {KC_I, KC_O, COMBO_END};
-const uint16_t PROGMEM r_comma[]        = {KC_M, KC_K, COMBO_END};
-const uint16_t PROGMEM r_dot[]          = {KC_K, KC_L, COMBO_END};
-const uint16_t PROGMEM r_underscore[]   = {KC_M, KC_QUOT, COMBO_END};
-const uint16_t PROGMEM r_asterisk[]     = {KC_N, KC_J, COMBO_END};
-const uint16_t PROGMEM r_equals[]       = {KC_U, KC_I, COMBO_END};
-const uint16_t PROGMEM r_plus[]         = {KC_H, KC_J, COMBO_END};
-const uint16_t PROGMEM r_minus[]        = {KC_J, KC_K, COMBO_END};
-
-const uint16_t PROGMEM semicolon[]      = {KC_J, KC_I, COMBO_END};
-const uint16_t PROGMEM exclamation[]    = {KC_I, KC_L, COMBO_END};
+// const uint16_t PROGMEM r_exponent[]     = {KC_I, KC_O, COMBO_END};
+// const uint16_t PROGMEM r_comma[]        = {KC_M, KC_K, COMBO_END};
+// const uint16_t PROGMEM r_dot[]          = {KC_K, KC_L, COMBO_END};
+// const uint16_t PROGMEM r_underscore[]   = {KC_M, KC_QUOT, COMBO_END};
+// const uint16_t PROGMEM r_asterisk[]     = {KC_N, KC_J, COMBO_END};
+// const uint16_t PROGMEM r_equals[]       = {KC_U, KC_I, COMBO_END};
+// const uint16_t PROGMEM r_plus[]         = {KC_H, KC_J, COMBO_END};
+// const uint16_t PROGMEM r_minus[]        = {KC_J, KC_K, COMBO_END};
+//
+// const uint16_t PROGMEM semicolon[]      = {KC_J, KC_I, COMBO_END};
+// const uint16_t PROGMEM exclamation[]    = {KC_I, KC_L, COMBO_END};
 
 const uint16_t PROGMEM spc_3[]          = {KC_SPC, KC_S, COMBO_END};
 const uint16_t PROGMEM spc_2[]          = {KC_SPC, KC_D, COMBO_END};
@@ -1052,8 +1146,8 @@ const uint16_t PROGMEM bspc_1[]         = {CS_RT1, KC_J, COMBO_END};
 const uint16_t PROGMEM bspc_2[]         = {CS_RT1, KC_K, COMBO_END};
 const uint16_t PROGMEM bspc_3[]         = {CS_RT1, KC_L, COMBO_END};
 
-const uint16_t PROGMEM l_new[]          = {KC_X, KC_C, COMBO_END};
-const uint16_t PROGMEM r_new[]          = {KC_QUOT, COM_DOT, COMBO_END};
+// const uint16_t PROGMEM l_new[]          = {KC_X, KC_C, COMBO_END};
+// const uint16_t PROGMEM r_new[]          = {KC_QUOT, COM_DOT, COMBO_END};
 
 // const uint16_t PROGMEM num_1[]          = {KC_Q, KC_A, COMBO_END};
 // const uint16_t PROGMEM num_2[]          = {KC_W, KC_S, COMBO_END};
@@ -1063,10 +1157,10 @@ const uint16_t PROGMEM r_new[]          = {KC_QUOT, COM_DOT, COMBO_END};
 
 
     //Common symbols
-    const uint16_t PROGMEM base_dot[] = { CB_RH3, CB_RH4, COMBO_END};
-    const uint16_t PROGMEM base_comm[] = { CB_RH2, CB_RH3, COMBO_END};
-    const uint16_t PROGMEM base_coln[] = { CB_RH1, CB_RH3, CB_RH4, COMBO_END};
-    const uint16_t PROGMEM base_scln[] = { CB_RH1, CB_RH2, CB_RH3, COMBO_END};
+    const uint16_t PROGMEM base_dot[] = { CB_RH2, CB_RH3, COMBO_END};
+    const uint16_t PROGMEM base_coln[] = { CB_RH1, CB_RH2, CB_RH3, COMBO_END};
+    const uint16_t PROGMEM base_comm[] = { CB_RT2, CB_RT3, COMBO_END};
+    const uint16_t PROGMEM base_scln[] = { CB_RT1, CB_RT2, CB_RT3, COMBO_END};
     const uint16_t PROGMEM base_quot[] = { CB_RT2, CB_RH3, COMBO_END};
     const uint16_t PROGMEM base_dquo[] = { CB_RT1, CB_RH3, COMBO_END};
 
@@ -1075,6 +1169,11 @@ const uint16_t PROGMEM r_new[]          = {KC_QUOT, COM_DOT, COMBO_END};
     const uint16_t PROGMEM base_mins[] = { CB_RH0, CB_RH1, COMBO_END};
     const uint16_t PROGMEM base_plus[] = { CB_RH0, CB_RH1, CB_RH2, COMBO_END};
     const uint16_t PROGMEM base_unds[] = { CB_RB0, CB_RB1, COMBO_END};
+
+    //Basic math symbols
+    const uint16_t PROGMEM base_ar1[] = { CB_LT0, CB_LT1, COMBO_END};
+    const uint16_t PROGMEM base_ar2[] = { CB_LH0, CB_LH1, COMBO_END};
+    const uint16_t PROGMEM base_ar3[] = { CB_LB0, CB_LB1, COMBO_END};
 
     //Parentheses
     const uint16_t PROGMEM base_lbrc[] = { CB_RP1, CB_RT1, COMBO_END};
@@ -1093,16 +1192,25 @@ const uint16_t PROGMEM r_new[]          = {KC_QUOT, COM_DOT, COMBO_END};
     //Control keys
     const uint16_t PROGMEM base_ent[] = { CB_RH2, CB_RH3, CB_RH4, COMBO_END};
     const uint16_t PROGMEM base_tab[] = { CB_RH1, CB_RH2, COMBO_END};
-    const uint16_t PROGMEM numb_ent[] = { KC_5, KC_6, CB_RH4, COMBO_END};
 
     //Navigation keys
-    const uint16_t PROGMEM base_home[] = { CB_RT1, CB_RT2, CB_RT3, COMBO_END};
-    const uint16_t PROGMEM base_end[] = {CB_RT2, CB_RT3, CB_RT4, COMBO_END};
+    const uint16_t PROGMEM base_home[] = { CB_LT1, CB_LT2, CB_LT3, COMBO_END};
+    const uint16_t PROGMEM base_end[] = {CB_LT2, CB_LT3, CB_LT4, COMBO_END};
     const uint16_t PROGMEM base_pgup[] = { CB_RH0, CB_RH3, COMBO_END};
     const uint16_t PROGMEM base_pgdn[] = { CB_RB0, CB_RB3, COMBO_END};
     const uint16_t PROGMEM base_ins[] = { KC_SPC, KC_DEL, COMBO_END};
 
+    const uint16_t PROGMEM base_lctl[] = { CB_LT1, CB_LT2, COMBO_END};
+    const uint16_t PROGMEM base_lsft[] = { CB_LH1, CB_LH2, COMBO_END};
 
+    //Layer keys
+    const uint16_t PROGMEM base_nav[] = { CB_LH1, CB_LT2, CB_LH3, COMBO_END};
+    const uint16_t PROGMEM base_de[] = { CB_LP2, CB_RP2, COMBO_END};
+
+    const uint16_t PROGMEM ms_nav[] = { CB_LH1, CB_LT2, CB_LH3, COMBO_END};
+    const uint16_t PROGMEM meh_nav[] = { CB_LH1, CB_LT2, CB_LH3, COMBO_END};
+    const uint16_t PROGMEM layer_num[] = { CB_RT1, CB_RT2, CB_RB3, COMBO_END};
+    const uint16_t PROGMEM layer_fun[] = { CB_RT1, CB_RT2, CB_RB3, COMBO_END};
 
 combo_t key_combos[] = {
     [TOUHOU]        = COMBO_ACTION(touhou),
@@ -1120,32 +1228,32 @@ combo_t key_combos[] = {
     [BSPC_2]        = COMBO(bspc_2,         JOIN),
     [BSPC_3]        = COMBO(bspc_3,         SPC_DN),
 
-    [L_EXPONENT]    = COMBO(l_exponent,     CS_CIRC),
-    [L_COMMA]       = COMBO(l_comma,        CS_COMM),
-    [L_DOT]         = COMBO(l_dot,          CS_DOT),
-    [L_UNDERSCORE]  = COMBO(l_underscore,   CS_UNDS),
-    [L_ASTERISK]    = COMBO(l_asterisk,     CS_ASTR),
-    [L_EQUALS]      = COMBO(l_equals,       CS_EQL),
-    [L_PLUS]        = COMBO(l_plus,         CS_PLUS),
-    [L_MINUS]       = COMBO(l_minus,        CS_MINS),
-
-    [AMPERSAND]     = COMBO(ampersand,      CS_AMPR),
-    [COLON]         = COMBO(colon,          CS_COLN),
-
-    [R_EXPONENT]    = COMBO(r_exponent,     CS_CIRC),
-    [R_COMMA]       = COMBO(r_comma,        CS_COMM),
-    [R_DOT]         = COMBO(r_dot,          CS_DOT),
-    [R_UNDERSCORE]  = COMBO(r_underscore,   CS_UNDS),
-    [R_ASTERISK]    = COMBO(r_asterisk,     CS_ASTR),
-    [R_EQUALS]      = COMBO(r_equals,       CS_EQL),
-    [R_PLUS]        = COMBO(r_plus,         CS_PLUS),
-    [R_MINUS]       = COMBO(r_minus,        CS_MINS),
-
-    [SEMICOLON]     = COMBO(semicolon,      CS_SCLN),
-    [EXCLAMATION]   = COMBO(exclamation,    CS_EXLM),
-
-    [L_NEW]         = COMBO(r_new,          NEWSENT),
-    [R_NEW]         = COMBO(l_new,          NEWSENT),
+//     [L_EXPONENT]    = COMBO(l_exponent,     CS_CIRC),
+//     [L_COMMA]       = COMBO(l_comma,        CS_COMM),
+//     [L_DOT]         = COMBO(l_dot,          CS_DOT),
+//     [L_UNDERSCORE]  = COMBO(l_underscore,   CS_UNDS),
+//     [L_ASTERISK]    = COMBO(l_asterisk,     CS_ASTR),
+//     [L_EQUALS]      = COMBO(l_equals,       CS_EQL),
+//     [L_PLUS]        = COMBO(l_plus,         CS_PLUS),
+//     [L_MINUS]       = COMBO(l_minus,        CS_MINS),
+//
+//     [AMPERSAND]     = COMBO(ampersand,      CS_AMPR),
+//     [COLON]         = COMBO(colon,          CS_COLN),
+//
+//     [R_EXPONENT]    = COMBO(r_exponent,     CS_CIRC),
+//     [R_COMMA]       = COMBO(r_comma,        CS_COMM),
+//     [R_DOT]         = COMBO(r_dot,          CS_DOT),
+//     [R_UNDERSCORE]  = COMBO(r_underscore,   CS_UNDS),
+//     [R_ASTERISK]    = COMBO(r_asterisk,     CS_ASTR),
+//     [R_EQUALS]      = COMBO(r_equals,       CS_EQL),
+//     [R_PLUS]        = COMBO(r_plus,         CS_PLUS),
+//     [R_MINUS]       = COMBO(r_minus,        CS_MINS),
+//
+//     [SEMICOLON]     = COMBO(semicolon,      CS_SCLN),
+//     [EXCLAMATION]   = COMBO(exclamation,    CS_EXLM),
+//
+//     [L_NEW]         = COMBO(r_new,          NEWSENT),
+//     [R_NEW]         = COMBO(l_new,          NEWSENT),
 
        //Common symbols
     [BASE_DOT] = COMBO(base_dot, CS_DOT),
@@ -1161,6 +1269,11 @@ combo_t key_combos[] = {
     [BASE_PLUS] = COMBO(base_plus, CS_PLUS),
     [BASE_UNDS] = COMBO(base_unds, CS_UNDS),
 
+    //Basic math symbols
+    [BASE_AR1] = COMBO(base_ar1, MC_AR1),
+    [BASE_AR2] = COMBO(base_ar2, MC_AR2),
+    [BASE_AR3] = COMBO(base_ar3, MC_AR3),
+
     //Parentheses
     [BASE_LBRC] = COMBO(base_lbrc, KC_LBRC),
     [BASE_RBRC] = COMBO(base_rbrc, KC_RBRC),
@@ -1175,11 +1288,9 @@ combo_t key_combos[] = {
     [BASE_AMP] = COMBO(base_amp, KC_AMPR),
     [BASE_ASTR] = COMBO(base_astr, KC_ASTR),
 
-
     //Control keys
     [BASE_ENT] = COMBO(base_ent, KC_ENT),
     [BASE_TAB] = COMBO(base_tab, KC_TAB),
-    [NUMB_ENT] = COMBO(numb_ent, KC_ENT),
 
     //Navigation keys
     [BASE_HOME] = COMBO(base_home, KC_HOME),
@@ -1188,6 +1299,13 @@ combo_t key_combos[] = {
     [BASE_PGDN] = COMBO(base_pgdn, KC_PGDN),
     [BASE_INS] = COMBO(base_ins, KC_INS),
 
+
+    [BASE_LSFT] = COMBO(base_lsft, OSM(MOD_LSFT)),
+    [BASE_LCTL] = COMBO(base_lctl, OSM(MOD_LCTL)),
+
+    //Layer keys
+    [BASE_NAV] = COMBO(base_nav, TT(_NAV)),
+    [BASE_DE] = COMBO(base_de, OSL(_DE)),
 };
 
 
@@ -1291,7 +1409,17 @@ bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode
 }
 
 
-
+bool process_macros(uint16_t keycode, keyrecord_t* record) {
+    if (!record->event.pressed) {
+        return true;
+    }
+    switch(keycode){
+        case MC_AR1: tap_code16(KC_EQL);tap_code16(KC_GT);return false;
+        case MC_AR2: tap_code16(KC_MINS);tap_code16(KC_GT);return false;
+        case MC_AR3: tap_code16(KC_LT);tap_code16(KC_GT);return false;
+    }
+    return true;
+}
 //==============================================================================
 // Repeat and Magic key
 //==============================================================================
@@ -1362,7 +1490,7 @@ bool process_key_tracking(uint16_t keycode, keyrecord_t* record) {
     }
 
     // Track spaces
-    if (keycode == CS_LT1) {
+    if (keycode == CS_LT2) {
         if (record->tap.count && record->event.pressed) {
             update_last_key(KC_SPC);
         }
@@ -1410,7 +1538,7 @@ bool process_key_tracking(uint16_t keycode, keyrecord_t* record) {
     }
 
     // Handle deletes
-    if (keycode == CS_RT1) {
+    if (keycode == CS_RT2) {
         if (record->tap.count && record->event.pressed) {
             rollback_last_key();
             if (!shifted() && !ctrl_on()) {
@@ -1653,7 +1781,7 @@ bool process_lingering_mods(uint16_t keycode, keyrecord_t* record) {
             }
             return true;
         }
-        if (keycode == CS_RT1) {
+        if (keycode == CS_RT2) {
             if (record->tap.count && record->event.pressed) {
                 if (ctrl_linger) {
                     const uint8_t mods = get_mods();
@@ -1936,15 +2064,16 @@ void user_config_sync_handler(uint8_t initiator2target_buffer_size, const void* 
 
 bool process_record_user(uint16_t keycode, keyrecord_t* record) {
     if (!process_achordion(keycode, record)) { return false; }
+    if (!process_macros(keycode, record)) { return false; }
     if (!process_key_tracking(keycode, record)) { return false; }
-    if (!process_magic(keycode, record)) { return false; }
+    // if (!process_magic(keycode, record)) { return false; }
     if (!process_cs_layer_tap(keycode, record)) { return false; }
     if (!process_lingering_mods(keycode, record)) { return false; }
     if (!process_select_word(keycode, record, SELECT)) { return false; }
     if (!process_vol_repeat(keycode, record)) { return false; }
     if (!process_clock(keycode, record)) { return false; }
         #ifdef COMBO_ENABLEXXX
-        if (!process_combo_keycode_user(keycode, record)) { return false; }
+
     #endif
     switch (keycode) {
 
@@ -1967,7 +2096,197 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
             }
             return true;
 
+        // =====================================================================
+        // Macros
+        // =====================================================================
 
+        case NEWSENT:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                clear_oneshot_mods();
+                del_mods(MOD_MASK_SHIFT);
+                SEND_STRING(". ");
+                set_mods(mods);
+                add_oneshot_mods(MOD_BIT(KC_LSFT));
+            }
+            break;
+
+        case CS_NORM:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_CS);
+                tap_code16(LSFT(KC_NUBS));
+                tap_code16(LSFT(KC_NUBS));
+                tap_code(KC_LEFT);
+                set_mods(mods);
+            }
+            break;
+
+        case CS_CBRS:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_CS);
+                tap_code16(KC_LCBR);
+                tap_code16(KC_RCBR);
+                tap_code(KC_LEFT);
+                set_mods(mods);
+            }
+            break;
+
+        case CS_PRNS:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_CS);
+                tap_code16(KC_LPRN);
+                tap_code16(KC_RPRN);
+                tap_code(KC_LEFT);
+                set_mods(mods);
+            }
+            break;
+
+        case CS_BRCS:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                if (shifted()) {
+                    del_mods(MOD_MASK_CS);
+                    tap_code16(KC_LCBR);
+                    tap_code16(KC_RCBR);
+                    tap_code(KC_LEFT);
+                } else {
+                    del_mods(MOD_MASK_CS);
+                    tap_code(KC_LBRC);
+                    tap_code(KC_RBRC);
+                    tap_code(KC_LEFT);
+                }
+                set_mods(mods);
+            }
+            break;
+
+        // Edit overlay keys
+        case WORDCBR:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_CSAG);
+                tap_code(KC_RGHT);
+                tap_code16(LCTL(KC_LEFT));
+                tap_code16(KC_LCBR);
+                tap_code16(LCTL(KC_RGHT));
+                tap_code16(KC_RCBR);
+                set_mods(mods);
+            }
+            break;
+
+        case WORDPRN:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_CSAG);
+                tap_code(KC_RGHT);
+                tap_code16(LCTL(KC_LEFT));
+                tap_code16(KC_LPRN);
+                tap_code16(LCTL(KC_RGHT));
+                tap_code16(KC_RPRN);
+                set_mods(mods);
+            }
+            break;
+
+        case WORDBRC:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_CSAG);
+                tap_code(KC_RGHT);
+                tap_code16(LCTL(KC_LEFT));
+                tap_code(KC_LBRC);
+                tap_code16(LCTL(KC_RGHT));
+                tap_code(KC_RBRC);
+                set_mods(mods);
+            }
+            break;
+
+        case DELLINE:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_CSAG);
+                tap_code(KC_HOME);
+                add_mods(MOD_MASK_SHIFT);
+                tap_code(KC_END);
+                tap_code(KC_BSPC);
+                set_mods(mods);
+            }
+            break;
+
+        case DELLEFT:
+            if (!record->tap.count && record->event.pressed) {
+                register_mods(MOD_BIT(KC_RSFT));
+            } else {
+                unregister_mods(MOD_BIT(KC_RSFT));
+            }
+            if (record->tap.count && record->event.pressed) {
+                const uint8_t mods = get_mods();
+                if (shifted()) {
+                    del_mods(MOD_MASK_CSAG);
+                    add_mods(MOD_MASK_SHIFT);
+                    tap_code(KC_HOME);
+                    tap_code(KC_DEL);
+                } else {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code16(LCTL(KC_BSPC));
+                }
+                set_mods(mods);
+            }
+            return false;
+        case DELRGHT:
+            if (!record->tap.count && record->event.pressed) {
+                register_mods(MOD_BIT(KC_RALT));
+            } else {
+                unregister_mods(MOD_BIT(KC_RALT));
+            }
+            if (record->tap.count && record->event.pressed) {
+                const uint8_t mods = get_mods();
+                if (shifted()) {
+                    del_mods(MOD_MASK_CSAG);
+                    add_mods(MOD_MASK_SHIFT);
+                    tap_code(KC_END);
+                    tap_code(KC_DEL);
+                } else {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code16(LCTL(KC_DEL));
+                }
+                set_mods(mods);
+            }
+            return false;
+
+        case SELECT:
+            if (!record->tap.count && record->event.pressed) {
+                register_mods(MOD_BIT(KC_RCTL));
+            } else {
+                unregister_mods(MOD_BIT(KC_RCTL));
+            }
+            if (record->tap.count && record->event.pressed) {
+                const uint8_t mods = get_mods();
+                if (shifted()) {
+                    del_mods(MOD_MASK_CSAG);
+                    if (last_key == SELECT) {
+                        tap_code16(LSFT(KC_RGHT));
+                        tap_code16(LSFT(KC_END));
+                    } else {
+                        tap_code(KC_END);
+                        tap_code(KC_HOME);
+                        tap_code16(LSFT(KC_END));
+                    }
+                } else {
+                    del_mods(MOD_MASK_CSAG);
+                    if (last_key == SELECT) {
+                        tap_code16(LSFT(LCTL(KC_RGHT)));
+                    } else {
+                        tap_code(KC_RGHT);
+                        tap_code16(LCTL(KC_LEFT));
+                        tap_code16(LSFT(LCTL(KC_RGHT)));
+                    }
+                }
+                set_mods(mods);
+                update_last_key(SELECT);
+            }
+            return false;
         // =====================================================================
         // Misc control
         // =====================================================================
@@ -2333,12 +2652,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
                 if (shifted()) {
                     const uint8_t mods = get_mods();
                     del_mods(MOD_MASK_SHIFT);
-                    tap_code(KC_DOT);
+                    tap_code(KC_COMM);
                     set_mods(mods);
                 } else {
                     const uint8_t mods = get_mods();
                     del_mods(MOD_MASK_SHIFT);
-                    tap_code(KC_COMM);
+                    tap_code(KC_DOT);
                     set_mods(mods);
                 }
             }
@@ -2365,12 +2684,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
                 if (shifted()) {
                     const uint8_t mods = get_mods();
                     del_mods(MOD_MASK_SHIFT);
-                    tap_code16(KC_AT);
+                    tap_code16(KC_QUOT);
                     set_mods(mods);
                 } else {
                     const uint8_t mods = get_mods();
                     del_mods(MOD_MASK_SHIFT);
-                    tap_code16(KC_QUOT);
+                    tap_code16(KC_DQUO);
                     set_mods(mods);
                 }
             }
@@ -2389,17 +2708,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
                     tap_code(KC_MINS);
                     set_mods(mods);
                 }
-            }
-            break;
-
-        case NEWSENT:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                clear_oneshot_mods();
-                del_mods(MOD_MASK_SHIFT);
-                SEND_STRING(". ");
-                set_mods(mods);
-                add_oneshot_mods(MOD_BIT(KC_LSFT));
             }
             break;
 
