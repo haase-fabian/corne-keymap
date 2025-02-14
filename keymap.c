@@ -76,8 +76,9 @@ enum custom_keycodes {
     // Custom Symbols
     COM_DOT,
     QUE_EXL,
-    MINS_AT,
     APO_QUO,
+    CS_CONJ,
+    CS_DISJ,
 
     CS_COLN,
     CS_UNDS,
@@ -174,7 +175,7 @@ enum custom_keycodes {
 #define MTA_I RGUI_T(KC_I)
 
 // Symbol home row mods
-#define MT_EXLM LT(0,CS_EXLM)
+#define MT_TILD LT(0,CS_TILD)
 #define MT_UNDS LT(0,CS_UNDS)
 #define MT_LPRN LT(0,CS_LPRN)
 #define MT_RPRN LT(0,CS_RPRN)
@@ -206,6 +207,9 @@ enum custom_keycodes {
 #define CS_AL1 LT(_DATA,KC_0)
 #define CS_AL2 LT(_EDIT,CS_BSLS)
 #define CS_AL3 LT(_EDIT,CS_SCLN)
+#define CS_AL4 LT(_EDIT_OVERLAY,KC_0)
+
+#define LCTL_0 LCTL_T(KC_0)
 
 // Custom tap-hold keys
 #define CS_BOOT LT(0,KC_ESC)
@@ -310,6 +314,8 @@ enum custom_keycodes {
 #define PRV_TAB LCTL(KC_PGUP)
 #define OSMLSFT OSM(MOD_LSFT)
 #define OSLDATA OSL(_DATA)
+#define OSLDELA OSL(_DE)
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASIC] = LAYOUT( //3
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
@@ -344,16 +350,16 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
           CS_LCTL,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M, KC_QUOT, COM_DOT, QUE_EXL, NEWSENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                                CS_LT3,  CS_LT2,  CS_LT1,     CS_RT1,  CS_RT2,  CS_RT3
-                                          //`--------------------------'  `--------------------------'
+                                         //`--------------------------'  `--------------------------'
     ),
 
     [_BASE] = LAYOUT( //1
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-           KC_ESC,    KC_B,    KC_L,    KC_D,    KC_W,    KC_Z,                         KC_J,    KC_F,    KC_O,    KC_U,    KC_Q, HY_TGSP,
+          OSLDELA,    KC_B,    KC_L,    KC_D,    KC_W,    KC_Z,                         KC_J,    KC_F,    KC_O,    KC_U,    KC_Q, CS_HASH,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          TABLSFT,   MTA_N,   MTA_R,   MTA_T,   MTA_S,    KC_G,                         KC_Y,   MTA_H,   MTA_A,   MTA_E,   MTA_I, HY_NXWI,
+          TABLSFT,   MTA_N,   MTA_R,   MTA_T,   MTA_S,    KC_G,                         KC_Y,   MTA_H,   MTA_A,   MTA_E,   MTA_I, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_C,    KC_V,                         KC_K,    KC_P, COM_DOT, APO_QUO, QUE_EXL, HY_NXWS,
+          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_C,    KC_V,                         KC_K,    KC_P, COM_DOT, APO_QUO, QUE_EXL, OSLDATA,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                                CS_LT3,  CS_LT2,  CS_LT1,     CS_RT1,  CS_RT2,  CS_RT3
                                           //`--------------------------'  `--------------------------'
@@ -373,11 +379,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_CONTROL] = LAYOUT( //3
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______,   LEVEL,   MERGE,   CLOSE, REFRESH,     TAB,                      _______, _______, _______, _______, _______, _______,
+          _______,   LEVEL,   MERGE,   CLOSE, REFRESH,     TAB,                      _______, _______, _______, _______, _______, HY_TGSP,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______,    DUPL,     ALL,    SAVE,    FIND,  WINDOW,                      _______, _______, _______, _______, _______, _______,
+          _______,    DUPL,     ALL,    SAVE,    FIND,  WINDOW,                      _______, _______, _______, _______, _______, HY_NXWI,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                      _______, _______, _______, _______, _______, _______,
+          _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                      _______, _______, _______, _______, _______, HY_NXWS,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               _______, _______, _______,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
@@ -421,11 +427,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_SYMBOL] = LAYOUT( //6
       //,-----------------------------------------------------.                    ,---------------------------------------------------.
-           KC_GRV, CS_PERC, CS_ASTR,  CS_DLR, CS_AMPR, CS_CIRC,                       CS_EQL, KC_RCBR, KC_LCBR, CS_CIRC, CS_SCLN,  KC_DEL,
+           KC_GRV,  CS_DLR, CS_EXLM, CS_DQUO, CS_AMPR, CS_CIRC,                       CS_EQL, KC_RCBR, KC_LCBR, CS_CIRC, CS_SCLN,  KC_DEL,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, CS_PIPE,   CS_LT, CS_MINS,   CS_GT,  CS_EQL,                        CS_LT, MT_RPRN, MT_LPRN, MT_UNDS, MT_EXLM, TABRSFT,
+          OSMLSFT, CS_PIPE,   CS_LT, CS_MINS,   CS_GT,  CS_EQL,                        CS_LT, MT_RPRN, MT_LPRN, MT_UNDS, MT_TILD, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, CS_TILD, CS_COLN,  CS_DOT, CS_COMM, CS_UNDS,                        CS_GT, KC_RBRC, KC_LBRC, CS_TILD, CS_QUES,  KC_ENT,
+          KC_LCTL, CS_TILD, CS_COLN,  CS_DOT, CS_COMM, CS_UNDS,                        CS_GT, KC_RBRC, KC_LBRC, CS_EXLM, CS_QUES,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               CS_SLSH,  CS_AL2,  KC_SPC,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
@@ -434,27 +440,40 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_PROGRAM] = LAYOUT( //7
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-           KC_GRV, CS_PERC, CS_EXLM, CS_DQUO,  CS_DLR, CS_COLN,                       CS_EQL, KC_RCBR, KC_LCBR, CS_CIRC, CS_SCLN,  KC_DEL,
+           KC_GRV, CS_PERC, CS_MINS, CS_PLUS,  CS_DLR, CS_CONJ,                       CS_EQL, KC_RCBR, KC_LCBR, CS_CIRC, CS_SCLN,  KC_DEL,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, CS_CIRC, CS_PLUS, CS_MINS,  CS_EQL, CS_PIPE,                        CS_LT, MT_RPRN, MT_LPRN, MT_UNDS, MT_EXLM, TABRSFT,
+          OSMLSFT, CS_EXLM,   CS_LT,   CS_GT,  CS_EQL, CS_DISJ,                        CS_LT, MT_RPRN, MT_LPRN, MT_UNDS, MT_TILD, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, CS_TILD, CS_ASTR, CS_SLSH, CS_HASH, CS_AMPR,                        CS_GT, KC_RBRC, KC_LBRC, CS_TILD, CS_QUES,  KC_ENT,
+          KC_LCTL, CS_CIRC, CS_SLSH, CS_ASTR, CS_HASH, CS_TILD,                        CS_GT, KC_RBRC, KC_LBRC, CS_EXLM, CS_QUES,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                              CS_UNDS,  CS_AL3,  KC_SPC,    _______, _______, _______
+                                              CS_SLSH,  CS_AL3, _______,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
     ),
 
     [_EDIT] = LAYOUT( //8
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______, KC_PAUS, CS_HOME,   KC_UP,  CS_END,  KC_TAB,                       CS_EQL, KC_RCBR, KC_LCBR, CS_CIRC, CS_SCLN,  KC_DEL,
+          _______, NXT_TAB, CS_HOME,   KC_UP,  CS_END, QK_LLCK,                       CS_EQL, KC_RCBR, KC_LCBR, CS_CIRC, CS_SCLN,  KC_DEL,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______,  KC_INS, KC_LEFT, KC_DOWN, KC_RGHT,  KC_DEL,                        CS_LT, MT_RPRN, MT_LPRN, MT_UNDS, MT_EXLM, TABRSFT,
+          _______, PRV_TAB, KC_LEFT, KC_DOWN, KC_RGHT,  KC_DEL,                        CS_LT, MT_RPRN, MT_LPRN, MT_UNDS, MT_TILD, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, KC_PSCR, KC_PGUP, KC_PGDN, KC_CAPS,  SELECT,                        CS_GT, KC_RBRC, KC_LBRC, CS_TILD, CS_QUES,  KC_ENT,
+          _______, KC_SCRL, KC_PGUP, KC_PGDN, KC_CAPS,  KC_ENT,                        CS_GT, KC_RBRC, KC_LBRC, CS_EXLM, CS_QUES,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                              _______, _______, _______,    _______,    KC_0,  KC_SPC
+                                              _______, _______, _______,    _______,  CS_AL4,  KC_SPC
                                           //`--------------------------'  `--------------------------'
     ),
+
+    [_EDIT_OVERLAY] = LAYOUT( //8
+      //,-----------------------------------------------------.                    ,-----------------------------------------------------.
+          _______, _______, EO_HOME, _______,  EO_END, _______,                       KC_ESC, WORDCBR, WORDPRN, WORDBRC, _______, HY_TGSP,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          _______, _______, _______, _______, _______,  EO_DEL,                      KC_BSPC, DELLEFT,  SELECT, DELRGHT,  MT_DEL, HY_NXWI,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          _______, _______, EO_PGUP, EO_PGDN, _______, _______,                          CUT,   PASTE,    COPY,    REDO,    UNDO, HY_NXWS,
+      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+                                              _______, _______, _______,    _______, _______, _______
+                                          //`--------------------------'  `--------------------------'
+    ),
+
     [_NAV] = LAYOUT( //8
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
           _______, KC_PAUS, CS_HOME,   KC_UP,  CS_END,  KC_TAB,                       CS_EQL, KC_RCBR, KC_LCBR, CS_CIRC, CS_SCLN,  KC_DEL,
@@ -546,16 +565,22 @@ uint8_t menu = 0;
 
 bool static_display = false;
 
-// static uint16_t boot_anim_timer = 0;
-// static bool boot_anim_run = false;
-
 bool left_active = false;
 bool right_active = false;
 bool muted = false;
 
+uint16_t boot_timer;
+bool boot = false;
+deferred_token boot_animation_token = INVALID_DEFERRED_TOKEN;
+
 uint8_t set_rgb_mode = 5;
 
 bool ctrl_linger = false;
+
+bool left_eager_shift_on = false;
+bool right_eager_shift_on = false;
+
+bool nav_activated = false;
 
 bool ctrl_on(void) {
     return ((get_mods() & MOD_BIT(KC_LCTL)) == MOD_BIT(KC_LCTL) || (get_mods() & MOD_BIT(KC_RCTL)) == MOD_BIT(KC_RCTL));
@@ -776,11 +801,12 @@ uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
         case CS_AL1:
         case CS_AL2:
         case CS_AL3:
+        case CS_AL4:
 
         case MT_RPRN:
         case MT_LPRN:
         case MT_UNDS:
-        case MT_EXLM:
+        case MT_TILD:
 
         case MT_CIRC:
         case MT_PLUS:
@@ -789,6 +815,8 @@ uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
 
         case TABLSFT:
         case TABRSFT:
+
+        case LCTL_0:
             return 0;
         default:
             return TAPPING_TERM;
@@ -862,20 +890,23 @@ bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
 uint16_t achordion_timeout(uint16_t tap_hold_keycode) {
     switch (tap_hold_keycode) {
         case CS_LT3:
-        case CS_LT2:
+        // case CS_LT2:
         case CS_LT1:
 
         case CS_RT1:
-        case CS_RT2:
+        // case CS_RT2:
         case CS_RT3:
 
         // case CS_AL1:
         case CS_AL2:
         case CS_AL3:
+        case CS_AL4:
 
         case CS_BOOT:
         case TABLSFT:
         case TABRSFT:
+
+        case LCTL_0:
             return 0;
 
         default:
@@ -930,49 +961,80 @@ bool achordion_eager_mod(uint8_t mod) {
 }
 
 bool process_cs_layer_tap(uint16_t keycode, keyrecord_t* record) {
-    if (keycode == CS_AL1) {
-        if (!record->tap.count && record->event.pressed) {
-            layer_on(_EDIT);
-        } else {
-            layer_off(_EDIT);
-        }
-        if (record->tap.count && record->event.pressed) {
-            const uint8_t mods = get_mods();
-            del_mods(MOD_MASK_SHIFT);
-            tap_code(KC_0);
-            set_mods(mods);
-        }
-        return false;
+    switch (keycode) {
+        case CS_LT1:
+            if (!record->tap.count && record->event.pressed) {
+                layer_on(_DATA);
+                update_tri_layer(_DATA, _PROGRAM, _EDIT);
+            } else {
+                layer_off(_DATA);
+                update_tri_layer(_DATA, _PROGRAM, _EDIT);
+            }
+            if (record->tap.count && record->event.pressed) {
+                tap_code(KC_SPC);
+            }
+            return false;
+        case CS_AL1:
+            if (!record->tap.count && record->event.pressed) {
+                layer_on(_PROGRAM);
+                update_tri_layer(_DATA, _PROGRAM, _EDIT);
+            } else {
+                layer_off(_PROGRAM);
+                update_tri_layer(_DATA, _PROGRAM, _EDIT);
+            }
+            if (record->tap.count && record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_SHIFT);
+                tap_code(KC_0);
+                set_mods(mods);
+            }
+            return false;
+        case CS_AL2:
+            if (!record->tap.count && record->event.pressed) {
+                layer_on(_EDIT);
+            } else {
+                layer_off(_EDIT);
+            }
+            if (record->tap.count && record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_SHIFT);
+                tap_code16(KC_NUBS);
+                set_mods(mods);
+            }
+            return false;
+        case CS_AL3:
+            if (!record->tap.count && record->event.pressed) {
+                layer_on(_EDIT);
+                update_tri_layer(_PROGRAM, _EDIT, _EDIT_OVERLAY);
+            } else {
+                layer_off(_EDIT);
+                update_tri_layer(_PROGRAM, _EDIT, _EDIT_OVERLAY);
+            }
+            if (record->tap.count && record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_SHIFT);
+                tap_code16(KC_UNDS);
+                set_mods(mods);
+            }
+            return false;
+        case CS_AL4:
+            if (!record->tap.count && record->event.pressed) {
+                layer_on(_PROGRAM);
+                update_tri_layer(_PROGRAM, _EDIT, _EDIT_OVERLAY);
+            } else {
+                layer_off(_PROGRAM);
+                update_tri_layer(_PROGRAM, _EDIT, _EDIT_OVERLAY);
+            }
+            if (record->tap.count && record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_SHIFT);
+                tap_code(KC_0);
+                set_mods(mods);
+            }
+            return false;
+        default:
+            return true;
     }
-    if (keycode == CS_AL2) {
-        if (!record->tap.count && record->event.pressed) {
-            layer_on(_EDIT);
-        } else {
-            layer_off(_EDIT);
-        }
-        if (record->tap.count && record->event.pressed) {
-            const uint8_t mods = get_mods();
-            del_mods(MOD_MASK_SHIFT);
-            tap_code16(KC_NUBS);
-            set_mods(mods);
-        }
-        return false;
-    }
-    if (keycode == CS_AL3) {
-        if (!record->tap.count && record->event.pressed) {
-            layer_on(_EDIT);
-        } else {
-            layer_off(_EDIT);
-        }
-        if (record->tap.count && record->event.pressed) {
-            const uint8_t mods = get_mods();
-            del_mods(MOD_MASK_SHIFT);
-            tap_code(KC_SCLN);
-            set_mods(mods);
-        }
-        return false;
-    }
-    return true;
 }
 
 //==============================================================================
@@ -2058,9 +2120,31 @@ void user_config_sync_handler(uint8_t initiator2target_buffer_size, const void* 
     }
 }
 
+
 //==============================================================================
 // Events
 //==============================================================================
+
+bool pre_process_record_user(uint16_t keycode, keyrecord_t* record) {
+    switch (keycode) {
+        case TABLSFT:
+            if (record->event.pressed && !(get_mods() & MOD_BIT(KC_LSFT))) {
+                register_mods(MOD_BIT(KC_LSFT));
+                // dprintf("Eager left shift on\n");
+                left_eager_shift_on = true;
+            }
+            break;
+        case TABRSFT:
+            if (record->event.pressed && !(get_mods() & MOD_BIT(KC_RSFT))) {
+                register_mods(MOD_BIT(KC_RSFT));
+                // dprintf("Eager right shift on\n");
+                right_eager_shift_on = true;
+            }
+            break;
+    }
+    return true;
+}
+
 
 bool process_record_user(uint16_t keycode, keyrecord_t* record) {
     if (!process_achordion(keycode, record)) { return false; }
@@ -2331,19 +2415,20 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
         case CS_RGBN:
             if (record->event.pressed) {
                 if (shifted()) {
-                    if (set_rgb_mode < 6) {
+                    if (set_rgb_mode < 7) {
                         set_rgb_mode += 1;
                     } else {
-                        set_rgb_mode = 2;
+                        set_rgb_mode = 3;
                     }
                 } else {
-                    if (set_rgb_mode > 2) {
+                    if (set_rgb_mode > 3) {
                         set_rgb_mode -= 1;
                     } else {
-                        set_rgb_mode = 6;
+                        set_rgb_mode = 7;
                     }
                 }
-                rgb_matrix_mode(set_rgb_mode);
+                dprintf("rgb_mode: %d\n", set_rgb_mode);
+                rgb_matrix_mode_noeeprom(set_rgb_mode);
             }
             break;
 
@@ -2414,7 +2499,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
             if (record->tap.count && record->event.pressed) {
                 soft_reset_keyboard();
             }
-            break;
+            return false;
 
         case CS_END:
             if (record->event.pressed) {
@@ -2433,6 +2518,195 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
             }
             break;
 
+        case EO_END:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_CTRL);
+                tap_code16(LSFT(KC_END));
+                set_mods(mods);
+            }
+            break;
+        case EO_HOME:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_CTRL);
+                tap_code16(LSFT(KC_HOME));
+                set_mods(mods);
+            }
+            break;
+
+        case TABLSFT:
+            if (!record->tap.count && !record->event.pressed) {
+                unregister_mods(MOD_BIT(KC_LSFT));
+            }
+            if (record->tap.count && record->event.pressed) {
+                if (left_eager_shift_on) {
+                    dprint("Eager left shift off\n");
+                    unregister_mods(MOD_BIT(KC_LSFT));
+                }
+                tap_code(KC_TAB);
+            }
+            left_eager_shift_on = false;
+            return false;
+        case TABRSFT:
+            if (!record->tap.count && !record->event.pressed) {
+                unregister_mods(MOD_BIT(KC_RSFT));
+            }
+            if (record->tap.count && record->event.pressed) {
+                if (right_eager_shift_on) {
+                    dprint("Eager right shift off\n");
+                    unregister_mods(MOD_BIT(KC_RSFT));
+                }
+                tap_code(KC_TAB);
+            }
+            right_eager_shift_on = false;
+            return false;
+
+        // =====================================================================
+        // Custom shifts
+        // =====================================================================
+
+        case COM_DOT:
+            if (record->event.pressed) {
+                if (shifted()) {
+                    const uint8_t mods = get_mods();
+                    del_mods(MOD_MASK_SHIFT);
+                    tap_code(KC_DOT);
+                    set_mods(mods);
+                } else {
+                    const uint8_t mods = get_mods();
+                    del_mods(MOD_MASK_SHIFT);
+                    tap_code(KC_COMM);
+                    set_mods(mods);
+                }
+            }
+            break;
+
+        case QUE_EXL:
+            if (record->event.pressed) {
+                if (shifted()) {
+                    const uint8_t mods = get_mods();
+                    del_mods(MOD_MASK_SHIFT);
+                    tap_code16(KC_EXLM);
+                    set_mods(mods);
+                } else {
+                    const uint8_t mods = get_mods();
+                    del_mods(MOD_MASK_SHIFT);
+                    tap_code16(KC_QUES);
+                    set_mods(mods);
+                }
+            }
+            break;
+
+        case APO_QUO:
+            if (record->event.pressed) {
+                if (shifted()) {
+                    const uint8_t mods = get_mods();
+                    del_mods(MOD_MASK_SHIFT);
+                    tap_code16(KC_AT);
+                    set_mods(mods);
+                } else {
+                    const uint8_t mods = get_mods();
+                    del_mods(MOD_MASK_SHIFT);
+                    tap_code16(KC_QUOT);
+                    set_mods(mods);
+                }
+            }
+            break;
+
+        case CS_CONJ:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                if (shifted()) {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code16(KC_AMPR);
+                    tap_code16(KC_AMPR);
+                } else {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code16(KC_AMPR);
+                }
+                set_mods(mods);
+            }
+            break;
+
+        case CS_DISJ:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                if (shifted()) {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code16(LSFT(KC_NUBS));
+                    tap_code16(LSFT(KC_NUBS));
+                } else {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code16(LSFT(KC_NUBS));
+                }
+                set_mods(mods);
+            }
+            break;
+
+        case CS_F1:
+            if (record->event.pressed) {
+                if (nav_activated && (IS_LAYER_ON(_PROGRAM) || IS_LAYER_ON(_DATA))) {
+                    return false;
+                    dprintf("nav_active: %s\n", nav_activated ? "true" : "false");
+                } else {
+                    register_code(KC_F1);
+                }
+            } else {
+                unregister_code(KC_F1);
+            }
+            break;
+        case CS_F2:
+            if (record->event.pressed) {
+                if (nav_activated && (IS_LAYER_ON(_PROGRAM) || IS_LAYER_ON(_DATA))) {
+                    return false;
+                    dprintf("nav_active: %s\n", nav_activated ? "true" : "false");
+                } else {
+                    register_code(KC_F2);
+                }
+            } else {
+                unregister_code(KC_F2);
+            }
+            break;
+
+        case CS_F3:
+            if (record->event.pressed) {
+                if (nav_activated && (IS_LAYER_ON(_PROGRAM) || IS_LAYER_ON(_DATA))) {
+                    return false;
+                    dprintf("nav_active: %s\n", nav_activated ? "true" : "false");
+                } else {
+                    register_code(KC_F3);
+                }
+            } else {
+                unregister_code(KC_F3);
+            }
+            break;
+
+        case CS_F4:
+            if (record->event.pressed) {
+                if (nav_activated && (IS_LAYER_ON(_PROGRAM) || IS_LAYER_ON(_DATA))) {
+                    return false;
+                    dprintf("nav_active: %s\n", nav_activated ? "true" : "false");
+                } else {
+                    register_code(KC_F4);
+                }
+            } else {
+                unregister_code(KC_F4);
+            }
+            break;
+
+        case CS_F5:
+            if (record->event.pressed) {
+                if (nav_activated && (IS_LAYER_ON(_PROGRAM) || IS_LAYER_ON(_DATA))) {
+                    return false;
+                    dprintf("nav_active: %s\n", nav_activated ? "true" : "false");
+                } else {
+                    register_code(KC_F5);
+                }
+            } else {
+                unregister_code(KC_F5);
+            }
+            break;
 
         // =====================================================================
         // Custom symbol handling
@@ -2530,7 +2804,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
             if (record->event.pressed) {
                 const uint8_t mods = get_mods();
                 del_mods(MOD_MASK_SHIFT);
-                tap_code16(S(KC_NUHS));
+                tap_code16(LSFT(KC_NUHS));
                 set_mods(mods);
             }
             break;
@@ -2647,76 +2921,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
             }
             break;
 
-        case COM_DOT:
-            if (record->event.pressed) {
-                if (shifted()) {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code(KC_COMM);
-                    set_mods(mods);
-                } else {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code(KC_DOT);
-                    set_mods(mods);
-                }
-            }
-            break;
-
-        case QUE_EXL:
-            if (record->event.pressed) {
-                if (shifted()) {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code16(KC_EXLM);
-                    set_mods(mods);
-                } else {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code16(KC_QUES);
-                    set_mods(mods);
-                }
-            }
-            break;
-
-        case APO_QUO:
-            if (record->event.pressed) {
-                if (shifted()) {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code16(KC_QUOT);
-                    set_mods(mods);
-                } else {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code16(KC_DQUO);
-                    set_mods(mods);
-                }
-            }
-            break;
-
-        case MINS_AT:
-            if (record->event.pressed) {
-                if (shifted()) {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code16(KC_DQUO);
-                    set_mods(mods);
-                } else {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code(KC_MINS);
-                    set_mods(mods);
-                }
-            }
-            break;
-
         // =====================================================================
         // Mod-taps
         // =====================================================================
 
         // Edit layer
-        case MT_EXLM:
+        case MT_TILD:
             if (!record->tap.count && record->event.pressed) {
                 register_mods(MOD_BIT(KC_RGUI));
             } else {
@@ -2725,7 +2935,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
             if (record->tap.count && record->event.pressed) {
                 const uint8_t mods = get_mods();
                 del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_EXLM);
+                tap_code16(LSFT(KC_NUHS));
                 set_mods(mods);
             }
             return false;
@@ -2831,14 +3041,69 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
             }
             return false;
 
+
+        case MT_PIPE:
+            if (!record->tap.count && record->event.pressed) {
+                register_mods(MOD_BIT(KC_LGUI));
+            } else {
+                unregister_mods(MOD_BIT(KC_LGUI));
+            }
+            if (record->tap.count && record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_SHIFT);
+                tap_code16(LSFT(KC_NUBS));
+                set_mods(mods);
+            }
+            return false;
+        case MT_COLN:
+            if (!record->tap.count && record->event.pressed) {
+                register_mods(MOD_BIT(KC_LALT));
+            } else {
+                unregister_mods(MOD_BIT(KC_LALT));
+            }
+            if (record->tap.count && record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_SHIFT);
+                tap_code16(KC_COLN);
+                set_mods(mods);
+            }
+            return false;
+        case MT_DOT:
+            if (!record->tap.count && record->event.pressed) {
+                register_mods(MOD_BIT(KC_LCTL));
+            } else {
+                unregister_mods(MOD_BIT(KC_LCTL));
+            }
+            if (record->tap.count && record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_SHIFT);
+                tap_code(KC_DOT);
+                set_mods(mods);
+            }
+            return false;
+        case MT_COMM:
+            if (!record->tap.count && record->event.pressed) {
+                register_mods(MOD_BIT(KC_LSFT));
+            } else {
+                unregister_mods(MOD_BIT(KC_LSFT));
+            }
+            if (record->tap.count && record->event.pressed) {
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_SHIFT);
+                tap_code(KC_COMM);
+                set_mods(mods);
+            }
+            return false;
+
         // =====================================================================
         // Combos
         // =====================================================================
 
         case CM_MOUSE:
             if (record->event.pressed) {
+                layer_lock_off(_MOUSE);
                 layer_on(_MOUSE);
-            } else {
+            } else if (!is_layer_locked(_MOUSE)) {
                 layer_off(_MOUSE);
             }
             break;
@@ -2871,12 +3136,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
                 add_mods(MOD_MASK_CTRL);
                 tap_code(KC_DEL);
                 del_mods(MOD_MASK_CTRL);
+                set_mods(mods);
                 if (shifted()) {
                     /*intentionally blank*/ ;
                 } else {
                     tap_code(KC_SPC);
                 }
-                set_mods(mods);
             }
             break;
         case SPC_DN:
@@ -2889,8 +3154,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
             }
             break;
     }
-    return true;
-}
+    return true;}
 
 //==============================================================================
 // OLED
