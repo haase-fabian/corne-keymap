@@ -305,16 +305,33 @@ enum custom_keycodes {
 #define CB_RB5 NEWSENT
 
 // Hyprland Key
-#define HY_TGSP LGUI(KC_S)
-#define HY_NXWI LGUI(KC_D)
-#define HY_NXWS LGUI(KC_W)
+
+#define HY_SPEC LGUI(KC_S)
+#define HY_WINL LGUI(KC_H)
+#define HY_WINU LGUI(KC_J)
+#define HY_WIND LGUI(KC_K)
+#define HY_WINR LGUI(KC_L)
+
+#define HY_WINN LGUI(KC_C)
+
+#define HY_WSPL LGUI(KC_W)
+#define HY_WSPR LGUI(KC_Z)
+
+#define HY_CLOS LGUI(KC_Q)
 
 // Other
 #define NXT_TAB LCTL(KC_PGDN)
 #define PRV_TAB LCTL(KC_PGUP)
+
 #define OSMLSFT OSM(MOD_LSFT)
 #define OSLDATA OSL(_DATA)
 #define OSLDELA OSL(_DE)
+
+#define ALGR_L ALGR_T(KC_L)
+#define ALGR_U ALGR_T(KC_U)
+#define ALGR_W ALGR_T(KC_W)
+#define ALGR_O ALGR_T(KC_O)
+
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASIC] = LAYOUT( //3
@@ -343,7 +360,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     ),
     [_QWERTY] = LAYOUT( //0
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-           KC_ESC,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P, CS_HASH,
+           KC_ESC,    KC_Q,  ALGR_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,  ALGR_O,    KC_P, CS_HASH,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           KC_LSFT,    MT_A,    MT_S,    MT_D,    MT_F,    KC_G,                         KC_H,    MT_J,    MT_K,    MT_L, MT_SCLN, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
@@ -355,7 +372,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_BASE] = LAYOUT( //1
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          OSLDELA,    KC_B,    KC_L,    KC_D,    KC_W,    KC_Z,                         KC_J,    KC_F,    KC_O,    KC_U,    KC_Q,  KC_GRV,
+          OSLDELA,    KC_B,  ALGR_L,    KC_D,    KC_W,    KC_Z,                         KC_J,    KC_F,    KC_O,  ALGR_U,    KC_Q,  KC_GRV,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           TABLSFT,   MTA_N,   MTA_R,   MTA_T,   MTA_S,    KC_G,                         KC_Y,   MTA_H,   MTA_A,   MTA_E,   MTA_I, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
@@ -379,13 +396,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_CONTROL] = LAYOUT( //3
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______,   LEVEL,   MERGE,   CLOSE, REFRESH,     TAB,                      _______, _______, _______, _______, _______, HY_TGSP,
+          _______,   LEVEL,   MERGE,   CLOSE, REFRESH,     TAB,                      HY_SPEC, HY_WSPL, HY_WINU, HY_WSPR, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______,    DUPL,     ALL,    SAVE,    FIND,  WINDOW,                      _______, HY_TGSP, HY_NXWI, HY_NXWS, _______, HY_NXWI,
+          _______,    DUPL,     ALL,    SAVE,    FIND,  WINDOW,                      _______, HY_WINL, HY_WINN, HY_WINR, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                      _______, _______, _______, _______, _______, HY_NXWS,
+          _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                      HY_CLOS, _______, HY_WINU, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                              _______, _______, _______,    _______, _______, _______
+                                              _______, _______, _______,    KC_RSFT, _______, _______
                                           //`--------------------------'  `--------------------------'
     ),
 
@@ -452,9 +469,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_EDIT] = LAYOUT( //8
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______, NXT_TAB, CS_HOME,   KC_UP,  CS_END, QK_LLCK,                       CS_EQL, KC_RCBR, KC_LCBR, CS_CIRC, CS_SCLN,  KC_DEL,
+          _______, NXT_TAB, CS_HOME,   KC_UP,  CS_END, QK_LLCK,                       CS_EQL, KC_RCBR, KC_LCBR,  CS_DLR, CS_SCLN,  KC_DEL,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, PRV_TAB, KC_LEFT, KC_DOWN, KC_RGHT,  KC_DEL,                        CS_LT, MT_RPRN, MT_LPRN, MT_UNDS, MT_TILD, TABRSFT,
+          _______, PRV_TAB, KC_LEFT, KC_DOWN, KC_RGHT,  KC_DEL,                        CS_LT, MT_RPRN, MT_LPRN, CS_CIRC, MT_TILD, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           _______, KC_SCRL, KC_PGUP, KC_PGDN, KC_CAPS,  KC_ENT,                        CS_GT, KC_RBRC, KC_LBRC, CS_EXLM, CS_QUES,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
@@ -464,11 +481,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_EDIT_OVERLAY] = LAYOUT( //8
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______, _______, EO_HOME, _______,  EO_END, _______,                       KC_ESC, WORDCBR, WORDPRN, WORDBRC, _______, HY_TGSP,
+          _______, _______, EO_HOME, _______,  EO_END, _______,                       KC_ESC, WORDCBR, WORDPRN, WORDBRC, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, _______, _______, _______, _______,  EO_DEL,                      KC_BSPC, DELLEFT,  SELECT, DELRGHT,  MT_DEL, HY_NXWI,
+          _______, _______, _______, _______, _______,  EO_DEL,                      KC_BSPC, DELLEFT,  SELECT, DELRGHT,  MT_DEL, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, _______, EO_PGUP, EO_PGDN, _______, _______,                          CUT,   PASTE,    COPY,    REDO,    UNDO, HY_NXWS,
+          _______, _______, EO_PGUP, EO_PGDN, _______, _______,                          CUT,   PASTE,    COPY,    REDO,    UNDO, _______,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               _______, _______, _______,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
@@ -2805,7 +2822,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
             if (record->event.pressed) {
                 const uint8_t mods = get_mods();
                 del_mods(MOD_MASK_SHIFT);
-                tap_code16(LSFT(KC_NUHS));
+                tap_code16(LSFT(KC_GRV));
                 set_mods(mods);
             }
             break;
