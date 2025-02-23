@@ -14,7 +14,6 @@ enum corne_layers {
     _BASIC,
     _QWERTY,
     _BASE,
-    _DE,
     _CONTROL,
     _STENO,
     _DATA,
@@ -197,19 +196,18 @@ enum custom_keycodes {
 
 // Layer keys
 #define CS_LT3 LT(_UTILITY,KC_ENT)
-#define CS_LT2 LT(_EDIT,KC_ESC)
+#define CS_LT2 LT(_EDIT,MAGIC)
 #define CS_LT1 LT(_DATA,KC_SPC)
 
 #define CS_RT1 LT(_SYMBOL,KC_BSPC)
-#define CS_RT2 LT(_PROGRAM,KC_SLSH)
-#define CS_RT3 LT(_UTILITY,KC_DEL)
+#define CS_RT2 LT(_PROGRAM,REP)
+#define CS_RT3 LT(_UTILITY,KC_SLSH)
 
 #define CS_AL1 LT(_DATA,KC_0)
 #define CS_AL2 LT(_EDIT,CS_BSLS)
 #define CS_AL3 LT(_EDIT,CS_SCLN)
 #define CS_AL4 LT(_EDIT_OVERLAY,KC_0)
 
-#define LCTL_0 LCTL_T(KC_0)
 
 // Custom tap-hold keys
 #define CS_BOOT LT(0,KC_ESC)
@@ -236,11 +234,6 @@ enum custom_keycodes {
 #define GROUP   LCTL(KC_G)
 #define LEVEL   LCTL(KC_L)
 #define DUPL    LCTL(KC_J)
-
-#define DE_AE ALGR(KC_Q)
-#define DE_OE ALGR(KC_P)
-#define DE_UE ALGR(KC_Y)
-#define DE_SS ALGR(KC_S)
 
 #define KC_EUR ALGR(KC_5)
 // Making all the positions generic (for the combos.c file) so that if I change
@@ -325,7 +318,6 @@ enum custom_keycodes {
 
 #define OSMLSFT OSM(MOD_LSFT)
 #define OSLDATA OSL(_DATA)
-#define OSLDELA OSL(_DE)
 
 #define ALGR_L ALGR_T(KC_L)
 #define ALGR_U ALGR_T(KC_U)
@@ -372,7 +364,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_BASE] = LAYOUT( //1
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          OSLDELA,    KC_B,  ALGR_L,    KC_D,    KC_W,    KC_Z,                         KC_J,    KC_F,    KC_O,  ALGR_U,    KC_Q,  KC_GRV,
+          KC_ESC,    KC_B,  ALGR_L,    KC_D,    KC_W,    KC_Z,                         KC_J,    KC_F,    KC_O,  ALGR_U,    KC_Q,  KC_GRV,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           TABLSFT,   MTA_N,   MTA_R,   MTA_T,   MTA_S,    KC_G,                         KC_Y,   MTA_H,   MTA_A,   MTA_E,   MTA_I, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
@@ -382,25 +374,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                           //`--------------------------'  `--------------------------'
     ),
 
-    [_DE] = LAYOUT( //1
-      //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______, _______, _______, _______, _______, _______,                      _______, _______,  DE_OE ,  DE_UE , _______, _______,
-      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, _______, _______, _______,  DE_SS , _______,                      _______, _______,  DE_AE , _______, _______, _______,
-      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, _______, _______, _______, _______, _______,                      _______, _______, _______, _______, _______, _______,
-      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                              _______, _______, _______,    _______, _______, _______
-                                          //`--------------------------'  `--------------------------'
-    ),
-
     [_CONTROL] = LAYOUT( //3
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______,   LEVEL,   MERGE,   CLOSE, REFRESH,     TAB,                      HY_SPEC, HY_WSPL, HY_WINU, HY_WSPR, _______, _______,
+          _______,   LEVEL,   MERGE,   CLOSE, REFRESH,     TAB,                      HY_WSPL, HY_SPEC, HY_WINN, HY_WSPR, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______,    DUPL,     ALL,    SAVE,    FIND,  WINDOW,                      _______, HY_WINL, HY_WINN, HY_WINR, _______, _______,
+          _______,    DUPL,     ALL,    SAVE,    FIND,  WINDOW,                      HY_WINL, HY_WINU, HY_WIND, HY_WINR, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                      HY_CLOS, _______, HY_WINU, _______, _______, _______,
+          _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                      HY_CLOS, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               _______, _______, _______,    KC_RSFT, _______, _______
                                           //`--------------------------'  `--------------------------'
@@ -833,7 +813,6 @@ uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
         case TABLSFT:
         case TABRSFT:
 
-        case LCTL_0:
             return 0;
         default:
             return TAPPING_TERM;
@@ -923,7 +902,6 @@ uint16_t achordion_timeout(uint16_t tap_hold_keycode) {
         case TABLSFT:
         case TABRSFT:
 
-        case LCTL_0:
             return 0;
 
         default:
@@ -1182,7 +1160,6 @@ enum combo_events {
 
     //Layer keys
     BASE_NAV,
-    BASE_DE,
     COMBO_LENGTH
 };
 uint16_t COMBO_LEN = COMBO_LENGTH;
@@ -1384,7 +1361,6 @@ combo_t key_combos[] = {
 
     //Layer keys
     [BASE_NAV] = COMBO(base_nav, TT(_NAV)),
-    [BASE_DE] = COMBO(base_de, OSL(_DE)),
 };
 
 
