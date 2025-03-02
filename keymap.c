@@ -27,7 +27,7 @@ enum corne_layers {
     _NUMPAD,
     _UTILITY,
     _TOUHOU,
-    _CAPS_WORD,
+
 };
 
 enum custom_keycodes {
@@ -140,6 +140,7 @@ enum custom_keycodes {
     MC_AR2,
     MC_AR3,
 
+    CS_LEAD,
 };
 
 // Edit overlay keys
@@ -184,9 +185,9 @@ enum custom_keycodes {
 #define MT_MINS LT(0,CS_MINS)
 #define MT_EQL  LT(0,CS_EQL)
 
-#define MT_1 RCTL_T(KC_1)
-#define MT_2 RSFT_T(KC_2)
-#define MT_3 LALT_T(KC_3)
+#define MT_4 RCTL_T(KC_4)
+#define MT_5 RSFT_T(KC_5)
+#define MT_6 LALT_T(KC_6)
 #define MT_0 LGUI_T(KC_0)
 
 #define MT_PIPE LGUI_T(KC_PIPE)
@@ -196,12 +197,12 @@ enum custom_keycodes {
 
 // Layer keys
 #define CS_LT3 LT(_UTILITY,KC_ENT)
-#define CS_LT2 LT(_EDIT,MAGIC)
+#define CS_LT2 LT(_EDIT,CS_LEAD)
 #define CS_LT1 LT(_DATA,KC_SPC)
 
 #define CS_RT1 LT(_SYMBOL,KC_BSPC)
-#define CS_RT2 LT(_PROGRAM,REP)
-#define CS_RT3 LT(_UTILITY,KC_SLSH)
+#define CS_RT2 LT(_PROGRAM,KC_SLSH)
+#define CS_RT3 LT(_UTILITY,KC_DEL)
 
 #define CS_AL1 LT(_DATA,KC_0)
 #define CS_AL2 LT(_EDIT,CS_BSLS)
@@ -235,7 +236,8 @@ enum custom_keycodes {
 #define LEVEL   LCTL(KC_L)
 #define DUPL    LCTL(KC_J)
 
-#define KC_EUR ALGR(KC_5)
+#define KC_EUR  ALGR(KC_5)
+#define KC_NUBS KC_BSLS
 // Making all the positions generic (for the combos.c file) so that if I change
 // my layout, I don't have to re-do all the combos. This works for me because
 // primarily (not exclusively) I'm doing combos by shape/position, not by letter
@@ -364,11 +366,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_BASE] = LAYOUT( //1
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          KC_ESC,    KC_B,  ALGR_L,    KC_D,    KC_W,    KC_Z,                          KC_J,    KC_F,    KC_O,  ALGR_U,    KC_Q,  KC_DEL,
+          KC_ESC,    KC_B,   ALGR_L,    KC_D,    KC_W,    KC_Z,                         KC_J,    KC_F,    KC_O,  ALGR_U,    KC_Q,  KC_DEL,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           TABLSFT,   MTA_N,   MTA_R,   MTA_T,   MTA_S,    KC_G,                         KC_Y,   MTA_H,   MTA_A,   MTA_E,   MTA_I, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_C,    KC_V,                         KC_K,    KC_P, COM_DOT, APO_QUO, QUE_EXL,  KC_GRV,
+          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_C,    KC_V,                         KC_K,    KC_P, COM_DOT, APO_QUO, QUE_EXL, NEWSENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                                CS_LT3,  CS_LT2,  CS_LT1,     CS_RT1,  CS_RT2,  CS_RT3
                                           //`--------------------------'  `--------------------------'
@@ -402,11 +404,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
           _______,   CS_F1,   CS_F2,   CS_F3,   CS_F4,   CS_F5,                       CS_EQL,    KC_7,    KC_8,    KC_9,   CS_AT,  KC_DEL,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          OSMLSFT, MT_PIPE, MT_COLN,  MT_DOT, MT_COMM, CS_PRNS,                      CS_PLUS,    MT_1,    MT_2,    MT_3,    MT_0, TABRSFT,
+          OSMLSFT, MT_PIPE, MT_COLN,  MT_DOT, MT_COMM, CS_PRNS,                      CS_PLUS,    MT_4,    MT_5,    MT_6,    MT_0, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          KC_LCTL, CS_TILD, CS_UNDS, CS_ASTR, CS_CIRC, CS_BRCS,                      CS_MINS,    KC_4,    KC_5,    KC_6, CS_QUES,  KC_ENT,
+          KC_LCTL, CS_TILD, CS_UNDS, CS_ASTR, CS_CIRC, CS_BRCS,                      CS_MINS,    KC_1,    KC_2,    KC_3, CS_QUES,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                              _______, _______, _______,    KC_BSPC,  CS_AL1, CS_SLSH
+                                              _______, _______, _______,    KC_BSPC,    KC_0, CS_SLSH
                                           //`--------------------------'  `--------------------------'
     ),
 
@@ -418,7 +420,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           _______, KC_CIRC, KC_SLSH, KC_ASTR, KC_CIRC, CS_UNDS,                      KC_TILD, KC_LCBR, KC_RCBR, KC_DLR ,   KC_AT,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                              CS_SLSH,  CS_AL2,  KC_SPC,    _______, _______, _______
+                                              CS_SLSH,  QK_LLCK,  KC_SPC,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
     ),
 
@@ -426,11 +428,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       //,-----------------------------------------------------.                    ,---------------------------------------------------.
            KC_GRV,  CS_DLR, CS_EXLM, CS_DQUO, CS_AMPR, CS_CIRC,                         KC_0, CS_CIRC, CS_PERC,  CS_DLR, CS_SCLN, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          OSMLSFT, CS_PIPE,   CS_LT, CS_MINS,   CS_GT,  CS_EQL,                         KC_H,    MT_J,    MT_K,    MT_L, MT_TILD, _______,
+          OSMLSFT, CS_PIPE,   CS_LT, CS_MINS,   CS_GT,  CS_EQL,                         KC_H,    KC_J,    KC_K,    KC_L, MT_TILD, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           KC_LCTL, CS_TILD, CS_COLN,  CS_DOT, CS_COMM, CS_UNDS,                      _______, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                              CS_SLSH,  CS_AL2,  KC_SPC,    _______, _______, _______
+                                              CS_SLSH, QK_LLCK,  KC_SPC,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
     ),
 
@@ -522,9 +524,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
            ALTTAB, CLOCKUP, CS_VALD, CS_VOLU, CS_VALU, OLEDSAV,                      CS_RGBN,   KC_F7,   KC_F8,   KC_F9,  KC_F10, CS_BOOT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, CLOCKDN, KC_MPRV, CS_VOLD, KC_MNXT,    BASE,                        BASIC,   KC_F1,   KC_F2,   KC_F3,  KC_F11, DB_TOGG,
+          _______, CLOCKDN, KC_MPRV, CS_VOLD, KC_MNXT,    BASE,                        BASIC,   KC_F4,   KC_F5,   KC_F6,  KC_F11, DB_TOGG,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, CLOCKNX, OLEDTOG,    MUTE, KC_SCRL,    MENU,                      CS_RGBT,   KC_F4,   KC_F5,   KC_F6,  KC_F12,  KC_ENT,
+          _______, CLOCKNX, OLEDTOG,    MUTE, KC_SCRL,    MENU,                      CS_RGBT,   KC_F1,   KC_F2,   KC_F3,  KC_F12,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               KC_MSTP,  MUTE_L, KC_MPLY,    KC_MPLY,  MUTE_R, KC_MSTP
                                           //`--------------------------'  `--------------------------'
@@ -965,10 +967,7 @@ bool process_cs_layer_tap(uint16_t keycode, keyrecord_t* record) {
                 layer_off(_DATA);
                 update_tri_layer(_DATA, _PROGRAM, _EDIT);
             }
-            if (record->tap.count && record->event.pressed) {
-                tap_code(KC_SPC);
-            }
-            return false;
+            return true;
         case CS_AL1:
             if (!record->tap.count && record->event.pressed) {
                 layer_on(_PROGRAM);
@@ -1036,8 +1035,6 @@ bool process_cs_layer_tap(uint16_t keycode, keyrecord_t* record) {
 // Leader
 //==============================================================================
 #include "features/caps_word.h"
-#define LEADER_TIMEOUT 350
-#define LEADER_PER_KEY_TIMING
 
 void leader_start_user(void) {
     // Do something when the leader key is pressed
@@ -1047,13 +1044,13 @@ void leader_end_user(void) {
     if (leader_sequence_one_key(KC_F)) {
         // Leader, f => Types the below string
         SEND_STRING("QMK is awesome.");
-    } else if (leader_sequence_two_keys(KC_C, KC_H)) {
+    } else if (leader_sequence_two_keys(KC_W, KC_H)) {
         //  camelCase
         toggle_caps_word_mode(CWMODE_CAMEL_CASE);
-    } else if (leader_sequence_two_keys(KC_C, KC_A)) {
+    } else if (leader_sequence_two_keys(KC_W, KC_W)) {
         // CONSTANT_CASE
         toggle_caps_word_mode(CWMODE_CONSTANT_CASE);
-    } else if (leader_sequence_two_keys(KC_C, KC_O)) {
+    } else if (leader_sequence_two_keys(KC_W, KC_O)) {
         //  snake_case
         toggle_caps_word_space_sub(KC_UNDERSCORE);
     } else if (leader_sequence_three_keys(KC_D, KC_D, KC_S)) {
@@ -1649,7 +1646,7 @@ bool process_magic(uint16_t keycode, keyrecord_t* record) {
         } else {
             layer_off(_EDIT);
         }
-
+return true;
         if (record->tap.count && record->event.pressed) {
             if (IS_LAYER_ON(_QWERTY)|| IS_LAYER_ON(_BASIC)) {
                 tap_code(last_key);
@@ -2113,6 +2110,19 @@ void user_config_sync_handler(uint8_t initiator2target_buffer_size, const void* 
     }
 }
 
+bool process_leader_start(uint16_t keycode, keyrecord_t* record){
+
+    switch (keycode) {
+        case CS_LT2:
+        if (record->tap.count && record->event.pressed) {
+            leader_start();
+           return false;
+        }
+        default:
+            return true;
+    }
+}
+
 
 //==============================================================================
 // Events
@@ -2140,18 +2150,17 @@ bool pre_process_record_user(uint16_t keycode, keyrecord_t* record) {
 
 
 bool process_record_user(uint16_t keycode, keyrecord_t* record) {
+    if (!process_leader_start(keycode, record)) { return false; }
     if (!process_achordion(keycode, record)) { return false; }
     if (!process_macros(keycode, record)) { return false; }
     if (!process_key_tracking(keycode, record)) { return false; }
-    // if (!process_magic(keycode, record)) { return false; }
+    /* if (!process_magic(keycode, record)) { return false; } */
     if (!process_cs_layer_tap(keycode, record)) { return false; }
     if (!process_lingering_mods(keycode, record)) { return false; }
     if (!process_select_word(keycode, record, SELECT)) { return false; }
     if (!process_vol_repeat(keycode, record)) { return false; }
     if (!process_clock(keycode, record)) { return false; }
-        #ifdef COMBO_ENABLEXXX
 
-    #endif
     switch (keycode) {
 
         // =====================================================================
@@ -2311,6 +2320,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
                 set_mods(mods);
             }
             return false;
+
         case DELRGHT:
             if (!record->tap.count && record->event.pressed) {
                 register_mods(MOD_BIT(KC_RALT));
@@ -2726,7 +2736,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
             if (record->event.pressed) {
                 const uint8_t mods = get_mods();
                 del_mods(MOD_MASK_SHIFT);
-                tap_code16(LSFT(KC_NUBS));
+                tap_code16(LSFT(KC_BSLS));
                 set_mods(mods);
             }
             break;
