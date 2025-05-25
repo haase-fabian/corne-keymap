@@ -21,6 +21,8 @@
 #define WPM_LAUNCH_CONTROL
 
 
+#define LAYER_LOCK_IDLE_TIMEOUT 900000
+
 // #define OLED_SCROLL_TIMEOUT 0
 // #define OLED_TIMEOUT 10000
 /*
@@ -55,9 +57,10 @@ timeout managed manually in keymap instead.
     // #define RGB_MATRIX_DEFAULT_MODE RGB_MATRIX_SOLID_REACTIVE
     #define RGB_MATRIX_TIMEOUT 900000
     #define RGB_MATRIX_SLEEP
-
+    
+    #define ENABLE_RGB_MATRIX_BAND_VAL
     #define ENABLE_RGB_MATRIX_RAINBOW_MOVING_CHEVRON
-    #define ENABLE_RGB_MATRIX_RAINBOW_PINWHEELS
+    #define ENABLE_RGB_MATRIX_RIVERFLOW
     #define ENABLE_RGB_MATRIX_TYPING_HEATMAP
     #define ENABLE_RGB_MATRIX_SOLID_REACTIVE
     #define ENABLE_RGB_MATRIX_MULTISPLASH
@@ -81,7 +84,8 @@ timeout managed manually in keymap instead.
 #define COMBO_SHOULD_TRIGGER
 #define COMBO_ONLY_FROM_LAYER 0
 #define COMBO_MUST_TAP_PER_COMBO
-//#define EXTRA_SHORT_COMBOS // Saves space, but only 6 keys per combo
+// #define COMBO_MUST_HOLD_PER_COMBO
+// #define EXTRA_SHORT_COMBOS // Saves space, but only 6 keys per combo
 
 #define COMBO_TERM_PER_COMBO
 // #define COMBO_MUST_PRESS_IN_ORDER_PER_COMBO
@@ -98,7 +102,7 @@ timeout managed manually in keymap instead.
 // Perform hold action if other keys are pressed (nested only).
 #define PERMISSIVE_HOLD_PER_KEY
 
-#define ACHORDION_STREAK
+#define CHORDAL_HOLD
 
 // Disable repeating tap function on tap-hold keys.
 // #define QUICK_TAP_TERM 0
@@ -127,9 +131,9 @@ timeout managed manually in keymap instead.
 #undef MOUSEKEY_MOVE_DELTA
 #define MOUSEKEY_MOVE_DELTA        1
 #undef MOUSEKEY_MAX_SPEED
-#define MOUSEKEY_MAX_SPEED         20
+#define MOUSEKEY_MAX_SPEED         32
 #undef MOUSEKEY_TIME_TO_MAX
-#define MOUSEKEY_TIME_TO_MAX       80
+#define MOUSEKEY_TIME_TO_MAX       60
 #undef MOUSEKEY_WHEEL_DELAY
 #define MOUSEKEY_WHEEL_DELAY       0
 #undef MOUSEKEY_WHEEL_INTERVAL
