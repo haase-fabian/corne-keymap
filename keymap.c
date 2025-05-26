@@ -230,16 +230,90 @@ enum custom_keycodes {
 #define EO_UP   LCTL(KC_UP)
 #define EO_DOWN LCTL(KC_DOWN)
 
+
+// Making all the positions generic (for the combos.c file) so that if I change
+// my layout, I don't have to re-do all the combos. This works for me because
+// primarily (not exclusively) I'm doing combos by shape/position, not by letter
+// and modifier
+
+// L/R   Left/Right hand
+// B/T/H Bottom/Top/Home row
+// 1 = index finger ... 4 = pinky
+
+#define CB_LT0 KC_T
+#define CB_LT1 KC_R
+#define CB_LT2 KC_E
+#define CB_LT3 KC_W
+#define CB_LT4 KC_Q
+#define CB_LT5 KC_ESC
+
+#define CB_LH0 KC_G
+#define CB_LH1 KC_F
+#define CB_LH2 KC_D
+#define CB_LH3 KC_S
+#define CB_LH4 KC_A
+#define CB_LH5 KC_LSFT
+
+#define CB_LB0 KC_B
+#define CB_LB1 KC_V
+#define CB_LB2 KC_C
+#define CB_LB3 KC_X
+#define CB_LB4 KC_Z
+#define CB_LB5 KC_LCTL
+
+
+#define CB_LP3 CS_LT3
+#define CB_LP2 CS_LT2
+#define CB_LP1 CS_LT1
+
+#define CB_RP1 CS_RT1
+#define CB_RP2 CS_RT2
+#define CB_RP3 CS_RT3
+
+
+#define CB_RT0 KC_Y
+#define CB_RT1 KC_U
+#define CB_RT2 KC_I
+#define CB_RT3 KC_O
+#define CB_RT4 KC_P
+#define CB_RT5 CS_HASH
+
+#define CB_RH0 KC_H
+#define CB_RH1 KC_J
+#define CB_RH2 KC_K
+#define CB_RH3 KC_L
+#define CB_RH4 KC_SCLN
+#define CB_RH5 KC_TAB
+
+#define CB_RB0 KC_N
+#define CB_RB1 KC_M
+#define CB_RB2 KC_QUOT
+#define CB_RB3 COM_DOT
+#define CB_RB4 QUE_EXL
+#define CB_RB5 CS_CASE
+
+//    [_BASIC] = LAYOUT( //0
+//      //,-----------------------------------------------------.                    ,-----------------------------------------------------.
+//           KC_ESC,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P, CS_HASH,
+//      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+//          KC_LSFT,    KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                         KC_H,    KC_J,    KC_K,    KC_L, KC_SCLN,  KC_TAB,
+//      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+//          KC_LCTL,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M, KC_QUOT, COM_DOT, QUE_EXL, CS_CASE,
+//      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+//                                               CS_LT3,  CS_LT2,  KC_SPC,     CS_RT1,  CS_RT2,  CS_RT3
+//                                          //`--------------------------'  `--------------------------'
+//    ),
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     [_BASIC] = LAYOUT( //0
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-           KC_ESC,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P, CS_HASH,
+          CB_LT5 , CB_LT4 , CB_LT3 , CB_LT2 , CB_LT1 , CB_LT0 ,                      CB_RT0 , CB_RT1 , CB_RT2 , CB_RT3 , CB_RT4 , CB_RT5 ,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          KC_LSFT,    KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                         KC_H,    KC_J,    KC_K,    KC_L, KC_SCLN,  KC_TAB,
+          CB_LH5 , CB_LH4 , CB_LH3 , CB_LH2 , CB_LH1 , CB_LH0 ,                      CB_RH0 , CB_RH1 , CB_RH2 , CB_RH3 , CB_RH4 , CB_RH5 ,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          KC_LCTL,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M, KC_QUOT, COM_DOT, QUE_EXL, CS_CASE,
+          CB_LB5 , CB_LB4 , CB_LB3 , CB_LB2 , CB_LB1 , CB_LB0 ,                      CB_RB0 , CB_RB1 , CB_RB2 , CB_RB3 , CB_RB4 , CB_RB5 ,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                               CS_LT3,  CS_LT2,  KC_SPC,     CS_RT1,  CS_RT2,  CS_RT3
+                                              CB_LP3 , CB_LP2 , CB_LP1,      CB_RP1 , CB_RP2 , CB_RP3
                                           //`--------------------------'  `--------------------------'
     ),
 
