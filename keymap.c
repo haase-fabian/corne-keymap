@@ -233,6 +233,7 @@ enum custom_keycodes {
 // Eurokey Layout
 #define EUR_L RALT_T(KC_L)
 #define EUR_U RALT_T(KC_U)
+#define KC_NUBS KC_BSLS
 
 // Making all the positions generic (for the combos.c file) so that if I change
 // my layout, I don't have to re-do all the combos. This works for me because
