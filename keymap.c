@@ -866,13 +866,13 @@ bool process_homerow_mod_tap(uint16_t keycode, keyrecord_t* record) {
         case LC_D:
         case LC_T:
         case LC_DOT:
-            homerow_mod(MOD_BIT(KC_LCTL), record);
+            homerow_mod(MOD_BIT(KC_LSFT), record);
             break;
         // LSFT
         case LS_F:
         case LS_S:
         case LS_COMM:
-            homerow_mod(MOD_BIT(KC_LSFT), record);
+            homerow_mod(MOD_BIT(KC_LCTL), record);
             break;
 
 
@@ -883,7 +883,7 @@ bool process_homerow_mod_tap(uint16_t keycode, keyrecord_t* record) {
         case RS_RPRN:
         case RS_1:
         case RS_DELL:
-            homerow_mod(MOD_BIT(KC_RSFT), record);
+            homerow_mod(MOD_BIT(KC_RCTL), record);
             break;
         // RCTL
         case RC_K:
@@ -891,7 +891,7 @@ bool process_homerow_mod_tap(uint16_t keycode, keyrecord_t* record) {
         case RC_LPRN:
         case RC_2:
         case RC_DELW:
-            homerow_mod(MOD_BIT(KC_RCTL), record);
+            homerow_mod(MOD_BIT(KC_RSFT), record);
             break;
         // RALT
         case RA_L:
