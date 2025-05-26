@@ -340,7 +340,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           TABLSFT,    LG_N,    LA_R,    LC_T,    LS_S,    KC_G,                         KC_Y,    RS_H,    RC_E,    RA_I,    RG_A, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_C,    KC_V,                         KC_K,    KC_P, KC_QUOT, COM_DOT, QUE_EXL, CS_CASE,
+          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_C,    KC_V,                         KC_K,    KC_P, COM_DOT, KC_QUOT, QUE_EXL, CS_CASE,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                                CS_LT3,  CS_LT2,  CS_LT1,     CS_RT1,  CS_RT2,  CS_RT3
                                           //`--------------------------'  `--------------------------'
@@ -3404,12 +3404,12 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
                 if (shifted()) {
                     const uint8_t mods = get_mods();
                     del_mods(MOD_MASK_SHIFT);
-                    tap_code(KC_DOT);
+                    tap_code(KC_COMM);
                     set_mods(mods);
                 } else {
                     const uint8_t mods = get_mods();
                     del_mods(MOD_MASK_SHIFT);
-                    tap_code(KC_COMM);
+                    tap_code(KC_DOT);
                     set_mods(mods);
                 }
             }
