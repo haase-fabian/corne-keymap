@@ -3985,35 +3985,35 @@ void render_mode(void) {
 
 void render_layer(void) {
     if (IS_LAYER_ON(_DATA) || IS_LAYER_ON(_DATA_OVERLAY)) {
-        oled_write_P(PSTR(">Data\n"), false);
+        oled_write_P(PSTR(">Data"), false);
     } else {
-        oled_write_P(PSTR(" Data\n"), false);
+        oled_write_P(PSTR(" Data"), false);
     }
     if (IS_LAYER_ON(_SYMBOL)) {
-        oled_write_P(PSTR(">Symb\n"), false);
+        oled_write_P(PSTR(">Symb"), false);
     } else {
-        oled_write_P(PSTR(" Symb\n"), false);
+        oled_write_P(PSTR(" Symb"), false);
     }
     if (IS_LAYER_ON(_PROGRAM)) {
-        oled_write_P(PSTR(">Prog\n"), false);
+        oled_write_P(PSTR(">Prog"), false);
     } else {
-        oled_write_P(PSTR(" Prog\n"), false);
+        oled_write_P(PSTR(" Prog"), false);
     }
     if (IS_LAYER_ON(_EDIT)) {
-        oled_write_P(PSTR(">Edit\n"), false);
+        oled_write_P(PSTR(">Edit"), false);
     } else {
-        oled_write_P(PSTR(" Edit\n"), false);
+        oled_write_P(PSTR(" Edit"), false);
     }
     // if (IS_LAYER_ON(_MOUSE) || IS_LAYER_ON(_MOUSE_BTN)) {
     if (IS_LAYER_ON(_MOUSE)) {
-        oled_write_P(PSTR(">Mous\n"), false);
+        oled_write_P(PSTR(">Mous"), false);
     } else {
-        oled_write_P(PSTR(" Mous\n"), false);
+        oled_write_P(PSTR(" Mous"), false);
     }
     if (IS_LAYER_ON(_UTILITY)) {
-        oled_write_P(PSTR(">Util\n"), false);
+        oled_write_P(PSTR(">Util"), false);
     } else {
-        oled_write_P(PSTR(" Util\n"), false);
+        oled_write_P(PSTR(" Util"), false);
     }
 }
 
@@ -4285,7 +4285,7 @@ void render_overlays(void) {
 void render_status(void) {
     if (menu == 0) {
         oled_set_cursor(0,3);
-        oled_write_ln_P(PSTR("Layer:"), false); // 1
+        oled_write_P(PSTR("Layer"), false); // 1
         render_layer(); // 7
     } else if (menu == 1) {
         render_layout();
@@ -4293,7 +4293,7 @@ void render_status(void) {
     }
 
     oled_set_cursor(0,0);
-    oled_write_ln_P(PSTR("Mode:"), false); // 1
+    oled_write_P(PSTR("Mode:"), false); // 1
     render_mode(); // 1
 
     render_linebreak(); // 1
