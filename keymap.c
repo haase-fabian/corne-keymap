@@ -1212,6 +1212,48 @@ enum combo_events {
     SPC_F4,
     SPC_F5,
 
+    ////  Chordic Combos start
+    //Common symbols
+    BASE_DOT,
+    BASE_COMM,
+    BASE_COLN,
+    BASE_SCLN,
+    BASE_QUOT,
+    BASE_DQUO,
+
+    //Basic math symbols
+    BASE_EQL,
+    BASE_MINS,
+    BASE_PLUS,
+    BASE_UNDS,
+
+    //Parentheses
+    BASE_LBRC,
+    BASE_RBRC,
+    BASE_LPRN,
+    BASE_RPRN,
+    BASE_LCBR,
+    BASE_RCBR,
+
+    //Association
+    BASE_HASH,
+    BASE_AT,
+    BASE_AMP,
+    BASE_ASTR,
+
+    //Control keys
+    BASE_ENT,
+    BASE_TAB,
+    NUMB_ENT,
+
+    //Navigation keys
+    BASE_HOME,
+    BASE_END,
+    BASE_PGUP,
+    BASE_PGDN,
+    BASE_INS,
+    ////  Chordic Combos end
+
     COMBO_LENGTH
 };
 uint16_t COMBO_LEN = COMBO_LENGTH;
@@ -1252,6 +1294,47 @@ const uint16_t PROGMEM spc_f3[]         = {KC_SPC, KC_E, COMBO_END};
 const uint16_t PROGMEM spc_f4[]         = {KC_SPC, KC_R, COMBO_END};
 const uint16_t PROGMEM spc_f5[]         = {KC_SPC, KC_T, COMBO_END};
 
+////  Chordic Combos start
+//Common symbols
+const uint16_t PROGMEM base_dot[] = { CB_RH3, CB_RH4, COMBO_END};
+const uint16_t PROGMEM base_comm[] = { CB_RH2, CB_RH3, COMBO_END};
+const uint16_t PROGMEM base_coln[] = { CB_RH1, CB_RH3, CB_RH4, COMBO_END};
+const uint16_t PROGMEM base_scln[] = { CB_RH1, CB_RH2, CB_RH3, COMBO_END};
+const uint16_t PROGMEM base_quot[] = { CB_RT2, CB_RH3, COMBO_END};
+const uint16_t PROGMEM base_dquo[] = { CB_RT1, CB_RH3, COMBO_END};
+
+//Basic math symbols
+const uint16_t PROGMEM base_eql[] = { CB_RT0, CB_RT1, COMBO_END};
+const uint16_t PROGMEM base_mins[] = { CB_RH0, CB_RH1, COMBO_END};
+const uint16_t PROGMEM base_plus[] = { CB_RH0, CB_RH1, CB_RH2, COMBO_END};
+const uint16_t PROGMEM base_unds[] = { CB_RB0, CB_RB1, COMBO_END};
+
+//Parentheses
+const uint16_t PROGMEM base_lbrc[] = { CB_RP1, CB_RT1, COMBO_END};
+const uint16_t PROGMEM base_rbrc[] = { CB_RP1, CB_RT2, COMBO_END};
+const uint16_t PROGMEM base_lprn[] = { CB_RP1, CB_RH1, COMBO_END};
+const uint16_t PROGMEM base_rprn[] = { CB_RP1, CB_RH2, COMBO_END};
+const uint16_t PROGMEM base_lcbr[] = { CB_RP1, CB_RB1, COMBO_END};
+const uint16_t PROGMEM base_rcbr[] = { CB_RP1, CB_RB2, COMBO_END};
+
+//Association
+const uint16_t PROGMEM base_hash[] = { CB_RT0, CB_RT1, CB_RT2, COMBO_END};
+const uint16_t PROGMEM base_at[] = { CB_RT1, CB_RH2, CB_RH3, COMBO_END};
+const uint16_t PROGMEM base_amp[] = { CB_RH0, CB_RH2, COMBO_END};
+const uint16_t PROGMEM base_astr[] = { CB_RB0, CB_RB1, CB_RB2, COMBO_END};
+
+//Control keys
+const uint16_t PROGMEM base_ent[] = { CB_RH2, CB_RH3, CB_RH4, COMBO_END};
+const uint16_t PROGMEM base_tab[] = { CB_RH1, CB_RH2, COMBO_END};
+const uint16_t PROGMEM numb_ent[] = { KC_5, KC_6, CB_RH4, COMBO_END};
+
+//Navigation keys
+const uint16_t PROGMEM base_home[] = { CB_RT1, CB_RT2, CB_RT3, COMBO_END};
+const uint16_t PROGMEM base_end[] = {CB_RT2, CB_RT3, CB_RT4, COMBO_END};
+const uint16_t PROGMEM base_pgup[] = { CB_RH0, CB_RH3, COMBO_END};
+const uint16_t PROGMEM base_pgdn[] = { CB_RB0, CB_RB3, COMBO_END};
+const uint16_t PROGMEM base_ins[] = { KC_SPC, KC_DEL, COMBO_END};
+////  Chordic Combos end
 
 combo_t key_combos[] = {
     [TOUHOU]        = COMBO_ACTION(touhou),
@@ -1293,6 +1376,51 @@ combo_t key_combos[] = {
     [SPC_F3]        = COMBO(spc_f3,         KC_F3),
     [SPC_F4]        = COMBO(spc_f4,         KC_F4),
     [SPC_F5]        = COMBO(spc_f5,         KC_F5),
+
+
+    ////  Chordic Combos start
+    //Common symbols
+    [BASE_DOT] = COMBO(base_dot, CS_DOT),
+    [BASE_COMM] = COMBO(base_comm, CS_COMM),
+    [BASE_COLN] = COMBO(base_coln, CS_COLN),
+    [BASE_SCLN] = COMBO(base_scln, CS_SCLN),
+    [BASE_QUOT] = COMBO(base_quot, KC_QUOT),
+    [BASE_DQUO] = COMBO(base_dquo, KC_DQUO),
+
+    //Basic math symbols
+    [BASE_EQL] = COMBO(base_eql, CS_EQL),
+    [BASE_MINS] = COMBO(base_mins, CS_MINS),
+    [BASE_PLUS] = COMBO(base_plus, CS_PLUS),
+    [BASE_UNDS] = COMBO(base_unds, CS_UNDS),
+
+    //Parentheses
+    [BASE_LBRC] = COMBO(base_lbrc, KC_LBRC),
+    [BASE_RBRC] = COMBO(base_rbrc, KC_RBRC),
+    [BASE_LPRN] = COMBO(base_lprn, KC_LPRN),
+    [BASE_RPRN] = COMBO(base_rprn, KC_RPRN),
+    [BASE_LCBR] = COMBO(base_lcbr, KC_LCBR),
+    [BASE_RCBR] = COMBO(base_rcbr, KC_RCBR),
+
+    //Association
+    [BASE_HASH] = COMBO(base_hash, KC_HASH),
+    [BASE_AT] = COMBO(base_at, KC_AT),
+    [BASE_AMP] = COMBO(base_amp, KC_AMPR),
+    [BASE_ASTR] = COMBO(base_astr, KC_ASTR),
+
+
+    //Control keys
+    [BASE_ENT] = COMBO(base_ent, KC_ENT),
+    [BASE_TAB] = COMBO(base_tab, KC_TAB),
+    [NUMB_ENT] = COMBO(numb_ent, KC_ENT),
+
+    //Navigation keys
+    [BASE_HOME] = COMBO(base_home, KC_HOME),
+    [BASE_END] = COMBO(base_end, KC_END),
+    [BASE_PGUP] = COMBO(base_pgup, KC_PGUP),
+    [BASE_PGDN] = COMBO(base_pgdn, KC_PGDN),
+    [BASE_INS] = COMBO(base_ins, KC_INS),
+    ////  Chordic Combos end
+
 };
 
 
