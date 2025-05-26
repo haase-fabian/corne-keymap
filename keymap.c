@@ -148,13 +148,13 @@ enum custom_keycodes {
 // Alt layout home row mods
 #define LG_N LGUI_T(KC_N)
 #define LA_R LALT_T(KC_R)
-#define LC_T LCTL_T(KC_T)
-#define LS_S LSFT_T(KC_S)
+#define LC_T LSFT_T(KC_T)
+#define LS_S LCTL_T(KC_S)
 
-#define RS_H RSFT_T(KC_H)
-#define RC_E RCTL_T(KC_E)
-#define RA_I LALT_T(KC_I)
-#define RG_A RGUI_T(KC_A)
+#define RS_H RCTL_T(KC_H)
+#define RC_E RSFT_T(KC_A)
+#define RA_I LALT_T(KC_E)
+#define RG_A RGUI_T(KC_I)
 
 // Symbol home row mods
 #define RS_RPRN LT(0,CS_RPRN)
@@ -230,6 +230,9 @@ enum custom_keycodes {
 #define EO_UP   LCTL(KC_UP)
 #define EO_DOWN LCTL(KC_DOWN)
 
+// Eurokey Layout
+#define EUR_L RALT_T(KC_L)
+#define EUR_U RALT_T(KC_U)
 
 // Making all the positions generic (for the combos.c file) so that if I change
 // my layout, I don't have to re-do all the combos. This works for me because
@@ -331,11 +334,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_BASE] = LAYOUT( //2
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-           KC_ESC,    KC_Z,    KC_L,    KC_D,    KC_C,    KC_B,                         KC_J,    KC_F,    KC_O,    KC_U, KC_SCLN, CS_HASH,
+           KC_ESC,    KC_B,   EUR_L,    KC_D,    KC_W,    KC_Z,                         KC_J,    KC_F,    KC_O,   EUR_U, KC_SCLN, CS_HASH,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           TABLSFT,    LG_N,    LA_R,    LC_T,    LS_S,    KC_G,                         KC_Y,    RS_H,    RC_E,    RA_I,    RG_A, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_W,    KC_V,                         KC_K,    KC_P, KC_QUOT, COM_DOT, QUE_EXL, CS_CASE,
+          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_C,    KC_V,                         KC_K,    KC_P, KC_QUOT, COM_DOT, QUE_EXL, CS_CASE,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                                CS_LT3,  CS_LT2,  CS_LT1,     CS_RT1,  CS_RT2,  CS_RT3
                                           //`--------------------------'  `--------------------------'
