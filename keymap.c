@@ -1264,29 +1264,29 @@ const uint16_t PROGMEM numpad[]         = {KC_O, KC_P, CS_HASH, COMBO_END};
 const uint16_t PROGMEM mouse[]          = {KC_SCLN, QUE_EXL, COMBO_END};
 const uint16_t PROGMEM mouse2[]         = {KC_A, KC_Z, COMBO_END};
 
-const uint16_t PROGMEM l_exponent[]     = {KC_W, KC_E, COMBO_END};
-const uint16_t PROGMEM l_comma[]        = {KC_D, KC_V, COMBO_END};
-const uint16_t PROGMEM l_dot[]          = {KC_S, KC_D, COMBO_END};
-const uint16_t PROGMEM l_underscore[]   = {KC_C, KC_V, COMBO_END};
-const uint16_t PROGMEM l_asterisk[]     = {KC_F, KC_B, COMBO_END};
-const uint16_t PROGMEM l_equals[]       = {KC_E, KC_R, COMBO_END};
-const uint16_t PROGMEM l_plus[]         = {KC_F, KC_G, COMBO_END};
-const uint16_t PROGMEM l_minus[]        = {KC_D, KC_F, COMBO_END};
-const uint16_t PROGMEM l_new[]          = {KC_X, KC_C, COMBO_END};
-const uint16_t PROGMEM ampersand[]      = {KC_S, KC_E, COMBO_END};
-const uint16_t PROGMEM colon[]          = {KC_E, KC_F, COMBO_END};
-
-const uint16_t PROGMEM r_exponent[]     = {KC_I, KC_O, COMBO_END};
-const uint16_t PROGMEM r_comma[]        = {KC_M, KC_K, COMBO_END};
-const uint16_t PROGMEM r_dot[]          = {KC_K, KC_L, COMBO_END};
-const uint16_t PROGMEM r_underscore[]   = {KC_M, KC_QUOT, COMBO_END};
-const uint16_t PROGMEM r_asterisk[]     = {KC_N, KC_J, COMBO_END};
-const uint16_t PROGMEM r_equals[]       = {KC_U, KC_I, COMBO_END};
-const uint16_t PROGMEM r_plus[]         = {KC_H, KC_J, COMBO_END};
-const uint16_t PROGMEM r_minus[]        = {KC_J, KC_K, COMBO_END};
-const uint16_t PROGMEM r_new[]          = {KC_QUOT, COM_DOT, COMBO_END};
-const uint16_t PROGMEM semicolon[]      = {KC_J, KC_I, COMBO_END};
-const uint16_t PROGMEM exclamation[]    = {KC_I, KC_L, COMBO_END};
+//const uint16_t PROGMEM l_exponent[]     = {KC_W, KC_E, COMBO_END};
+//const uint16_t PROGMEM l_comma[]        = {KC_D, KC_V, COMBO_END};
+//const uint16_t PROGMEM l_dot[]          = {KC_S, KC_D, COMBO_END};
+//const uint16_t PROGMEM l_underscore[]   = {KC_C, KC_V, COMBO_END};
+//const uint16_t PROGMEM l_asterisk[]     = {KC_F, KC_B, COMBO_END};
+//const uint16_t PROGMEM l_equals[]       = {KC_E, KC_R, COMBO_END};
+//const uint16_t PROGMEM l_plus[]         = {KC_F, KC_G, COMBO_END};
+//const uint16_t PROGMEM l_minus[]        = {KC_D, KC_F, COMBO_END};
+//const uint16_t PROGMEM l_new[]          = {KC_X, KC_C, COMBO_END};
+//const uint16_t PROGMEM ampersand[]      = {KC_S, KC_E, COMBO_END};
+//const uint16_t PROGMEM colon[]          = {KC_E, KC_F, COMBO_END};
+//
+//const uint16_t PROGMEM r_exponent[]     = {KC_I, KC_O, COMBO_END};
+//const uint16_t PROGMEM r_comma[]        = {KC_M, KC_K, COMBO_END};
+//const uint16_t PROGMEM r_dot[]          = {KC_K, KC_L, COMBO_END};
+//const uint16_t PROGMEM r_underscore[]   = {KC_M, KC_QUOT, COMBO_END};
+//const uint16_t PROGMEM r_asterisk[]     = {KC_N, KC_J, COMBO_END};
+//const uint16_t PROGMEM r_equals[]       = {KC_U, KC_I, COMBO_END};
+//const uint16_t PROGMEM r_plus[]         = {KC_H, KC_J, COMBO_END};
+//const uint16_t PROGMEM r_minus[]        = {KC_J, KC_K, COMBO_END};
+//const uint16_t PROGMEM r_new[]          = {KC_QUOT, COM_DOT, COMBO_END};
+//const uint16_t PROGMEM semicolon[]      = {KC_J, KC_I, COMBO_END};
+//const uint16_t PROGMEM exclamation[]    = {KC_I, KC_L, COMBO_END};
 
 const uint16_t PROGMEM spc_f1[]         = {KC_SPC, KC_Q, COMBO_END};
 const uint16_t PROGMEM spc_f2[]         = {KC_SPC, KC_W, COMBO_END};
@@ -1344,7 +1344,7 @@ combo_t key_combos[] = {
     [MOUSE]         = COMBO(mouse,          CM_MOUSE),
     [MOUSE2]        = COMBO(mouse2,         CM_MOUSE),
 
-    [L_EXPONENT]    = COMBO(l_exponent,     CS_CIRC),
+    /*[L_EXPONENT]    = COMBO(l_exponent,     CS_CIRC),
     [L_COMMA]       = COMBO(l_comma,        CS_COMM),
     [L_DOT]         = COMBO(l_dot,          CS_DOT),
     [L_UNDERSCORE]  = COMBO(l_underscore,   CS_UNDS),
@@ -1369,7 +1369,7 @@ combo_t key_combos[] = {
     [EXCLAMATION]   = COMBO(exclamation,    CS_EXLM),
 
     [L_NEW]         = COMBO(r_new,          NEWSENT),
-    [R_NEW]         = COMBO(l_new,          NEWSENT),
+    [R_NEW]         = COMBO(l_new,          NEWSENT),*/
 
     [SPC_F1]        = COMBO(spc_f1,         KC_F1),
     [SPC_F2]        = COMBO(spc_f2,         KC_F2),
