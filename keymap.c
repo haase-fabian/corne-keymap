@@ -129,6 +129,7 @@ enum custom_keycodes {
 
     CY_NUM,
     CY_BOOL,
+    CY_QUOT,
     CY_MISC,
     CY_BRC,
     CY_COMP,
@@ -371,7 +372,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_DATA] = LAYOUT( //5
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______, CS_PERC, CS_MINS, CS_PLUS,  CS_DLR, CS_AMPR,                      CY_MISC,    KC_7,    KC_8,    KC_9,  CS_EQL,  KC_DEL,
+          _______, CS_PERC, CS_MINS, CS_PLUS,  CS_DLR, CS_AMPR,                      CY_QUOT,    KC_7,    KC_8,    KC_9,  CS_EQL,  KC_DEL,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           OSMLSFT, LG_EXLM, LA_COLN,  LC_DOT, LS_COMM, CS_PIPE,                       CY_BRC,    RS_1,    RC_2,    RA_3, RG_UNDS, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
@@ -1979,6 +1980,7 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
     static int bracket_macro_state = 0;
     static int comp_macro_state = 0;
     static int wrap_macro_state = 0;
+    static int quot_macro_state = 0;
 
     if (keycode != CY_BOOL) {
         bool_macro_state = 0;
@@ -1994,6 +1996,9 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
     }
     if (keycode != WRAPBRC) {
         wrap_macro_state = 0;
+    }
+    if (keycode != CY_QUOT) {
+        quot_macro_state = 0;
     }
 
     switch (keycode) {
@@ -2130,6 +2135,64 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
                         set_mods(mods);
 
                         bracket_macro_state = 1;
+                        break;
+                    }
+                }
+            }
+            break;
+
+        case CY_QUOT:
+            if (record->event.pressed) {
+                switch (quot_macro_state) {
+                    case 0: {
+                        const uint8_t mods = get_mods();
+                        del_mods(MOD_MASK_CSAG);
+                        tap_code16(KC_QUOT);
+                        tap_code16(KC_QUOT);
+                        tap_code(KC_LEFT);
+                        set_mods(mods);
+
+                        update_last_keys(CY_QUOT,2);
+                        quot_macro_state = 1;
+                        break;
+                    }
+                    case 1: {
+                        const uint8_t mods = get_mods();
+                        del_mods(MOD_MASK_CSAG);
+                        tap_code(KC_DEL);
+                        tap_code(KC_BSPC);
+                        tap_code16(KC_DQUO);
+                        tap_code16(KC_DQUO);
+                        tap_code(KC_LEFT);
+                        set_mods(mods);
+
+                        quot_macro_state = 2;
+                        break;
+                    }
+                    case 2: {
+                        const uint8_t mods = get_mods();
+                        del_mods(MOD_MASK_CSAG);
+                        tap_code(KC_DEL);
+                        tap_code(KC_BSPC);
+                        tap_code(KC_GRV);
+                        tap_code(KC_GRV);
+                        tap_code(KC_LEFT);
+                        set_mods(mods);
+
+                        quot_macro_state = 3;
+                        break;
+                    }
+                    case 3: {
+                        const uint8_t mods = get_mods();
+                        del_mods(MOD_MASK_CSAG);
+                        tap_code(KC_DEL);
+                        tap_code(KC_BSPC);
+                        tap_code16(KC_QUOT);
+                        tap_code16(KC_QUOT);
+                        tap_code(KC_LEFT);
+                        set_mods(mods);
+
+                        quot_macro_state = 1;
                         break;
                     }
                 }
