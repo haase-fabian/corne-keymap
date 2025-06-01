@@ -1302,10 +1302,10 @@ const uint16_t PROGMEM spc_f5[]         = {KC_SPC, KC_T, COMBO_END};
 
 ////  Chordic Combos start
 //Common symbols
-const uint16_t PROGMEM base_dot[] = { CB_RH3, CB_RH4, COMBO_END};
-const uint16_t PROGMEM base_comm[] = { CB_RH2, CB_RH3, COMBO_END};
-const uint16_t PROGMEM base_coln[] = { CB_RT1, CB_RT2, CB_RT3, COMBO_END};
-const uint16_t PROGMEM base_scln[] = { CB_RH1, CB_RH2, CB_RH3, COMBO_END};
+const uint16_t PROGMEM base_dot[] = { CB_RH2, CB_RH3, COMBO_END};
+const uint16_t PROGMEM base_comm[] = { CB_RB2, CB_RB3, COMBO_END};
+const uint16_t PROGMEM base_coln[] = { CB_RH1, CB_RH2, CB_RH3, COMBO_END};
+const uint16_t PROGMEM base_scln[] = { CB_RB1, CB_RB2, CB_RB3, COMBO_END};
 const uint16_t PROGMEM base_quot[] = { CB_RT2, CB_RH3, COMBO_END};
 const uint16_t PROGMEM base_dquo[] = { CB_RT1, CB_RH3, COMBO_END};
 
