@@ -1,19 +1,21 @@
 #include QMK_KEYBOARD_H
 #include "print.h"
 #include "version.h"
+#include "raw_hid.h"
 
 // #include "ps2_mouse.h"
 // #include "ps2.h"
 
 enum corne_layers {
-    _BASIC,
     _QWERTY,
+    _BASIC,
     _BASE,
     _CONTROL,
     _STENO,
     _DATA,
     _PROGRAM,
     _SYMBOL,
+    _TRACKBALL,
     _CONTROL_OVERLAY,
     _EDIT,
     _EDIT_OVERLAY,
@@ -26,11 +28,14 @@ enum corne_layers {
 };
 
 enum custom_keycodes {
-    REP = SAFE_RANGE,
+    REP = QK_USER,
     MAGIC,
     NEWSENT,
-    CS_CASE,
+    PCTLEFT,
+    PCTRGHT,
 
+    CS_CASE,
+    TG_CTRL,
     ALTTAB,
     BASIC,
     BASE,
@@ -41,15 +46,16 @@ enum custom_keycodes {
     SELLEFT,
     SELECT,
     SELRGHT,
-
-    SELUP,
-    SELDOWN,
+    NAVTABS,
+    COMMENT,
 
     MUTE,
     MUTE_L,
     MUTE_R,
     CS_VOLD,
     CS_VOLU,
+    CS_MPRV,
+    CS_MNXT,
 
     CS_RGBN,
     CS_RGBT,
@@ -63,12 +69,16 @@ enum custom_keycodes {
 
     DB_INFO,
 
-    // Custom Symbols
-    COM_DOT,
-    QUE_EXL,
+    CAPSWRD,
+
+    COM_EXL,
+    DOT_QUE,
     APO_QUO,
     CS_CONJ,
     CS_DISJ,
+
+    // Custom Symbols Basic
+    CS_SYMBOLS_START,
 
     CS_COLN,
     CS_UNDS,
@@ -83,70 +93,61 @@ enum custom_keycodes {
     CS_EXLM,
     CS_TILD,
     CS_PLUS,
-    CS_HASH,
-    CS_SLSH,
-    CS_EQL,
     CS_AT,
-    CS_QUOT,
     CS_DQUO,
     CS_POUN,
     CS_BSLS,
+    CS_QUES,
+
+    CS_LCBR,
+    CS_RCBR,
+    CS_LPRN,
+    CS_RPRN,
+
+    //
+    CS_HASH,
+    CS_SLSH,
+    CS_EQL,
+    CS_QUOT,
     CS_MINS,
     CS_DOT,
     CS_COMM,
-    CS_QUES,
     CS_SCLN,
 
-    // Bracket macros
-    CS_NORM,
-    CS_CBRS,
-    CS_PRNS,
-    CS_BRCS,
-
-    // Home block mods
+    CS_LBRC,
     CS_RBRC,
-    CS_RPRN,
-    CS_LPRN,
 
-    // Combos
-    CM_MOUSE,
-    DELWORD,
-
+    CS_SYMBOLS_END,
 
     // Edit overlay keys
-    WORDCBR,
-    WORDPRN,
-    WORDBRC,
-
+    WRAPCBR,
+    WRAPPRN,
     WRAPBRC,
 
     SPC_DN,
     JOIN,
     SPC_UP,
+
     EO_HOME,
     EO_END,
     EO_ENT,
 
-    CY_NUM,
-    CY_BOOL,
-    CY_QUOT,
+    // Cycling macros
     CY_MISC,
     CY_BRC,
     CY_COMP,
+    CY_WRAP,
+    CY_ENUM,
+
+    // Trackball
+    TB_TOGG,
+    SCROLL,
+
 };
 
+#define TB_D LT(0, KC_D)
+
 // Home row mods
-#define LG_A LGUI_T(KC_A)
-#define LA_S LALT_T(KC_S)
-#define LC_D LCTL_T(KC_D)
-#define LS_F LSFT_T(KC_F)
-
-#define RS_J    RSFT_T(KC_J)
-#define RC_K    RCTL_T(KC_K)
-#define RA_L    LALT_T(KC_L)
-#define RS_SCLN RGUI_T(KC_SCLN)
-
-// Alt layout home row mods
 #define LG_N LGUI_T(KC_N)
 #define LA_R LALT_T(KC_R)
 #define LC_T LSFT_T(KC_T)
@@ -158,15 +159,15 @@ enum custom_keycodes {
 #define RG_A RGUI_T(KC_I)
 
 // Symbol home row mods
-#define RS_RPRN LT(0,CS_RPRN)
-#define RC_LPRN LT(0,CS_LPRN)
-#define RA_UNDS LT(0,CS_UNDS)
-#define RG_TILD LT(0,CS_TILD)
+#define RS_RPRN RSFT_T(KC_RPRN)
+#define RC_LPRN RCTL_T(KC_LPRN)
+#define RA_TILD LALT_T(KC_TILD)
+#define RG_UNDS LGUI_T(KC_UNDS)
 
 #define RS_1 RSFT_T(KC_1)
 #define RC_2 RCTL_T(KC_2)
 #define RA_3 LALT_T(KC_3)
-#define RG_UNDS LGUI_T(KC_UNDS)
+#define RG_0 LGUI_T(KC_0)
 
 // Data home row mods
 #define LG_EXLM LGUI_T(KC_EXLM)
@@ -180,7 +181,6 @@ enum custom_keycodes {
 #define RA_DELR LALT_T(KC_DEL)
 #define RG_DEL  RGUI_T(KC_DEL)
 
-
 // Layer keys
 #define CS_LT3 LT(_UTILITY,KC_ENT)
 #define CS_LT2 LT(_EDIT,MAGIC)
@@ -192,8 +192,8 @@ enum custom_keycodes {
 
 #define CS_AL1 LT(_PROGRAM,KC_0)
 #define CS_AL2 LT(_EDIT,CS_BSLS)
-#define CS_AL3 LT(_EDIT,CS_SCLN)
-#define CS_AL4 LT(_DATA_OVERLAY,KC_0)
+#define CS_AL3 LT(_EDIT,KC_NUBS)
+#define CS_AL4 LT(_EDIT_OVERLAY,KC_0)
 
 // Custom tap-hold keys
 #define CS_BOOT LT(0,KC_ESC)
@@ -212,7 +212,7 @@ enum custom_keycodes {
 #define SAVE    LCTL(KC_S)
 #define ALL     LCTL(KC_A)
 #define CLOSE   LCTL(KC_W)
-#define TAB     LCTL(KC_T)
+#define NEWTAB  LCTL(KC_T)
 #define WINDOW  LCTL(KC_N)
 #define REFRESH LCTL(KC_R)
 #define MERGE   LCTL(KC_E)
@@ -222,14 +222,102 @@ enum custom_keycodes {
 #define DUPL    LCTL(KC_J)
 
 // Other
-#define NXT_TAB LCTL(KC_PGDN)
-#define PRV_TAB LCTL(KC_PGUP)
 #define OSMLSFT OSM(MOD_LSFT)
 
-#define EO_LEFT LCTL(KC_LEFT)
-#define EO_RGHT LCTL(KC_RGHT)
-#define EO_UP   LCTL(KC_UP)
-#define EO_DOWN LCTL(KC_DOWN)
+static inline uint16_t cs_map(uint16_t keycode) {
+    switch (keycode) {
+        case CS_COLN:
+            return KC_COLN;
+        case CS_UNDS:
+            return KC_UNDS;
+        case CS_PIPE:
+            return LSFT(KC_NUBS);
+        case CS_LT:
+            return KC_LT;
+        case CS_GT:
+            return KC_GT;
+        case CS_PERC:
+            return KC_PERC;
+        case CS_ASTR:
+            return KC_ASTR;
+        case CS_DLR:
+            return KC_DLR;
+        case CS_AMPR:
+            return KC_AMPR;
+        case CS_CIRC:
+            return KC_CIRC;
+        case CS_EXLM:
+            return KC_EXLM;
+        case CS_TILD:
+            return LSFT(KC_NUHS);
+        case CS_PLUS:
+            return KC_PLUS;
+        case CS_DQUO:
+            return KC_AT;
+        case CS_POUN:
+            return KC_HASH;
+        case CS_BSLS:
+            return KC_NUBS;
+        case CS_QUES:
+            return KC_QUES;
+        case CS_LCBR:
+            return KC_LCBR;
+        case CS_RCBR:
+            return KC_RCBR;
+        case CS_HASH:
+            return KC_NUHS;
+        case CS_SLSH:
+            return KC_SLSH;
+        case CS_EQL:
+            return KC_EQL;
+        case CS_QUOT:
+            return KC_QUOT;
+        case CS_MINS:
+            return KC_MINS;
+        case CS_DOT:
+            return KC_DOT;
+        case CS_COMM:
+            return KC_COMM;
+        case CS_SCLN:
+            return KC_SCLN;
+        case CS_LBRC:
+            return KC_LBRC;
+        case CS_RBRC:
+            return KC_RBRC;
+        case CS_RPRN:
+            return KC_RPRN;
+        case CS_LPRN:
+            return KC_LPRN;
+
+        case RC_LPRN:
+            return CS_LPRN;
+        case LA_COLN:
+            return CS_COLN;
+        case RG_UNDS:
+            return CS_UNDS;
+        case LG_EXLM:
+            return CS_EXLM;
+        case RA_TILD:
+            return CS_TILD;
+        case LC_DOT:
+            return CS_DOT;
+        case LS_COMM:
+            return CS_COMM;
+        case RS_RPRN:
+            return CS_RPRN;
+
+        case RS_1:
+            return KC_1;
+        case RC_2:
+            return KC_2;
+        case RA_3:
+            return KC_3;
+        case RG_0:
+            return KC_0;
+        default:
+            return keycode;
+    }
+}
 
 // Eurokey Layout
 #define EUR_L RALT_T(KC_L)
@@ -311,7 +399,18 @@ enum custom_keycodes {
 //    ),
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
-    [_BASIC] = LAYOUT( //0
+    [_QWERTY] = LAYOUT( //0
+      //,-----------------------------------------------------.                    ,-----------------------------------------------------.
+           KC_ESC,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P, CS_HASH,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          KC_LSFT,    KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                         KC_H,    KC_J,    KC_K,    KC_L, KC_SCLN, TABRSFT,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          KC_LCTL,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M, KC_QUOT, COM_EXL, DOT_QUE, CS_CASE,
+      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+                                               CS_LT3,  CS_LT2,  KC_SPC,     CS_RT1,  CS_RT2,  CS_RT3
+    ),
+
+    [_BASIC] = LAYOUT( //1
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
           CB_LT5 , CB_LT4 , CB_LT3 , CB_LT2 , CB_LT1 , CB_LT0 ,                      CB_RT0 , CB_RT1 , CB_RT2 , CB_RT3 , CB_RT4 , CB_RT5 ,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
@@ -323,17 +422,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                           //`--------------------------'  `--------------------------'
     ),
 
-    [_QWERTY] = LAYOUT( //1
-      //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-           KC_ESC,    KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                         KC_Y,    KC_U,    KC_I,    KC_O,    KC_P, CS_HASH,
-      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          KC_LSFT,    LG_A,    LA_S,    LC_D,    LS_F,    KC_G,                         KC_H,    RS_J,    RC_K,    RA_L, RS_SCLN, TABRSFT,
-      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          CS_LCTL,    KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,                         KC_N,    KC_M, KC_QUOT, COM_DOT, QUE_EXL, CS_CASE,
-      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                               CS_LT3,  CS_LT2,  CS_LT1,     CS_RT1,  CS_RT2,  CS_RT3
-                                          //`--------------------------'  `--------------------------'
-    ),
 
     [_BASE] = LAYOUT( //2
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
@@ -349,11 +437,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_CONTROL] = LAYOUT( //3
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______,   LEVEL,   MERGE,   CLOSE, REFRESH,     TAB,                      _______, _______, _______, _______, _______, _______,
+          _______,   LEVEL,   MERGE,   CLOSE, REFRESH,  NEWTAB,                      _______, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           _______,    DUPL,     ALL,    SAVE,    FIND,  WINDOW,                      _______, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                      _______, _______, _______, _______, _______, _______,
+          _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                      _______, _______, _______, _______, _______, TG_CTRL,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               _______, _______, _______,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
@@ -367,7 +455,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           KC_LCTL,  STN_N1,  STN_N2,  STN_N3,  STN_N4,  STN_N5,                       STN_N6,  STN_N7,  STN_N8,  STN_N9,  STN_NA,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                               STN_FN,   STN_A,   STN_O,      STN_E,   STN_U, STN_PWR
+                                              _______,   STN_A,   STN_O,      STN_E,   STN_U, _______
                                           //`--------------------------'  `--------------------------'
     ),
 
@@ -377,7 +465,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           OSMLSFT, LG_EXLM, LA_COLN,  LC_DOT, LS_COMM, CS_PIPE,                       CY_BRC,    RS_1,    RC_2,    RA_3, RG_UNDS, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          CS_LCTL, CS_CIRC, CS_SLSH, CS_ASTR, CS_HASH, CS_TILD,                      CY_COMP,    KC_4,    KC_5,    KC_6, CS_TILD,  KC_ENT,
+          CS_LCTL, CS_CIRC, CS_SLSH, CS_ASTR, CS_HASH, CS_TILD,                      CY_COMP,    KC_4,    KC_5,    KC_6, CS_QUES,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               _______, _______, _______,    KC_BSPC,  CS_AL1, KC_SLSH
                                           //`--------------------------'  `--------------------------'
@@ -385,11 +473,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_SYMBOL] = LAYOUT( //6
       //,-----------------------------------------------------.                    ,---------------------------------------------------.
-           KC_GRV,  CS_DLR, CS_EXLM, CS_DQUO, CS_AMPR, CS_HASH,                       CS_EQL, KC_RCBR, KC_LCBR, CS_CIRC, CS_SCLN,  KC_DEL,
+           KC_GRV,  CS_DLR, CS_EXLM, CS_DQUO, CS_AMPR, CS_HASH,                      CY_MISC, CS_RCBR, CS_LCBR, CS_CIRC, KC_SCLN,  KC_DEL,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          OSMLSFT, CS_PIPE,   CS_LT, CS_MINS,   CS_GT,  CS_EQL,                        CS_LT, RS_RPRN, RC_LPRN, RA_UNDS, RG_TILD, TABRSFT,
+          OSMLSFT, CS_PIPE,   CS_LT, CS_MINS,   CS_GT,  CS_EQL,                      CY_ENUM, RS_RPRN, RC_LPRN, RA_TILD, RG_UNDS, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          CS_LCTL, CS_CIRC, CS_COLN,  CS_DOT, CS_COMM, CS_TILD,                        CS_GT, KC_RBRC, KC_LBRC, CS_EXLM, CS_QUES,  KC_ENT,
+          CS_LCTL, CS_CIRC, CS_COLN,  CS_DOT, CS_COMM, CS_TILD,                      CY_COMP, CS_RBRC, CS_LBRC, CS_EXLM, CS_QUES,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               CS_SLSH,  CS_AL2, _______,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
@@ -397,65 +485,77 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
     [_PROGRAM] = LAYOUT( //7
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-           KC_GRV, CS_PERC, CS_MINS, CS_PLUS,  CS_DLR, CS_CONJ,                       CS_EQL, KC_RCBR, KC_LCBR, CS_CIRC, CS_SCLN,  KC_DEL,
+           KC_GRV, CS_PERC, CS_MINS, CS_PLUS,  CS_DLR, CS_CONJ,                      CY_MISC, CS_RCBR, CS_LCBR, CS_CIRC, KC_SCLN,  KC_DEL,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          OSMLSFT, CS_EXLM,   CS_LT,   CS_GT,  CS_EQL, CS_DISJ,                        CS_LT, RS_RPRN, RC_LPRN, RA_UNDS, RG_TILD, TABRSFT,
+          OSMLSFT, CS_EXLM,   CS_LT,   CS_GT,  CS_EQL, CS_DISJ,                      CY_ENUM, RS_RPRN, RC_LPRN, RA_TILD, RG_UNDS, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          CS_LCTL, CS_CIRC, CS_SLSH, CS_ASTR, CS_HASH, CS_TILD,                        CS_GT, KC_RBRC, KC_LBRC, CS_EXLM, CS_QUES,  KC_ENT,
+          CS_LCTL, CS_CIRC, CS_SLSH, CS_ASTR, CS_HASH, CS_TILD,                      CY_COMP, CS_RBRC, CS_LBRC, CS_EXLM, CS_QUES,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               CS_SLSH,  CS_AL3, _______,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
     ),
 
-    [_CONTROL_OVERLAY] = LAYOUT( //8
+    [_TRACKBALL] = LAYOUT( //8
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______, _______, _______, _______, _______, _______,                      _______, _______, _______, _______, _______, _______,
+          _______, NAVTABS, MS_BTN4,  SCROLL, MS_BTN5, _______,                      _______, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, _______, _______, _______, _______, _______,                      _______, _______, _______, _______, _______, _______,
+          _______, _______, MS_BTN3, MS_BTN2, MS_BTN1,  KC_DEL,                      _______, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                      _______, _______, _______, _______, _______, _______,
+          CS_LCTL, _______, _______, _______, _______,  KC_ENT,                      _______, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               _______, _______, _______,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
     ),
 
-    [_EDIT] = LAYOUT( //9
+    [_CONTROL_OVERLAY] = LAYOUT( //9
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______, KC_PGUP, CS_HOME,   KC_UP,  CS_END, QK_LLCK,                       CS_EQL, KC_RCBR, KC_LCBR, CS_CIRC, KC_SCLN,  KC_DEL,
+          _______, _______, _______, _______, _______, _______,                      _______, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, DELWORD, KC_LEFT, KC_DOWN, KC_RGHT,  KC_DEL,                        CS_LT, RS_RPRN, RC_LPRN, RA_UNDS, RG_TILD, TABRSFT,
+          _______, _______, _______, _______, _______, _______,                      _______, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, KC_PGDN, SELLEFT,  SELECT, SELRGHT,  EO_ENT,                        CS_GT, KC_RBRC, KC_LBRC, CS_EXLM, CS_QUES,  KC_ENT,
+          _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                      _______, _______, _______, _______, _______, TG_CTRL,
+      //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
+                                              _______, _______, _______,    _______, _______, _______
+                                          //`--------------------------'  `--------------------------'
+    ),
+
+    [_EDIT] = LAYOUT( //10
+      //,-----------------------------------------------------.                    ,-----------------------------------------------------.
+          _______, NAVTABS, CS_HOME,   KC_UP,  CS_END, QK_LLCK,                      CY_MISC, CS_RCBR, CS_LCBR, CS_CIRC, KC_SCLN,  KC_DEL,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          _______, COMMENT, KC_LEFT, KC_DOWN, KC_RGHT,  KC_DEL,                      CY_ENUM, RS_RPRN, RC_LPRN, RA_TILD, RG_UNDS, TABRSFT,
+      //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
+          _______, CY_WRAP, SELLEFT,  SELECT, SELRGHT,  EO_ENT,                      CY_COMP, CS_RBRC, CS_LBRC, CS_EXLM, CS_QUES,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               _______, _______, _______,    _______,  CS_AL4,  KC_SPC
                                           //`--------------------------'  `--------------------------'
     ),
 
-    [_EDIT_OVERLAY] = LAYOUT( //10
+    [_EDIT_OVERLAY] = LAYOUT( //11
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______, NXT_TAB, EO_HOME,   EO_UP,  EO_END, KC_CAPS,                      WORDCBR,  SPC_UP,    JOIN,  SPC_DN,  KC_ESC, _______,
+          _______, KC_PGUP, EO_HOME,   KC_UP,  EO_END, KC_CAPS,                       KC_ESC,  SPC_UP,    JOIN,  SPC_DN, WRAPCBR, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, DELWORD, EO_LEFT, EO_DOWN, EO_RGHT,  KC_DEL,                      WORDPRN, RS_DELL, RC_DELW, RA_DELR,  RG_DEL, _______,
+          _______, COMMENT, KC_LEFT, KC_DOWN, KC_RGHT,  KC_DEL,                      KC_BSPC, RS_DELL, RC_DELW, RA_DELR, WRAPPRN, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______,    REDO,    UNDO,     CUT,    COPY,   PASTE,                      WORDBRC,   SELUP,  SELECT, SELDOWN,    UNDO, _______,
+          _______, KC_PGDN, SELLEFT,  SELECT, SELRGHT,  EO_ENT,                       KC_SPC,   PASTE,     CUT,    COPY, WRAPBRC, _______,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               _______, _______, _______,    _______, _______, _______
                                           //`--------------------------'  `--------------------------'
     ),
 
-    [_DATA_OVERLAY] = LAYOUT( //11
+    [_DATA_OVERLAY] = LAYOUT( //12
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______, NXT_TAB, EO_HOME,   KC_UP,  EO_END, KC_CAPS,                      CY_MISC,    KC_7,    KC_8,    KC_9,  CS_EQL,  KC_DEL,
+          _______, _______, _______, _______, _______, KC_CAPS,                      CY_MISC,    KC_7,    KC_8,    KC_9,  CS_EQL,  KC_DEL,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, DELWORD, KC_LEFT, KC_DOWN, KC_RGHT,  KC_DEL,                       CY_BRC,    RS_1,    RC_2,    RA_3, RG_UNDS, TABRSFT,
+          _______, _______, _______, _______, _______, _______,                       CY_BRC,    RS_1,    RC_2,    RA_3,    RG_0, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, PRV_TAB, SELLEFT,  SELECT, SELRGHT,  EO_ENT,                      CY_COMP,    KC_4,    KC_5,    KC_6, CS_TILD,  KC_ENT,
+          _______, _______, _______, _______, _______, _______,                      CY_COMP,    KC_4,    KC_5,    KC_6, CS_TILD,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               _______, _______, _______,    _______, _______, KC_SLSH
                                           //`--------------------------'  `--------------------------'
     ),
 
-    [_NUMPAD] = LAYOUT( //12
+    [_NUMPAD] = LAYOUT( //13
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
           _______, _______, _______, _______, _______, _______,                       KC_NUM,   KC_P7,   KC_P8,   KC_P9, KC_CIRC,  KC_DEL,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
@@ -467,7 +567,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                           //`--------------------------'  `--------------------------'
     ),
 
-    [_TOUHOU] = LAYOUT( //13
+    [_TOUHOU] = LAYOUT( //14
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
           _______, _______, _______,   KC_UP, _______, _______,                      _______, _______, _______, _______, _______,  KC_DEL,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
@@ -479,23 +579,23 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                           //`--------------------------'  `--------------------------'
     ),
 
-    [_MOUSE] = LAYOUT( //14
+    [_MOUSE] = LAYOUT( //15
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-          _______, NXT_TAB, MS_BTN4,   MS_UP, MS_BTN5, QK_LLCK,                      _______, _______, _______, _______, _______, _______,
+          _______, NAVTABS, MS_BTN4,   MS_UP, MS_BTN5, QK_LLCK,                      _______, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, PRV_TAB, MS_LEFT, MS_DOWN, MS_RGHT,  KC_DEL,                      _______, _______, _______, _______, _______, _______,
+          _______, COMMENT, MS_LEFT, MS_DOWN, MS_RGHT,  KC_DEL,                      _______, _______, _______, _______, _______, _______,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          KC_LCTL, MS_WHLL, MS_WHLU, MS_WHLD, MS_WHLR,  KC_ENT,                      _______, _______, _______, _______, _______, _______,
+          KC_LCTL, MS_WHLL, MS_WHLU, MS_WHLD, MS_WHLR,  KC_ENT,                      _______, _______, _______, _______, _______, TB_TOGG,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                               MS_BTN3, MS_BTN2, MS_BTN1,    MS_ACL2, MS_ACL0, MS_ACL1
                                           //`--------------------------'  `--------------------------'
     ),
 
-    [_UTILITY] = LAYOUT( //15
+    [_UTILITY] = LAYOUT( //16
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
            ALTTAB, CLOCKUP, KC_PAUS, CS_VOLU,  KC_INS, OLEDSAV,                      CS_RGBN,   KC_F7,   KC_F8,   KC_F9,  KC_F10, CS_BOOT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          _______, CLOCKDN, KC_MPRV, CS_VOLD, KC_MNXT,    BASE,                        BASIC,   KC_F1,   KC_F2,   KC_F3,  KC_F11, DB_TOGG,
+          _______, CLOCKDN, CS_MPRV, CS_VOLD, CS_MNXT,   BASIC,                         BASE,   KC_F1,   KC_F2,   KC_F3,  KC_F11, DB_TOGG,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           _______, CLOCKNX, OLEDTOG,    MUTE, KC_PSCR,    MENU,                      CS_RGBT,   KC_F4,   KC_F5,   KC_F6,  KC_F12, KC_SCRL,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
@@ -513,12 +613,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 #include "transactions.h"
 
 typedef struct _master_to_slave_t {
-    // bool boot_sync :1;
-    bool static_display_sync :1;
-    bool oled_timeout_sync :1;
-    bool oled_disable_sync :1;
-    bool case_lock_capture_sync :1;
-    bool case_lock_active_sync :1;
+    struct {
+        bool static_display :1;
+        bool timeout :1;
+        bool active :1;
+    } oled;
+    struct {
+        bool capturing :1;
+        bool active :1;
+    } case_lock;
 } master_to_slave_t;
 
 master_to_slave_t sync_data;
@@ -536,110 +639,118 @@ void user_config_sync_handler(uint8_t initiator2target_buffer_size, const void* 
 // Variables
 //==============================================================================
 
-uint8_t time_setting = 0;
-uint8_t min = 0;
-uint8_t hrs = 0;
-uint8_t sec = 0;
+typedef struct {
+    bool LT3_active :1;
+    bool RT3_active :1;
+    bool alt_tab_active :1;
+    bool capsword_active :1;
+    bool control_override :1;
+} misc_key_flags_t;
 
-// uint8_t t_min = 0;
-// uint8_t t_hrs = 0;
-// uint8_t t_sec = 0;
+static misc_key_flags_t misc_key_state = {
+    .LT3_active = false,
+    .RT3_active = false,
+    .alt_tab_active = false,
+    .capsword_active = false,
+    .control_override = true
+};
 
-uint8_t menu = 0;
+typedef struct {
+    uint8_t menu;
+    bool static_display :1;
+    bool timeout :1;
+    bool active :1;
+    bool muted :1;
+} oled_flags_t;
 
-bool static_display = false;
+static oled_flags_t oled_state = {
+    .menu = 0,
+    .static_display = false,
+    .timeout = false,
+    .active = true,
+    .muted = false
+};
 
-bool left_active = false;
-bool right_active = false;
-bool muted = false;
+static void update_sync(void);
 
-static bool alt_tab_active = false;
-static bool oled_timeout = false;
-static bool oled_disable = false;
+static inline bool is_last_key(uint16_t);
+static inline uint16_t get_last_key(void);
+static inline uint16_t get_last_key_2(void);
 
-uint16_t boot_timer;
-bool boot = false;
-deferred_token boot_animation_token = INVALID_DEFERRED_TOKEN;
+static void rollback_last_key(void);
+static void update_last_key(uint16_t);
+static void update_last_keys(uint16_t, uint8_t);
 
-uint8_t set_rgb_mode = 5;
-
-bool ctrl_linger = false;
-
-bool left_eager_shift_on = false;
-bool right_eager_shift_on = false;
-
-bool case_lock_active = false;
-bool case_lock_capture = false;
-uint16_t case_lock_separator = KC_UNDS;
-int16_t separator_distance = 0;
-
-void update_sync(void) {
-    master_to_slave_t m2s = {
-        .static_display_sync = static_display,
-        .oled_timeout_sync = oled_timeout,
-        .oled_disable_sync = oled_disable,
-        .case_lock_capture_sync = case_lock_capture,
-        .case_lock_active_sync = case_lock_active,
-    };
-    transaction_rpc_send(USER_SYNC_A, sizeof(master_to_slave_t), &m2s);
+static void rollback_wrapping_macro(void) {
+    const uint8_t mods = get_mods();
+    del_mods(MOD_MASK_CSAG);
+    tap_code(KC_BSPC);
+    tap_code16(LCTL(KC_LEFT));
+    tap_code(KC_BSPC);
+    tap_code16(LCTL(KC_RGHT));
+    set_mods(mods);
+    rollback_last_key();
 }
 
-
-void case_lock_capture_on(void) {
-    case_lock_capture = true;
-    update_sync();
+static void cs_send_char(char c) {
+    const uint8_t mods = get_mods();
+    del_mods(MOD_MASK_CSAG);
+    send_char(c);
+    set_mods(mods);
+    send_keyboard_report();
 }
 
-void case_lock_capture_off(void) {
-    case_lock_capture = false;
-    update_sync();
-}
-
-void case_lock_on(void) {
-    case_lock_active = true;
-    update_sync();
-    dprintf("case lock on!\n");
-}
-
-void case_lock_off(void) {
-    case_lock_active = false;
-    case_lock_capture = false;
-    update_sync();
-    case_lock_separator = KC_NO;
-    dprintf("case lock off!\n");
-}
-
-bool ctrl_on(void) {
-    return (get_mods() & MOD_BIT(KC_LCTL) || get_mods() & MOD_BIT(KC_RCTL));
-}
-
-bool shifted(void) {
-    return (get_mods() & MOD_BIT(KC_LSFT)
-         || get_mods() & MOD_BIT(KC_RSFT)
-         || get_oneshot_mods() & MOD_BIT(KC_LSFT)
-         || get_oneshot_mods() & MOD_BIT(KC_RSFT)
-         );
-}
-
-bool is_alpha(uint16_t keycode) {
-    if (keycode >= KC_A && keycode <= KC_Z) {
-        return true;
+static void cs_send_char_punct(char c) {
+    if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z')) {
+        send_char(c);
     } else {
-        return false;
+        const uint8_t mods = get_mods();
+        del_mods(MOD_MASK_CSAG);
+        send_char(c);
+        set_mods(mods);
+        send_keyboard_report();
     }
 }
 
-bool is_hrm(uint16_t keycode) {
-    switch (keycode) {
-        case LG_A:
-        case LA_S:
-        case LC_D:
-        case LS_F:
-        case RS_J:
-        case RC_K:
-        case RA_L:
-        case RS_SCLN:
+static void cs_send_string(const char *str) {
+    while (*str) {
+        cs_send_char(*str++);
+    }
+}
 
+static void cs_send_string_leading(const char *str) {
+    if (!*str) {
+        return;
+    }
+    const uint8_t mods = get_mods();
+    del_mods(MOD_MASK_CTRL);
+    send_char(*str++);
+    set_mods(mods);
+    while (*str) {
+        cs_send_char(*str++);
+    }
+}
+
+static void cs_send_string_punct(const char *str) {
+    while (*str) {
+        cs_send_char_punct(*str++);
+    }
+}
+
+static inline bool is_alpha(uint16_t keycode) {
+    return keycode >= KC_A && keycode <= KC_Z;
+}
+
+static inline bool is_num(uint16_t keycode) {
+    return keycode >= KC_1 && keycode <= KC_0;
+}
+
+static inline bool is_cs_symbol(uint16_t keycode) {
+    return keycode >= CS_SYMBOLS_START && keycode <= CS_SYMBOLS_END;
+}
+
+static inline bool is_base_hrm(uint16_t keycode) {
+    switch(keycode) {
         case LG_N:
         case LA_R:
         case LC_T:
@@ -649,15 +760,57 @@ bool is_hrm(uint16_t keycode) {
         case RA_I:
         case RG_A:
 
+        case TB_D:
+            return true;
+
+        default:
+            return false;
+    }
+}
+
+static inline bool is_symbol_hrm(uint16_t keycode) {
+    switch (keycode) {
         case RS_RPRN:
         case RC_LPRN:
-        case RA_UNDS:
-        case RG_TILD:
+        case RA_TILD:
+        case RG_UNDS:
 
         case RS_1:
         case RC_2:
         case RA_3:
+        case RG_0:
+
+        case LG_EXLM:
+        case LA_COLN:
+        case LC_DOT:
+        case LS_COMM:
+            return true;
+
+        default:
+            return false;
+    }
+}
+
+static inline bool is_hrm(uint16_t keycode) {
+    switch (keycode) {
+        case LG_N:
+        case LA_R:
+        case LC_T:
+        case LS_S:
+        case RS_H:
+        case RC_E:
+        case RA_I:
+        case RG_A:
+
+        case TB_D:
+
+        case RS_RPRN:
+        case RC_LPRN:
+        case RA_TILD:
         case RG_UNDS:
+
+        case RS_1:
+        case RG_0:
 
         case LG_EXLM:
         case LA_COLN:
@@ -674,87 +827,412 @@ bool is_hrm(uint16_t keycode) {
     }
 }
 
-bool last_key_dynamic = false;
-bool magic_override = false;
-uint8_t char_count = 1;
-uint16_t last_key = KC_NO;
-uint16_t last_key_2 = KC_NO;
-uint16_t last_key_3 = KC_NO;
-
-void rollback_last_key(void) {
-    char_count = 1;
-
-    last_key = last_key_2;
-    last_key_2 = last_key_3;
-    last_key_3 = KC_NO;
-    // dprintf("rolled back!\n");
-    // dprintf("last_key:   %d\n", last_key);
-    // dprintf("last_key_2: %d\n", last_key_2);
-    // dprintf("last_key_3: %d\n", last_key_3);
-    // dprintf("char_count: %d\n", char_count);
+static inline bool is_magic(uint16_t keycode) {
+    return (keycode == CS_LT2 || keycode == CS_RT2);
 }
 
-void update_last_key(uint16_t new_keycode) {
-    last_key_3 = last_key_2;
-    last_key_2 = last_key;
-    last_key = new_keycode;
-
-    char_count = 1;
-
-    // dprintf("updated keys!\n");
-    // dprintf("last_key:   %d\n", last_key);
-    // dprintf("last_key_2: %d\n", last_key_2);
-    // dprintf("last_key_3: %d\n", last_key_3);
-    // dprintf("char_count: %d\n", char_count);
+static inline bool is_magic_punct(uint16_t keycode) {
+    return keycode == PCTLEFT || keycode == PCTRGHT;
 }
 
-void update_last_keys(uint16_t new_keycode, uint8_t new_count) {
-    last_key_3 = last_key_2;
-    last_key_2 = last_key;
-    last_key = new_keycode;
-
-    char_count = new_count;
-    // dprintf("updated multiple keys!\n");
-    // dprintf("last_key:   %d\n", last_key);
-    // dprintf("last_key_2: %d\n", last_key_2);
-    // dprintf("last_key_3: %d\n", last_key_3);
-    // dprintf("char_count: %d\n", char_count);
+static inline bool is_layer_tap(uint16_t keycode) {
+    return keycode == CS_AL1 || keycode == CS_AL2 || keycode == CS_AL3 || keycode == CS_AL4;
 }
 
-bool is_magic(uint16_t keycode) {
-    return ((keycode == CS_LT2) || (keycode == CS_RT2));
+static inline bool is_spc(uint16_t keycode) {
+    return keycode == CS_LT1 || keycode == KC_SPC;
 }
 
-bool is_layer_tap(uint16_t keycode) {
-    return (keycode == CS_AL1 || keycode == CS_AL2 || keycode == CS_AL3 || keycode == CS_AL4);
+static inline bool is_bspc(uint16_t keycode) {
+    return keycode == CS_RT1 || keycode == KC_BSPC;
 }
 
-bool is_bspc(uint16_t keycode) {
-    return (keycode == CS_RT1 || keycode == KC_BSPC);
+static inline bool is_wrapping_macro(uint16_t keycode) {
+    return (keycode >= WRAPCBR && keycode <= WRAPBRC) || keycode == CY_WRAP;
 }
 
-bool is_spc(uint16_t keycode) {
-    return (keycode == CS_LT1 || keycode == KC_SPC);
+static inline bool is_cycling_macro(uint16_t keycode) {
+    return keycode >= CY_MISC && keycode <= CY_ENUM;
 }
 
-bool is_bracket_macro(uint16_t keycode) {
-    return (keycode >= CS_NORM && keycode <= CS_BRCS);
+static inline bool is_select_macro(uint16_t keycode) {
+    return keycode == SELLEFT || keycode == SELECT || keycode == SELRGHT;
 }
 
-bool is_bracket_wrap_macro(uint16_t keycode) {
-    return (keycode >= WORDCBR && keycode <= WORDBRC);
+static inline bool is_arrow(uint16_t keycode) {
+    return keycode == KC_UP || keycode == KC_DOWN || keycode == KC_LEFT || keycode == KC_RGHT;
 }
 
-bool is_cycling_macro(uint16_t keycode) {
-    return (keycode >= CY_NUM && keycode <= CY_COMP);
+static inline void cs_tap_code16_del_mods(uint16_t keycode, uint8_t mod_mask) {
+    const uint8_t mods = get_mods();
+    del_mods(mod_mask);
+    if (is_cs_symbol(keycode)) {
+        keycode = cs_map(keycode);
+    }
+    tap_code16(keycode);
+    set_mods(mods);
+}
+static inline void cs_tap_code16(uint16_t keycode) {
+    const uint8_t mods = get_mods();
+    del_mods(MOD_MASK_SHIFT);
+    if (is_cs_symbol(keycode)) {
+        keycode = cs_map(keycode);
+    }
+    tap_code16(keycode);
+    set_mods(mods);
+}
+static inline void cs_tap_code(uint16_t keycode) {
+    const uint8_t mods = get_mods();
+    del_mods(MOD_MASK_SHIFT);
+    if (is_cs_symbol(keycode)) {
+        keycode = cs_map(keycode);
+    }
+    tap_code16(keycode);
+    set_mods(mods);
+}
+static inline void cs_register_code16(uint16_t keycode) {
+    const uint8_t mods = get_mods();
+    del_mods(MOD_MASK_SHIFT);
+    if (is_cs_symbol(keycode)) {
+        keycode = cs_map(keycode);
+    }
+    register_code16(keycode);
+    set_mods(mods);
+}
+static inline void cs_unregister_code16(uint16_t keycode) {
+    const uint8_t mods = get_mods();
+    del_mods(MOD_MASK_SHIFT);
+    if (is_cs_symbol(keycode)) {
+        keycode = cs_map(keycode);
+    }
+    unregister_code16(keycode);
+    set_mods(mods);
 }
 
-bool is_select_macro(uint16_t keycode) {
-    return (keycode == SELLEFT || keycode == SELECT || keycode == SELRGHT);
+void repeat_bspc(uint16_t num) {
+    for (uint16_t i = 0; i < num; i++) {
+        cs_tap_code16_del_mods(KC_BSPC, MOD_MASK_CSAG);
+    }
 }
 
-bool is_arrow_key(uint16_t keycode) {
-    return (keycode == KC_UP || keycode == KC_DOWN || keycode == KC_LEFT || keycode == KC_RGHT);
+static inline bool ctrl_on(void) {
+    return (get_mods() & MOD_BIT(KC_LCTL) || get_mods() & MOD_BIT(KC_RCTL));
+}
+
+static inline bool shifted(void) {
+    return (get_mods() & MOD_BIT(KC_LSFT)
+         || get_mods() & MOD_BIT(KC_RSFT)
+         || get_oneshot_mods() & MOD_BIT(KC_LSFT)
+         || get_oneshot_mods() & MOD_BIT(KC_RSFT)
+         );
+}
+
+typedef struct {
+    uint8_t mode;
+    bool active :1;
+} rgb_flags_t;
+
+static rgb_flags_t rgb_state = {
+    .mode = 0,
+    .active = true
+};
+
+static void set_rgb_mode(void) {
+    // dprintf("rgb_mode: %d\n", rgb_state.mode);
+    if (rgb_state.mode == 0) {
+        rgb_matrix_mode_noeeprom(RGB_MATRIX_CUSTOM_reactive_smooth);
+    } else {
+        // Skip 0/1 for off/solid background animations
+        rgb_matrix_mode_noeeprom(rgb_state.mode + 1);
+    }
+}
+
+static void rgb_matrix_set_color_split(uint8_t index, uint8_t r, uint8_t g, uint8_t b) {
+    if ((!is_keyboard_master() && index < 27) || (is_keyboard_master() && index >= 27)) {
+        rgb_matrix_set_color(index, r, g, b);
+    }
+}
+
+typedef enum {
+    set_none,
+    set_hour,
+    set_min,
+    set_sec,
+} time_setting_t;
+
+typedef struct {
+    time_setting_t setting;
+    uint8_t hrs;
+    uint8_t min;
+    uint8_t sec;
+} clock_state_t;
+
+static clock_state_t clock_state = {
+    .setting = set_none,
+    .hrs     = 0,
+    .min     = 0,
+    .sec     = 0
+};
+
+#define HOST_CLOCK_TIMEOUT 500
+
+static uint32_t last_host_clock_update = 0;
+static bool host_clock_active = false;
+static deferred_token clock_token = INVALID_DEFERRED_TOKEN;
+static uint32_t clock_callback(uint32_t, void*);
+
+
+
+//==============================================================================
+// Raw HID
+//==============================================================================
+
+static bool auto_layer_on = true;
+static uint32_t trackball_last_activity = 0;
+
+#define LINGER_MIN_DURATION 50     // minimum linger time
+#define LINGER_MAX_DURATION 250    // maximum linger time
+#define LINGER_MAX_TIME     1000   // time at which linger reaches maximum
+#define LINGER_EXP          3      // Growth exponent
+#define LINGER_SCALE        1024   // Fixed-point scaling
+#define TRACKBALL_DEBOUNCE  50
+#define LINGER_EXTEND       100
+
+typedef enum {
+    TRACKBALL_IDLE,
+    TRACKBALL_ACTIVE,
+    TRACKBALL_DEBOUNCING,
+} trackball_state_t;
+
+static trackball_state_t trackball_state = TRACKBALL_IDLE;
+static uint32_t trackball_session_start = 0;
+static deferred_token trackball_token = INVALID_DEFERRED_TOKEN;
+
+// linger ≈ min_duration + (max_duration - min_duration) * MIN(1, (time / max_time) ^ exp)
+static uint32_t compute_linger_time(void) {
+    uint32_t t = timer_elapsed32(trackball_session_start);
+    uint32_t r = (t * LINGER_SCALE) / LINGER_MAX_TIME;
+
+    uint32_t rp = r;
+    for (uint8_t i = 1; i < LINGER_EXP; i++) {
+        rp = (rp * r) / LINGER_SCALE;
+    }
+
+    uint32_t linger = LINGER_MIN_DURATION +
+                      ((uint32_t)(LINGER_MAX_DURATION - LINGER_MIN_DURATION) * rp) / LINGER_SCALE;
+
+    if (linger > LINGER_MAX_DURATION) {
+        linger = LINGER_MAX_DURATION;
+    }
+    return linger;
+}
+
+static uint32_t trackball_linger_callback(uint32_t trigger_time, void *cb_arg) {
+    if (is_layer_locked(_TRACKBALL)) {
+        return compute_linger_time();
+    }
+
+    trackball_state = TRACKBALL_IDLE;
+    trackball_session_start = 0;
+    layer_off(_TRACKBALL);
+    return 0;
+}
+
+static uint32_t trackball_debounce_callback(uint32_t trigger_time, void *cb_arg) {
+    if (trackball_state != TRACKBALL_DEBOUNCING) {
+        return 0;
+    }
+
+    uint32_t linger = compute_linger_time();
+    trackball_token = defer_exec(linger, trackball_linger_callback, NULL);
+    return 0;
+}
+
+#define RAW_LENGTH 32
+
+void raw_hid_receive(uint8_t *data, uint8_t length) {
+    uint8_t response[length];
+    memset(response, 0, length);
+    // dprintf("Keyboard  - Received HID data: %c\n", data[0]);
+
+    switch (data[0]) {
+        case 'A':
+            cancel_deferred_exec(trackball_token);
+
+            if (trackball_state == TRACKBALL_IDLE) {
+                trackball_session_start = timer_read32();
+            }
+
+            trackball_state = TRACKBALL_ACTIVE;
+            trackball_last_activity = timer_read32();
+            layer_on(_TRACKBALL);
+
+            if (is_layer_locked(_MOUSE)) {
+                layer_lock_off(_MOUSE);
+            }
+            break;
+
+        case 'B':
+            trackball_last_activity = timer_read32();
+            if (trackball_state == TRACKBALL_ACTIVE) {
+                trackball_state = TRACKBALL_DEBOUNCING;
+                trackball_token = defer_exec(TRACKBALL_DEBOUNCE, trackball_debounce_callback, NULL);
+            }
+            break;
+
+        case 'T':
+            cancel_deferred_exec(clock_token);
+            clock_state.hrs = data[1];
+            clock_state.min = data[2];
+            clock_state.sec = data[3];
+
+            clock_token = defer_exec(1000, clock_callback, NULL);
+            last_host_clock_update = timer_read32();
+            host_clock_active = true;
+            break;
+
+        default:
+            dprintf("Unknown HID command: %c\n", data[0]);
+            break;
+    }
+}
+
+static void tap_hold_hid_key(uint16_t keycode, keyrecord_t* record, char rise_code, char fall_code,uint16_t output_keycode) {
+    if (!auto_layer_on || record->tap.count) {
+        if (record->event.pressed) {
+            register_code(output_keycode);
+        } else {
+            unregister_code(output_keycode);
+        }
+        return;
+    }
+
+    if (record->event.pressed) {
+        uint8_t msg[RAW_LENGTH];
+        memset(msg, 0, RAW_LENGTH);
+        msg[0] = rise_code;
+        raw_hid_send(msg, RAW_LENGTH);
+    } else {
+        uint8_t msg[RAW_LENGTH];
+        memset(msg, 0, RAW_LENGTH);
+        msg[0] = fall_code;
+        raw_hid_send(msg, RAW_LENGTH);
+    }
+}
+
+static bool process_trackball_keys(uint16_t keycode, keyrecord_t* record) {
+    uint8_t msg[RAW_LENGTH];
+    memset(msg, 0, RAW_LENGTH);
+
+    switch (keycode) {
+        case TB_TOGG:
+            if (record->event.pressed) {
+                auto_layer_on = !auto_layer_on;
+                msg[0] = 'T';
+                raw_hid_send(msg, RAW_LENGTH);
+            }
+            return false;
+
+        case CS_LT3:
+        case CS_RT3:
+            if (!record->tap.count) {
+                if (record->event.pressed) {
+                    msg[0] = 'V';
+                } else {
+                    msg[0] = 'v';
+                }
+                raw_hid_send(msg, RAW_LENGTH);
+            }
+            return true;
+
+        case SCROLL:
+            if (record->event.pressed) {
+                msg[0] = 'S';
+            } else {
+                msg[0] = 's';
+            }
+            raw_hid_send(msg, RAW_LENGTH);
+            return false;
+
+        case TB_D:
+            tap_hold_hid_key(keycode, record, 'S', 's', KC_D);
+            return false;
+
+        case ALTTAB:
+            if (record->event.pressed) {
+                if (!misc_key_state.alt_tab_active) {
+                    msg[0] = 'v';
+                    raw_hid_send(msg, RAW_LENGTH);
+                }
+            }
+            return true;
+
+        case MS_BTN1:
+        case MS_BTN2:
+        case MS_BTN3:
+        case MS_BTN4:
+        case MS_BTN5:
+            if (trackball_state != TRACKBALL_IDLE) {
+                uint32_t linger = compute_linger_time();
+                if (linger < LINGER_EXTEND) {
+                    linger = LINGER_EXTEND;
+                }
+                extend_deferred_exec(trackball_token, linger);
+            }
+            return true;
+
+        // Utility layer overrides
+
+        case CS_MNXT:
+            if (IS_LAYER_ON(_TRACKBALL)) {
+                if (record->event.pressed) {
+                    register_code(MS_BTN1);
+                } else {
+                    unregister_code(MS_BTN1);
+                }
+                return false;
+            }
+            return true;
+
+        case CS_VOLD:
+            if (IS_LAYER_ON(_TRACKBALL)) {
+                if (record->event.pressed) {
+                    register_code(MS_BTN2);
+                } else {
+                    unregister_code(MS_BTN2);
+                }
+                return false;
+            }
+            return true;
+
+        case CS_MPRV:
+            if (IS_LAYER_ON(_TRACKBALL)) {
+                if (record->event.pressed) {
+                    register_code(MS_BTN3);
+                } else {
+                    unregister_code(MS_BTN3);
+                }
+                return false;
+            }
+            return true;
+
+        // Deactivate trackball layer on most other keypresses
+
+        default:
+            if (trackball_state != TRACKBALL_IDLE) {
+                const bool right_hand = record->event.key.row >= 4;
+                const bool top_row    = record->event.key.row == 0;
+                const bool bottom_row = record->event.key.row == 2;
+                const bool activity_recent = timer_elapsed32(trackball_last_activity) < LINGER_EXTEND;
+
+                if (right_hand ||
+                   ((top_row || bottom_row || ctrl_on()) && !activity_recent)
+                ) {
+                    layer_off(_TRACKBALL);
+                }
+            }
+            return true;
+    }
 }
 
 
@@ -837,12 +1315,11 @@ bool is_arrow_key(uint16_t keycode) {
 
 
 
-
 //==============================================================================
 // Home row mods
 //==============================================================================
 
-void homerow_mod(uint8_t mods, keyrecord_t* record) {
+static void homerow_mod(uint8_t mods, keyrecord_t* record) {
     if (!record->tap.count && record->event.pressed) {
         register_mods(mods);
     } else if (!record->tap.count && !record->event.pressed) {
@@ -850,37 +1327,30 @@ void homerow_mod(uint8_t mods, keyrecord_t* record) {
     }
 }
 
-bool process_homerow_mod_tap(uint16_t keycode, keyrecord_t* record) {
+static bool process_homerow_mod_tap(uint16_t keycode, keyrecord_t* record) {
     switch (keycode) {
         // LGUI
         case LG_N:
-        case LG_A:
         case LG_EXLM:
             homerow_mod(MOD_BIT(KC_LGUI), record);
             break;
         // LALT
-        case LA_S:
         case LA_R:
         case LA_COLN:
             homerow_mod(MOD_BIT(KC_LALT), record);
             break;
         // LCTL
-        case LC_D:
         case LC_T:
         case LC_DOT:
             homerow_mod(MOD_BIT(KC_LSFT), record);
             break;
         // LSFT
-        case LS_F:
         case LS_S:
         case LS_COMM:
             homerow_mod(MOD_BIT(KC_LCTL), record);
             break;
 
-
-
         // RSFT
-        case RS_J:
         case RS_H:
         case RS_RPRN:
         case RS_1:
@@ -888,7 +1358,6 @@ bool process_homerow_mod_tap(uint16_t keycode, keyrecord_t* record) {
             homerow_mod(MOD_BIT(KC_RCTL), record);
             break;
         // RCTL
-        case RC_K:
         case RC_E:
         case RC_LPRN:
         case RC_2:
@@ -896,18 +1365,16 @@ bool process_homerow_mod_tap(uint16_t keycode, keyrecord_t* record) {
             homerow_mod(MOD_BIT(KC_RSFT), record);
             break;
         // RALT
-        case RA_L:
         case RA_I:
-        case RA_UNDS:
+        case RA_TILD:
         case RA_3:
         case RA_DELR:
             homerow_mod(MOD_BIT(KC_LALT), record);
             break;
         // RGUI
-        case RS_SCLN:
         case RG_A:
-        case RG_TILD:
         case RG_UNDS:
+        case RG_0:
         case RG_DEL:
             homerow_mod(MOD_BIT(KC_RGUI), record);
             break;
@@ -939,13 +1406,67 @@ bool get_chordal_hold_custom(uint16_t tap_hold_keycode, keyrecord_t* tap_hold_re
 // Tap/hold
 //==============================================================================
 
+bool is_flow_tap_key(uint16_t keycode) {
+    switch (get_tap_keycode(keycode)) {
+        case KC_A ... KC_Z:
+        case KC_DOT:
+        case KC_COMM:
+        case KC_SCLN:
+        case KC_QUOT:
+        case COM_EXL:
+        case DOT_QUE:
+            return true;
+    }
+    return false;
+}
+
+uint16_t get_flow_tap_term(uint16_t keycode, keyrecord_t* record,
+                           uint16_t prev_keycode) {
+    if (get_tap_keycode(prev_keycode) == KC_BSPC) {
+        return 0;
+    }
+
+    if (keycode == CS_LT2 || IS_LAYER_ON(_EDIT)) {
+        return 0;
+    }
+
+    if (is_flow_tap_key(keycode) && is_flow_tap_key(prev_keycode)) {
+        switch (keycode) {
+            // Shift mod-taps
+            case LS_S:
+            case RS_H:
+                return 25;
+
+            // Ctrl mod-taps
+            case LC_T:
+            case RC_E:
+                return 75;
+
+            // Alt mod-taps
+            case LA_R:
+            case RA_I:
+                return 100;
+
+            // GUI mod-taps
+            case LG_N:
+            case RG_A:
+                return 50;
+
+            default:
+                return FLOW_TAP_TERM;
+        }
+    }
+
+    return 0;
+}
+
 uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
-        // enable key repeating on numerical home row mod keys
+        // Enable key repeating on numerical home row mod keys
         case RS_1:
         case RC_2:
         case RA_3:
-        // case MT_0:
+        case RG_0:
             return TAPPING_TERM;
 
         case CS_LT3:
@@ -966,7 +1487,7 @@ uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
             return 0;
     }
 
-    // disable key repeating on other home row mod keys
+    // Disable key repeating on other home row mod keys
     if (is_hrm(keycode)) {
         return 0;
     }
@@ -976,12 +1497,14 @@ uint16_t get_quick_tap_term(uint16_t keycode, keyrecord_t *record) {
 
 uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
-        case CS_LT3:
         case CS_LT2:
+        case CS_RT2:
+            return 200;
+
+        case CS_LT3:
         case CS_LT1:
 
         case CS_RT1:
-        case CS_RT2:
         case CS_RT3:
             return 150;
 
@@ -989,40 +1512,29 @@ uint16_t get_tapping_term(uint16_t keycode, keyrecord_t *record) {
         case TABRSFT:
             return 125;
 
-        // Shift mod-taps
-        case LS_F:
-        case RS_J:
-        case LS_S:
-        case RS_H:
-            return 200;
-
-        // Ctrl mod-taps
-        case LC_D:
-        case RC_K:
-        case LC_T:
-        case RC_E:
-            return 250;
-
-        // Alt mod-taps
-        case LA_S:
-        case RA_L:
-        case LA_R:
-        case RA_I:
-            return 300;
-
-        // GUI mod-taps
-        case LG_A:
-        case RS_SCLN:
-        case LG_N:
-        case RG_A:
-            return 350;
-
         case OSMLSFT:
             return 300;
 
         default:
-            return TAPPING_TERM;
+            break;
     }
+
+    uint8_t mod = mod_config(QK_MOD_TAP_GET_MODS(keycode));
+
+    if (mod & MOD_LSFT || mod & MOD_RSFT) {
+        return 150;
+    }
+    if (mod & MOD_LCTL || mod & MOD_RCTL) {
+        return 200;
+    }
+    if (mod & MOD_LALT || mod & MOD_RALT) {
+        return 225;
+    }
+    if (mod & MOD_LGUI || mod & MOD_RGUI) {
+        return 250;
+    }
+
+    return TAPPING_TERM;
 }
 
 bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
@@ -1042,15 +1554,27 @@ bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
 
         case TABLSFT:
         case TABRSFT:
-            // Immediately select the hold action when another key is pressed.
             return true;
+
         default:
-            // Do not select the hold action when another key is pressed.
             return false;
     }
 }
 
 bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
+    if (!is_base_hrm(keycode)) {
+        return true;
+    }
+
+    uint8_t mod = mod_config(QK_MOD_TAP_GET_MODS(keycode));
+
+    if (mod & MOD_LALT || mod & MOD_RALT ) {
+        return false;
+    }
+    if (mod & MOD_LGUI || mod & MOD_RGUI ) {
+        return false;
+    }
+
     return true;
 }
 
@@ -1085,7 +1609,21 @@ bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t* tap_hold_record,
             return true;
 
         case CS_LT2:
-            if (chordal_hold_handedness(other_record->event.key) == 'R' && (other_record->event.key.col == 1 || other_record->event.key.col == 2)) {
+            if (chordal_hold_handedness(other_record->event.key) == 'R' &&
+                (other_record->event.key.col == 0 ||
+                 other_record->event.key.col == 1 ||
+                 other_record->event.key.col == 2)) {
+                return false;
+
+            }
+            if (other_record->event.key.row == 0 || other_record->event.key.col == 5) {
+                return true;
+            }
+            if (other_record->event.key.col == 1) {
+                return false;
+            }
+            if (chordal_hold_handedness(other_record->event.key) == 'L' &&
+                (other_record->event.key.row == 2)) {
                 return false;
             }
             return true;
@@ -1099,105 +1637,115 @@ bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t* tap_hold_record,
     }
 }
 
-bool process_cs_layer_tap(uint16_t keycode, keyrecord_t* record) {
+static void tap_hold_tri_layer(keyrecord_t* record, uint8_t hold_layer,
+                               uint8_t tri_layer2, uint8_t tri_layer3) {
+    if (!record->tap.count && record->event.pressed) {
+        layer_on(hold_layer);
+        update_tri_layer(hold_layer, tri_layer2, tri_layer3);
+    } else {
+        layer_off(hold_layer);
+        update_tri_layer(hold_layer, tri_layer2, tri_layer3);
+    }
+}
+
+
+static bool process_cs_layer_tap(uint16_t keycode, keyrecord_t* record) {
     switch (keycode) {
-        case CS_LT1:
-            if (!record->tap.count && record->event.pressed) {
-                layer_on(_DATA);
-                update_tri_layer(_DATA, _PROGRAM, _EDIT);
+        case CS_LT3:
+            if (record->event.pressed) {
+                misc_key_state.LT3_active = true;
+                if (record->tap.count) {
+                    tap_code(KC_ENT);
+                } else {
+                    layer_on(_UTILITY);
+                }
             } else {
-                layer_off(_DATA);
-                update_tri_layer(_DATA, _PROGRAM, _EDIT);
+                misc_key_state.LT3_active = false;
+                layer_off(_UTILITY);
             }
+            return false;
+        case CS_RT3:
+            if (record->event.pressed) {
+                misc_key_state.RT3_active = true;
+                if (record->tap.count) {
+                    tap_code(KC_SLSH);
+                } else {
+                    layer_on(_UTILITY);
+                }
+            } else {
+                misc_key_state.RT3_active = false;
+                layer_off(_UTILITY);
+            }
+            return false;
+
+        case CS_LT1:
+            tap_hold_tri_layer(record, _DATA, _PROGRAM, _EDIT);
             if (record->tap.count && record->event.pressed) {
                 tap_code(KC_SPC);
             }
             return false;
         case CS_RT1:
-            if (!record->tap.count && record->event.pressed) {
-                layer_on(_SYMBOL);
-                update_tri_layer(_EDIT, _SYMBOL, _DATA_OVERLAY);
-            } else {
-                layer_off(_SYMBOL);
-                update_tri_layer(_EDIT, _SYMBOL, _DATA_OVERLAY);
-            }
+            tap_hold_tri_layer(record, _SYMBOL, _EDIT, _DATA_OVERLAY);
             if (record->tap.count && record->event.pressed) {
                 tap_code(KC_BSPC);
             }
             return false;
         case CS_AL1:
-            if (!record->tap.count && record->event.pressed) {
-                layer_on(_PROGRAM);
-                update_tri_layer(_DATA, _PROGRAM, _EDIT);
-            } else {
-                layer_off(_PROGRAM);
-                update_tri_layer(_DATA, _PROGRAM, _EDIT);
-            }
+            tap_hold_tri_layer(record, _PROGRAM, _DATA, _EDIT);
             if (record->tap.count && record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code(KC_0);
-                set_mods(mods);
+                cs_tap_code(KC_0);
             }
             return false;
         case CS_AL2:
-            if (!record->tap.count && record->event.pressed) {
-                layer_on(_EDIT);
-                update_tri_layer(_EDIT, _SYMBOL, _DATA_OVERLAY);
-            } else {
-                layer_off(_EDIT);
-                update_tri_layer(_EDIT, _SYMBOL, _DATA_OVERLAY);
-            }
+            tap_hold_tri_layer(record, _EDIT, _SYMBOL, _DATA_OVERLAY);
             if (record->tap.count && record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_NUBS);
-                set_mods(mods);
+                cs_tap_code16(KC_NUBS);
             }
             return false;
         case CS_AL3:
-            if (!record->tap.count && record->event.pressed) {
-                layer_on(_EDIT);
-                update_tri_layer(_PROGRAM, _EDIT, _EDIT_OVERLAY);
-            } else {
-                layer_off(_EDIT);
-                update_tri_layer(_PROGRAM, _EDIT, _EDIT_OVERLAY);
-            }
+            tap_hold_tri_layer(record, _EDIT, _PROGRAM, _EDIT_OVERLAY);
             if (record->tap.count && record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_NUBS);
-                set_mods(mods);
+                cs_tap_code16(KC_NUBS);
             }
             return false;
         case CS_AL4:
-            if (!record->tap.count && record->event.pressed) {
-                layer_on(_PROGRAM);
-                update_tri_layer(_PROGRAM, _EDIT, _EDIT_OVERLAY);
-            } else {
-                layer_off(_PROGRAM);
-                update_tri_layer(_PROGRAM, _EDIT, _EDIT_OVERLAY);
-            }
+            tap_hold_tri_layer(record, _PROGRAM, _EDIT, _EDIT_OVERLAY);
             if (record->tap.count && record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code(KC_0);
-                set_mods(mods);
+                cs_tap_code(KC_0);
             }
             return false;
         case CS_LCTL:
             if (record->event.pressed) {
-                layer_on(_CONTROL);
-                layer_on(_CONTROL_OVERLAY);
+                if (misc_key_state.control_override) {
+                    layer_on(_CONTROL);
+                    layer_on(_CONTROL_OVERLAY);
+                }
+                register_mods(MOD_BIT(KC_LCTL));
             } else {
-                layer_off(_CONTROL);
-                layer_off(_CONTROL_OVERLAY);
+                if (misc_key_state.control_override) {
+                    layer_off(_CONTROL);
+                    layer_off(_CONTROL_OVERLAY);
+                }
+                unregister_mods(MOD_BIT(KC_LCTL));
             }
-            return true;
+            return false;
         default:
             return true;
     }
 }
+
+bool get_speculative_hold(uint16_t keycode, keyrecord_t* record) {
+    switch (keycode) {
+        case TABLSFT:
+        case TABRSFT:
+            return true;
+
+        default:
+            return false;
+    }
+}
+
+
 
 //==============================================================================
 // Combos
@@ -1211,6 +1759,12 @@ enum combo_events {
     MOUSE,
     MOUSE2,
 
+    CONTROL,
+
+    BACKSPACE,
+    TRANSPOSE,
+    CAPSWORD,
+
     L_EXPONENT,
     L_COMMA,
     L_DOT,
@@ -1219,9 +1773,9 @@ enum combo_events {
     L_PLUS,
     L_EQUALS,
     L_MINUS,
-    L_NEW,
+    L_NEWSENT,
+    EXCLAMATION,
     COLON,
-    AMPERSAND,
 
     R_EXPONENT,
     R_COMMA,
@@ -1231,15 +1785,37 @@ enum combo_events {
     R_PLUS,
     R_EQUALS,
     R_MINUS,
-    R_NEW,
-    EXCLAMATION,
+    R_NEWSENT,
     SEMICOLON,
+    AMPERSAND,
 
     SPC_F1,
     SPC_F2,
     SPC_F3,
     SPC_F4,
     SPC_F5,
+
+    SPC_1,
+    SPC_2,
+    SPC_3,
+    SPC_4,
+    SPC_5,
+    SPC_6,
+    SPC_7,
+    SPC_8,
+    SPC_9,
+    SPC_0,
+
+    BSPC_1,
+    BSPC_2,
+    BSPC_3,
+    BSPC_4,
+    BSPC_5,
+    BSPC_6,
+    BSPC_7,
+    BSPC_8,
+    BSPC_9,
+    BSPC_0,
 
     ////  Chordic Combos start
     //Common symbols
@@ -1287,11 +1863,15 @@ enum combo_events {
 };
 uint16_t COMBO_LEN = COMBO_LENGTH;
 
-const uint16_t PROGMEM touhou[]         = {KC_P, CS_HASH, KC_ESC, COMBO_END};
-const uint16_t PROGMEM steno[]          = {KC_P, CS_HASH, KC_SCLN, KC_TAB, COMBO_END};
-const uint16_t PROGMEM numpad[]         = {KC_O, KC_P, CS_HASH, COMBO_END};
-const uint16_t PROGMEM mouse[]          = {KC_SCLN, QUE_EXL, COMBO_END};
-const uint16_t PROGMEM mouse2[]         = {KC_A, KC_Z, COMBO_END};
+const uint16_t PROGMEM touhou[]       = {    KC_P, CS_HASH,  KC_ESC,          COMBO_END};
+const uint16_t PROGMEM steno[]        = {    KC_P, CS_HASH, KC_SCLN, TABRSFT, COMBO_END};
+const uint16_t PROGMEM numpad[]       = {    KC_O,    KC_P, CS_HASH,          COMBO_END};
+const uint16_t PROGMEM mouse[]        = { KC_SCLN, DOT_QUE,                   COMBO_END};
+const uint16_t PROGMEM mouse2[]       = {    KC_A,    KC_Z,                   COMBO_END};
+const uint16_t PROGMEM control[]      = { KC_LCTL, CS_CASE,                   COMBO_END};
+const uint16_t PROGMEM backspace[]    = {  CS_RT1,  CS_RT2,                   COMBO_END};
+const uint16_t PROGMEM capsword[]     = { KC_LSFT, TABRSFT,                   COMBO_END};
+const uint16_t PROGMEM transpose[]    = {  KC_SPC,  CS_LT2,                   COMBO_END};
 
 //const uint16_t PROGMEM l_exponent[]     = {KC_W, KC_E, COMBO_END};
 //const uint16_t PROGMEM l_comma[]        = {KC_D, KC_V, COMBO_END};
@@ -1317,11 +1897,33 @@ const uint16_t PROGMEM mouse2[]         = {KC_A, KC_Z, COMBO_END};
 //const uint16_t PROGMEM semicolon[]      = {KC_J, KC_I, COMBO_END};
 //const uint16_t PROGMEM exclamation[]    = {KC_I, KC_L, COMBO_END};
 
-const uint16_t PROGMEM spc_f1[]         = {KC_SPC, KC_Q, COMBO_END};
-const uint16_t PROGMEM spc_f2[]         = {KC_SPC, KC_W, COMBO_END};
-const uint16_t PROGMEM spc_f3[]         = {KC_SPC, KC_E, COMBO_END};
-const uint16_t PROGMEM spc_f4[]         = {KC_SPC, KC_R, COMBO_END};
-const uint16_t PROGMEM spc_f5[]         = {KC_SPC, KC_T, COMBO_END};
+const uint16_t PROGMEM spc_f1[]       = {  KC_SPC,    KC_Q,                   COMBO_END};
+const uint16_t PROGMEM spc_f2[]       = {  KC_SPC,    KC_W,                   COMBO_END};
+const uint16_t PROGMEM spc_f3[]       = {  KC_SPC,    KC_E,                   COMBO_END};
+const uint16_t PROGMEM spc_f4[]       = {  KC_SPC,    KC_R,                   COMBO_END};
+const uint16_t PROGMEM spc_f5[]       = {  KC_SPC,    KC_T,                   COMBO_END};
+
+const uint16_t PROGMEM spc_1[]        = {  KC_SPC,    KC_A,                   COMBO_END};
+const uint16_t PROGMEM spc_2[]        = {  KC_SPC,    KC_S,                   COMBO_END};
+const uint16_t PROGMEM spc_3[]        = {  KC_SPC,    KC_D,                   COMBO_END};
+const uint16_t PROGMEM spc_4[]        = {  KC_SPC,    KC_F,                   COMBO_END};
+const uint16_t PROGMEM spc_5[]        = {  KC_SPC,    KC_G,                   COMBO_END};
+const uint16_t PROGMEM spc_6[]        = {  KC_SPC,    KC_Z,                   COMBO_END};
+const uint16_t PROGMEM spc_7[]        = {  KC_SPC,    KC_X,                   COMBO_END};
+const uint16_t PROGMEM spc_8[]        = {  KC_SPC,    KC_C,                   COMBO_END};
+const uint16_t PROGMEM spc_9[]        = {  KC_SPC,    KC_V,                   COMBO_END};
+const uint16_t PROGMEM spc_0[]        = {  KC_SPC,    KC_B,                   COMBO_END};
+
+const uint16_t PROGMEM bspc_1[]       = {  CS_RT1,    KC_J,                   COMBO_END};
+const uint16_t PROGMEM bspc_2[]       = {  CS_RT1,    KC_K,                   COMBO_END};
+const uint16_t PROGMEM bspc_3[]       = {  CS_RT1,    KC_L,                   COMBO_END};
+const uint16_t PROGMEM bspc_4[]       = {  CS_RT1,    KC_M,                   COMBO_END};
+const uint16_t PROGMEM bspc_5[]       = {  CS_RT1,    KC_QUOT,                COMBO_END};
+const uint16_t PROGMEM bspc_6[]       = {  CS_RT1,    COM_EXL,                COMBO_END};
+const uint16_t PROGMEM bspc_7[]       = {  CS_RT1,    KC_U,                   COMBO_END};
+const uint16_t PROGMEM bspc_8[]       = {  CS_RT1,    KC_I,                   COMBO_END};
+const uint16_t PROGMEM bspc_9[]       = {  CS_RT1,    KC_O,                   COMBO_END};
+const uint16_t PROGMEM bspc_0[]       = {  CS_RT1,    KC_SCLN,                COMBO_END};
 
 ////  Chordic Combos start
 //Common symbols
@@ -1370,8 +1972,14 @@ combo_t key_combos[] = {
     [STENO]         = COMBO_ACTION(steno),
     [NUMPAD]        = COMBO_ACTION(numpad),
 
-    [MOUSE]         = COMBO(mouse,          CM_MOUSE),
-    [MOUSE2]        = COMBO(mouse2,         CM_MOUSE),
+    [MOUSE]         = COMBO_ACTION(mouse),
+    [MOUSE2]        = COMBO_ACTION(mouse2),
+
+    [CONTROL]       = COMBO(control,      TG_CTRL),
+
+    [BACKSPACE]     = COMBO_ACTION(backspace),
+    [TRANSPOSE]     = COMBO_ACTION(transpose),
+    [CAPSWORD]      = COMBO(capsword,     CAPSWRD),
 
     /*[L_EXPONENT]    = COMBO(l_exponent,     CS_CIRC),
     [L_COMMA]       = COMBO(l_comma,        CS_COMM),
@@ -1381,8 +1989,8 @@ combo_t key_combos[] = {
     [L_EQUALS]      = COMBO(l_equals,       CS_EQL),
     [L_PLUS]        = COMBO(l_plus,         CS_PLUS),
     [L_MINUS]       = COMBO(l_minus,        CS_MINS),
-
-    [AMPERSAND]     = COMBO(ampersand,      CS_AMPR),
+    [L_NEWSENT]     = COMBO(r_newsent,    NEWSENT),
+    [EXCLAMATION]   = COMBO(exclamation,  CS_EXLM),
     [COLON]         = COMBO(colon,          CS_COLN),
 
     [R_EXPONENT]    = COMBO(r_exponent,     CS_CIRC),
@@ -1393,19 +2001,37 @@ combo_t key_combos[] = {
     [R_EQUALS]      = COMBO(r_equals,       CS_EQL),
     [R_PLUS]        = COMBO(r_plus,         CS_PLUS),
     [R_MINUS]       = COMBO(r_minus,        CS_MINS),
+    [R_NEWSENT]     = COMBO(l_newsent,    NEWSENT),
+    [SEMICOLON]     = COMBO(semicolon,    CS_SCLN),
+    [AMPERSAND]     = COMBO(ampersand,    CS_AMPR),*/
 
-    [SEMICOLON]     = COMBO(semicolon,      CS_SCLN),
-    [EXCLAMATION]   = COMBO(exclamation,    CS_EXLM),
+    [SPC_F1]        = COMBO(spc_f1,       KC_F1),
+    [SPC_F2]        = COMBO(spc_f2,       KC_F2),
+    [SPC_F3]        = COMBO(spc_f3,       KC_F3),
+    [SPC_F4]        = COMBO(spc_f4,       KC_F4),
+    [SPC_F5]        = COMBO(spc_f5,       KC_F5),
 
-    [L_NEW]         = COMBO(r_new,          NEWSENT),
-    [R_NEW]         = COMBO(l_new,          NEWSENT),*/
+    [SPC_1]         = COMBO(spc_1,        KC_1),
+    [SPC_2]         = COMBO(spc_2,        KC_2),
+    [SPC_3]         = COMBO(spc_3,        KC_3),
+    [SPC_4]         = COMBO(spc_4,        KC_4),
+    [SPC_5]         = COMBO(spc_5,        KC_5),
+    [SPC_6]         = COMBO(spc_6,        KC_6),
+    [SPC_7]         = COMBO(spc_7,        KC_7),
+    [SPC_8]         = COMBO(spc_8,        KC_8),
+    [SPC_9]         = COMBO(spc_9,        KC_9),
+    [SPC_0]         = COMBO(spc_0,        KC_0),
 
-    [SPC_F1]        = COMBO(spc_f1,         KC_F1),
-    [SPC_F2]        = COMBO(spc_f2,         KC_F2),
-    [SPC_F3]        = COMBO(spc_f3,         KC_F3),
-    [SPC_F4]        = COMBO(spc_f4,         KC_F4),
-    [SPC_F5]        = COMBO(spc_f5,         KC_F5),
-
+    [BSPC_1]        = COMBO_ACTION(bspc_1),
+    [BSPC_2]        = COMBO_ACTION(bspc_2),
+    [BSPC_3]        = COMBO_ACTION(bspc_3),
+    [BSPC_4]        = COMBO_ACTION(bspc_4),
+    [BSPC_5]        = COMBO_ACTION(bspc_5),
+    [BSPC_6]        = COMBO_ACTION(bspc_6),
+    [BSPC_7]        = COMBO_ACTION(bspc_7),
+    [BSPC_8]        = COMBO_ACTION(bspc_8),
+    [BSPC_9]        = COMBO_ACTION(bspc_9),
+    [BSPC_0]        = COMBO_ACTION(bspc_0),
 
     ////  Chordic Combos start
     //Common symbols
@@ -1452,12 +2078,11 @@ combo_t key_combos[] = {
 
 };
 
-
 void process_combo_event(uint16_t combo_index, bool pressed) {
-    switch(combo_index) {
+    switch (combo_index) {
         case TOUHOU:
             if (pressed) {
-                menu = 1;
+                oled_state.menu = 1;
                 if (IS_LAYER_ON(_TOUHOU)) {
                     layer_off(_TOUHOU);
                 } else {
@@ -1467,51 +2092,121 @@ void process_combo_event(uint16_t combo_index, bool pressed) {
             break;
         case STENO:
             if (pressed) {
-                if (IS_LAYER_ON(_STENO)) {
-                    layer_off(_STENO);
-                } else {
-                    layer_on(_STENO);
-                    unregister_mods(MOD_BIT(KC_LSFT));
-                }
+                layer_invert(_STENO);
+                unregister_mods(MOD_BIT(KC_RSFT));
             }
             break;
         case NUMPAD:
             if (pressed) {
-                if (IS_LAYER_ON(_NUMPAD)) {
-                    layer_off(_NUMPAD);
-                } else {
-                    layer_on(_NUMPAD);
-                }
+                layer_invert(_NUMPAD);
+            }
+            break;
+        case MOUSE:
+        case MOUSE2:
+            if (pressed) {
+                layer_lock_off(_MOUSE);
+                layer_on(_MOUSE);
+            } else if (!is_layer_locked(_MOUSE)) {
+                layer_off(_MOUSE);
+            }
+            break;
+        case BACKSPACE:
+            if (pressed) {
+                register_code16(LCTL(KC_BSPC));
+            } else {
+                unregister_code16(LCTL(KC_BSPC));
+            }
+            break;
+        case TRANSPOSE:
+            if (pressed && get_last_key() != KC_NO && get_last_key_2() != KC_NO) {
+                const uint16_t key1 = get_last_key();
+                const uint16_t key2 = get_last_key_2();
+                cs_tap_code(KC_BSPC);
+                cs_tap_code(KC_BSPC);
+                cs_tap_code16(key1);
+                cs_tap_code16(key2);
+                update_last_key(key1);
+                update_last_key(key2);
+            }
+            break;
+        case BSPC_1 ... BSPC_9:
+            if (pressed) {
+                repeat_bspc(combo_index - BSPC_1 + 1);
+            }
+            break;
+        case BSPC_0:
+            if (pressed) {
+                cs_tap_code16_del_mods(LCTL(KC_BSPC), MOD_MASK_CSAG);
             }
             break;
     }
 }
 
-// 50ms default
-uint16_t get_combo_term(uint16_t index, combo_t *combo) {
-    switch (index) {
-        case L_NEW:
-        case R_NEW:
+bool process_combo_key_repress(uint16_t combo_index, combo_t *combo, uint8_t key_index, uint16_t keycode) {
+    switch (combo_index) {
+        case BSPC_1 ... BSPC_9:
+            if (is_bspc(keycode)) {
+                repeat_bspc(combo_index - BSPC_1 + 1);
+                return true;
+            }
+            break;
+        case BSPC_0:
+            if (is_bspc(keycode)) {
+                cs_tap_code16_del_mods(LCTL(KC_BSPC), MOD_MASK_CSAG);
+                return true;
+            }
+            break;
+    }
+    return false;
+}
 
-        case L_COMMA:
-        case R_COMMA:
+uint16_t get_combo_term(uint16_t index, combo_t *combo) {
+    static uint16_t combo_term = 0;
+    switch (index) {
+        case TG_CTRL:
+            combo_term = 100;
+            break;
+
+        case CAPSWORD:
+            combo_term = 30;
+            break;
+
         case L_UNDERSCORE:
         case R_UNDERSCORE:
-            return 30;
+            combo_term = 30;
+            break;
+
+        case L_NEWSENT:
+        case R_NEWSENT:
+        case L_COMMA:
+        case R_COMMA:
+            combo_term = 25;
+            break;
 
         case L_EXPONENT:
         case R_EXPONENT:
         case L_MINUS:
         case R_MINUS:
-            return 15;
+            combo_term = 15;
+            break;
 
+        case BACKSPACE:
+        case TRANSPOSE:
         case MOUSE:
         case MOUSE2:
-            return 75;
+            combo_term = 75;
+            break;
 
         default:
-            return 20;
+            combo_term = 20;
+            break;
     }
+
+    if (IS_LAYER_ON(_EDIT)) {
+        combo_term /= 2;
+    }
+
+    return combo_term;
 }
 
 bool get_combo_must_tap(uint16_t index, combo_t *combo) {
@@ -1521,11 +2216,11 @@ bool get_combo_must_tap(uint16_t index, combo_t *combo) {
             return false;
         default:
             return true;
-
     }
 }
 
-bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
+bool combo_should_trigger(uint16_t combo_index, combo_t *combo,
+                          uint16_t keycode, keyrecord_t *record) {
     switch (combo_index) {
         // Layer switching combos always trigger
         case TOUHOU:
@@ -1535,32 +2230,47 @@ bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode
         case NUMPAD:
             return true;
 
-        // Disable only left hand combos on Edit layer
-        case L_EXPONENT:
-        case L_COMMA:
-        case L_DOT:
-        case L_UNDERSCORE:
-        case L_ASTERISK:
-        case L_EQUALS:
-        case L_PLUS:
-        case L_MINUS:
-        case AMPERSAND:
-        case COLON:
-        case L_NEW:
-            if (layer_state_is(_EDIT)) {
-                return false;
-            }
-
-        // Disable combos on some layers
-        default:
-            if (!(layer_state_is(_BASIC)
-               || layer_state_is(_TOUHOU)
-               || layer_state_is(_MOUSE)
-               || layer_state_is(_STENO))) {
+        case R_DOT:
+        case R_PLUS:
+        case R_MINUS:
+        case R_EXPONENT:
+        case R_COMMA:
+        case SEMICOLON:
+            if (IS_LAYER_ON(_EDIT)) {
                 return true;
             }
+
+        default:
+            if (IS_LAYER_ON(_QWERTY)
+             || IS_LAYER_ON(_BASIC)
+             || IS_LAYER_ON(_TOUHOU)
+             || IS_LAYER_ON(_MOUSE)
+             || IS_LAYER_ON(_STENO)
+             || IS_LAYER_ON(_UTILITY)
+             || IS_LAYER_ON(_PROGRAM)
+             || IS_LAYER_ON(_EDIT)
+             || IS_LAYER_ON(_SYMBOL)
+            ) {
+                return false;
+            }
+            return true;
     }
-    return false;
+}
+
+bool process_mouse_lock(uint16_t keycode, keyrecord_t* record) {
+    if (!record->event.pressed) {
+        return true;
+    }
+    if ((IS_QK_MOD_TAP(keycode) || IS_QK_LAYER_TAP(keycode)) && !record->tap.count) {
+        return true;
+    }
+    if (record->event.pressed &&
+        is_layer_locked(_MOUSE) &&
+        record->event.key.row >= 4 &&
+        record->event.key.row <= 6) {
+        layer_off(_MOUSE);
+    }
+    return true;
 }
 
 
@@ -1569,226 +2279,346 @@ bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode
 // Case Lock
 //==============================================================================
 
-void send_separator(void) {
-    switch (case_lock_separator) {
-        case KC_LSFT:
+typedef enum {
+    SEP_DEF,
+    SEP_SYM,
+    SEP_SPC,
+    SEP_LSFT,
+    SEP_RSFT
+} sep_kind_t;
+
+typedef struct {
+    uint16_t keycode;
+    sep_kind_t kind;
+    uint16_t output;
+} sep_rule_t;
+
+typedef struct {
+    bool active :1;
+    bool capturing :1;
+    const sep_rule_t *rule;
+    int16_t distance;
+} case_lock_flags_t;
+
+static case_lock_flags_t case_lock_state = {
+    .active = false,
+    .capturing = false,
+    .rule = NULL,
+    .distance = 0
+};
+
+static const sep_rule_t separator_rules[] = {
+    { KC_NO,   SEP_DEF,  KC_UNDS },
+
+    { CS_UNDS, SEP_SYM,  KC_UNDS },
+    { KC_UNDS, SEP_SYM,  KC_UNDS },
+
+    { CS_MINS, SEP_SYM,  KC_MINS },
+    { KC_MINS, SEP_SYM,  KC_MINS },
+
+    { CS_DOT,  SEP_SYM,  KC_DOT  },
+    { KC_DOT,  SEP_SYM,  KC_DOT  },
+
+    { CS_RT3,  SEP_SYM,  KC_SLSH },
+    { KC_SLSH, SEP_SYM,  KC_SLSH },
+
+    { CS_LT2,  SEP_SYM,  KC_NUBS },
+    { KC_NUBS, SEP_SYM,  KC_NUBS },
+
+    { CS_LT1,  SEP_SPC,  KC_UNDS },
+    { KC_SPC,  SEP_SPC,  KC_UNDS },
+
+    { TABLSFT, SEP_LSFT, KC_NO   },
+    { KC_LSFT, SEP_LSFT, KC_NO   },
+
+    { TABRSFT, SEP_RSFT, KC_SPC  },
+    { KC_RSFT, SEP_RSFT, KC_SPC  },
+};
+
+static inline void case_lock_capture_on(void) {
+    case_lock_state.capturing = true;
+    update_sync();
+}
+
+static inline void case_lock_capture_off(void) {
+    case_lock_state.capturing = false;
+    update_sync();
+}
+
+static inline void case_lock_on(void) {
+    case_lock_state.active = true;
+    case_lock_state.distance = 0;
+    update_sync();
+}
+
+static inline void case_lock_off(void) {
+    clear_oneshot_mods();
+    case_lock_state.active = false;
+    case_lock_state.capturing = false;
+    update_sync();
+    case_lock_state.rule = NULL;
+}
+
+static const sep_rule_t* get_separator_rule(uint16_t keycode) {
+    for (size_t i = 0; i < ARRAY_SIZE(separator_rules); i++) {
+        if (separator_rules[i].keycode == keycode) {
+            return &separator_rules[i];
+        }
+    }
+    return NULL;
+}
+
+static void send_separator(void){
+    switch (case_lock_state.rule->kind) {
+        case SEP_SPC:
+        case SEP_DEF:
+        case SEP_SYM:
+            tap_code16(case_lock_state.rule->output);
+            break;
+        case SEP_LSFT:
             set_oneshot_mods(MOD_BIT(KC_LSFT));
             break;
-        case KC_RSFT:
+        case SEP_RSFT:
             tap_code(KC_SPC);
             set_oneshot_mods(MOD_BIT(KC_LSFT));
-        default:
-            tap_code16(case_lock_separator);
             break;
     }
+    case_lock_state.distance = 0;
 }
 
-uint16_t separator_map(uint16_t keycode) {
-    switch (keycode) {
-        case CS_LT1:
-            return KC_SPC;
-
-        case CS_UNDS:
-            return KC_UNDS;
-
-        case CS_MINS:
-            return KC_MINS;
-
-        case CS_DOT:
-            return KC_DOT;
-
-        case CS_SLSH:
-        case CS_RT3:
-            return KC_SLSH;
-
-        case KC_Q:
-        case KC_Z:
-            return KC_NUBS;
-
-        case TABLSFT:
-            return KC_LSFT;
-
-        case TABRSFT:
-            return KC_RSFT;
-
-        case RS_SCLN:
-            return KC_SCLN;
-
-        default:
-            return keycode;
+static bool process_case_capture(uint16_t keycode) {
+    case_lock_state.rule = get_separator_rule(keycode);
+    if (!case_lock_state.rule) {
+        // Default to { KC_NO, SEP_DEF, KC_UNDS }
+        case_lock_state.rule = &separator_rules[0];
     }
-}
 
-bool process_case_capture(uint16_t keycode) {
+    case_lock_capture_off();
+    case_lock_on();
 
-    keycode = separator_map(keycode);
-
-    switch (keycode) {
-        default:
-            case_lock_separator = KC_UNDS;
-            case_lock_capture_off();
-            case_lock_on();
+    // Immediate behaviours
+    switch (case_lock_state.rule->kind) {
+        case SEP_DEF:
+            case_lock_state.distance++;
             return true;
 
-        case KC_SPC:
-            case_lock_separator = KC_UNDS;
-            case_lock_capture_off();
-            case_lock_on();
-            tap_code16(KC_UNDS);
+        case SEP_SYM:
             return false;
 
-        case KC_RSFT:
+        case SEP_SPC:
+            tap_code16(case_lock_state.rule->output);
+            return false;
+
+        case SEP_LSFT:
+            unregister_mods(MOD_BIT(KC_LSFT));
+            return false;
+
+        case SEP_RSFT:
             unregister_mods(MOD_BIT(KC_RSFT));
             set_oneshot_mods(MOD_BIT(KC_RSFT));
-
-        case KC_LSFT:
-            unregister_mods(MOD_BIT(KC_LSFT));
-
-        case KC_UNDS:
-        case KC_MINS:
-        case KC_DOT:
-        case KC_SLSH:
-        case KC_NUBS:
-            case_lock_separator = keycode;
-            case_lock_capture_off();
-            case_lock_on();
             return false;
     }
+    return true;
 }
 
-bool process_case_lock(uint16_t keycode, keyrecord_t* record) {
+static bool process_case_lock(uint16_t keycode, keyrecord_t* record) {
+    if (!record->event.pressed) {
+        return true;
+    }
 
-    keycode = separator_map(keycode);
+    if (keycode == CS_CASE) {
+        if (!case_lock_state.capturing) {
+            case_lock_capture_on();
+        } else {
+            tap_code(KC_CAPS);
+            case_lock_capture_off();
+        }
+        return true;
+    }
 
-    if (record->event.pressed) {
-        if (keycode == CS_CASE) {;
-            if (case_lock_capture) {
-                tap_code(KC_CAPS);
-                case_lock_off();
-            } else {
-                case_lock_capture_on();
+    if (keycode == KC_ESC) {
+        case_lock_off();
+        case_lock_capture_off();
+        return true;
+    }
+
+    if (case_lock_state.capturing) {
+        return process_case_capture(keycode);
+    }
+
+    if (!case_lock_state.active) {
+        return true;
+    }
+
+    if (keycode == KC_SPC || (keycode == CS_LT1 && record->tap.count)) {
+        if (is_spc(get_last_key())) {
+            switch (case_lock_state.rule->kind) {
+                case SEP_LSFT:
+                    case_lock_off();
+                    return true;
+
+                case SEP_RSFT:
+                    case_lock_off();
+                    return false;
+
+                case SEP_DEF:
+                case SEP_SYM:
+                case SEP_SPC:
+                    cs_tap_code16_del_mods(KC_BSPC, MOD_MASK_CSAG);
+                    tap_code(KC_SPC);
+                    case_lock_off();
+                    return false;
+            }
+        } else {
+            send_separator();
+            case_lock_state.distance = 0;
+            dprintf("separator distance = %d\n", case_lock_state.distance);
+            update_last_key(KC_SPC);
+            return false;
+        }
+    }
+
+    if (keycode == KC_BSPC || (keycode == CS_RT1 && record->tap.count)) {
+        if (ctrl_on() && case_lock_state.distance > 0) {
+            const uint8_t mods = get_mods();
+            del_mods(MOD_MASK_CSAG);
+            for (int i = 0; i < case_lock_state.distance; i++) {
+                tap_code(KC_BSPC);
+            }
+            set_mods(mods);
+            case_lock_state.distance = 0;
+            if (case_lock_state.rule->kind == SEP_LSFT || case_lock_state.rule->kind == SEP_RSFT) {
+                set_oneshot_mods(MOD_BIT(KC_LSFT));
+            }
+            return false;
+        } else {
+            if (case_lock_state.distance > 0) {
+                case_lock_state.distance--;
+                dprintf("separator distance = %d\n", case_lock_state.distance);
             }
             return true;
         }
+    }
 
-        if (case_lock_capture) {
-            dprintf("capture start\n");
-            return process_case_capture(keycode);
-        }
+    if (is_hrm(keycode) && record->tap.count) {
+        case_lock_state.distance++;
+        dprintf("separator distance = %d\n", case_lock_state.distance);
+        return true;
+    }
 
-        if (!case_lock_active) {
+    switch (keycode) {
+        case KC_A ... KC_Z:
+        case KC_1 ... KC_0:
+            case_lock_state.distance++;
+            dprintf("separator distance = %d\n", case_lock_state.distance);
             return true;
-        }
+    }
 
-        // Track distance for rollbacks
-        if (is_hrm(keycode)) {
-            if (record->tap.count) {
-                separator_distance += 1;
-                // dprintf("separator distance = %d\n", separator_distance);
-                return true;
-            }
+    if (is_magic(keycode) && record->tap.count) {
+        // Handle variable-length outputs elsewhere
+        return true;
+    }
+
+    const sep_rule_t* translate = get_separator_rule(keycode);
+    if (translate) {
+        if (translate->output == case_lock_state.rule->output) {
+            case_lock_state.distance = 0;
+            dprintf("separator distance = %d\n", case_lock_state.distance);
+        } else {
+            case_lock_state.distance++;
+            dprintf("separator distance = %d\n", case_lock_state.distance);
         }
+        return true;
+    }
+
+    if (keycode == KC_LSFT || keycode == KC_RSFT ||
+        keycode == CS_LCTL || keycode == KC_LCTL) {
+        return true;
+    }
+    if (is_hrm(keycode) && !record->tap.count) {
+        return true;
+    }
+
+    if (keycode == CAPSWRD) {
+        return true;
+    }
+    if (keycode == CS_LT1 && !record->tap.count) {
+        return true;
+    }
+    if ((keycode == CS_RT1 || is_magic(keycode)) && !record->tap.count) {
+        return true;
+    }
+
+    if ((keycode == TABLSFT || keycode == TABRSFT) && record->tap.count) {
+        case_lock_off();
+        return true;
+    }
+
+    case_lock_off();
+    return true;
+}
+
+
+
+//==============================================================================
+// Caps Word
+//==============================================================================
+
+static bool process_capsword(uint16_t keycode, keyrecord_t* record) {
+    if (keycode == CAPSWRD) {
+        if (record->event.pressed) {
+            unregister_mods(MOD_MASK_SHIFT);
+            misc_key_state.capsword_active = !misc_key_state.capsword_active;
+        }
+        return false;
+    }
+
+    if (is_hrm(keycode)) {
+        keycode = QK_MOD_TAP_GET_TAP_KEYCODE(keycode);
+    }
+
+    if (misc_key_state.capsword_active) {
         switch (keycode) {
-            case KC_A ... KC_Z:
-            case KC_1 ... KC_0:
-            case KC_SCLN:
-                separator_distance += 1;
-                // dprintf("separator distance = %d\n", separator_distance);
-                return true;
-
-            case KC_UNDS:
-            case KC_MINS:
-            case KC_DOT:
-            case KC_SLSH:
-            case KC_NUBS:
-                if (case_lock_separator == keycode) {
-                    separator_distance = 0;
-                } else {
-                    separator_distance += 1;
-                    // dprintf("separator distance = %d\n", separator_distance);
-                }
-                return true;
-
+            // Add shift mod
             case CS_LT2:
             case CS_RT2:
-                if (record->tap.count) {
-                    separator_distance += 1;
-                    // dprintf("separator distance = %d\n", separator_distance);
+                if (!record->tap.count) { break; }
+            case KC_A ... KC_Z:
+                if (record->event.pressed) {
+                    add_mods(MOD_BIT(KC_LSFT));
+                    break;
                 }
-                return true;
-        }
 
-        if (keycode == KC_SPC) {
-            if (record->tap.count) {
-                if (case_lock_active) {
-                    if (is_spc(last_key)) {
-                        if (case_lock_separator == KC_LSFT) {
-                            clear_oneshot_mods();
-                            case_lock_off();
-                            return true;
-                        }
-                        if (case_lock_separator == KC_RSFT) {
-                            clear_oneshot_mods();
-                            case_lock_off();
-                            return false;
-                        }
-                        const uint8_t mods = get_mods();
-                        del_mods(MOD_MASK_CSAG);
-                        tap_code16(KC_BSPC);
-                        set_mods(mods);
-                        case_lock_off();
-                        return true;
-                    } else {
-                        send_separator();
-                        separator_distance = 0;
-                        update_last_key(KC_SPC);
-                        return false;
-                    }
-                }
-            }
-            return true;
-        }
-
-        if (keycode == CS_RT1) {
-            if (record->tap.count) {
-                if (ctrl_on() && separator_distance > 0) {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_CSAG);
-                    for (int i = 0; i < separator_distance; i++) {
-                        tap_code(KC_BSPC);
-                    }
-                    set_mods(mods);
-                    // dprintf("rolled back case!");
-                    separator_distance = 0;
-                    if (case_lock_separator == KC_LSFT || case_lock_separator == KC_RSFT) {
-                        set_oneshot_mods(MOD_BIT(KC_LSFT));
-                    }
-                    return false;
+            // Shift keys
+            case TABLSFT:
+            case TABRSFT:
+            case OSMLSFT:
+            case KC_LSFT:
+                if (record->event.pressed) {
+                    misc_key_state.capsword_active = false;
                 } else {
-                    if (separator_distance > 0) {
-                        separator_distance -= 1;
-                    }
-                    return true;
+                    del_mods(MOD_BIT(KC_LSFT));
                 }
-            }
-        }
+                break;
 
-        // Ignore modifier keys
-        if (keycode == KC_LSFT || keycode == KC_RSFT || keycode == CS_LCTL || keycode == KC_LCTL) {
-            return true;
-        }
-        // Ignore Data layer
-        if (keycode == CS_LT1 && !record->tap.count) {
-            return true;
-        }
-        // Disable Case Lock on Symbol, Program, and Edit layers
-        if ((keycode == CS_RT1 || is_magic(keycode)) && !record->tap.count) {
-            case_lock_off();
-            return true;
-        }
+            // Ignore keys
+            case KC_BSPC:
+            case CS_RT1:
+            case CS_CASE:
+                break;
 
-        // Disable case lock on other keys
-        case_lock_off();
+            // Exit capsword
+            case CS_LT1:
+            case KC_SPC:
+                if (case_lock_state.active) {
+                    break;
+                }
+
+            default:
+                del_mods(MOD_BIT(KC_LSFT));
+                misc_key_state.capsword_active = false;
+                break;
+        }
     }
     return true;
 }
@@ -1799,184 +2629,277 @@ bool process_case_lock(uint16_t keycode, keyrecord_t* record) {
 // Edit Control Keys
 //==============================================================================
 
-bool edit_clip = false;
-bool select_line = false;
+typedef enum {
+    ARROW_NONE  = 0,
+    ARROW_UP    = 1 << 0,
+    ARROW_DOWN  = 1 << 1,
+    ARROW_LEFT  = 1 << 2,
+    ARROW_RIGHT = 1 << 3
+} arrow_bit_t;
 
-bool process_edit_macros(uint16_t keycode, keyrecord_t* record) {
-    if (IS_LAYER_OFF(_EDIT_OVERLAY)) {
-        select_line = false;
-    }
+#define VERTICAL_MASK (ARROW_UP | ARROW_DOWN)
+
+typedef struct {
+    arrow_bit_t last_key;
+    uint8_t held_keys;
+    bool ctrl_active;
+    uint32_t last_press;
+} arrow_state_t;
+
+static arrow_state_t arrow_state = {
+    .last_key = ARROW_NONE,
+    .held_keys = 0,
+    .ctrl_active = false,
+    .last_press = 0
+};
+
+static inline void set_arrow(arrow_bit_t arrow)    { arrow_state.held_keys |= arrow; }
+static inline void clear_arrow(arrow_bit_t arrow)  { arrow_state.held_keys &= ~arrow; }
+static inline bool check_arrow(arrow_bit_t arrow)  { return arrow_state.held_keys & arrow; }
+
+static inline arrow_bit_t arrow_bit(uint16_t keycode) {
     switch (keycode) {
-        case DELWORD:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_CSAG);
-                tap_code(KC_RGHT);
-                add_mods(MOD_MASK_CTRL);
-                tap_code(KC_LEFT);
-                tap_code(KC_DEL);
-                set_mods(mods);
-            }
-            break;
-
-        case SELLEFT:
-            if (record->event.pressed) {
-                register_code16(LSFT(LCTL(KC_LEFT)));
-                update_last_key(SELLEFT);
-            } else {
-                unregister_code16(LSFT(LCTL(KC_LEFT)));
-            }
-            break;
-
-        case SELECT:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                if (is_select_macro(last_key)) {
-                    tap_code16(LCTL(KC_X));
-                    edit_clip = true;
-                } else {
-                    del_mods(MOD_MASK_CSAG);
-                    tap_code(KC_RGHT);
-                    tap_code16(LCTL(KC_LEFT));
-                    tap_code16(LSFT(LCTL(KC_RGHT)));
-                }
-                set_mods(mods);
-                update_last_key(SELECT);
-            }
-            break;
-
-        case SELRGHT:
-            if (record->event.pressed) {
-                register_code16(LSFT(LCTL(KC_RGHT)));
-                update_last_key(SELRGHT);
-            } else {
-                unregister_code16(LSFT(LCTL(KC_RGHT)));
-            }
-            break;
-
-        case EO_ENT:
-            if (record->event.pressed) {
-                register_code(KC_ENT);
-            } else {
-                unregister_code(KC_ENT);
-            }
-            break;
-
-        case SELUP:
-            if (!select_line) {
-                if (record->event.pressed) {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_CSAG);
-                    select_line = true;
-                    tap_code(KC_END);
-                    add_mods(MOD_MASK_SHIFT);
-                    tap_code(KC_HOME);
-                    set_mods(mods);
-                }
-            } else {
-                if (record->event.pressed) {
-                    register_code16(LSFT(KC_UP));
-                } else {
-                    unregister_code16(LSFT(KC_UP));
-                }
-            }
-            break;
-
-        case SELDOWN:
-            if (!select_line) {
-                if (record->event.pressed) {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_CSAG);
-                    select_line = true;
-                    tap_code(KC_HOME);
-                    add_mods(MOD_MASK_SHIFT);
-                    tap_code(KC_END);
-                    set_mods(mods);
-                }
-            } else {
-                if (record->event.pressed) {
-                    register_code16(LSFT(KC_DOWN));
-                } else {
-                    unregister_code16(LSFT(KC_DOWN));
-                }
-            }
-            break;
+        case KC_UP:   return ARROW_UP;
+        case KC_DOWN: return ARROW_DOWN;
+        case KC_LEFT: return ARROW_LEFT;
+        case KC_RGHT: return ARROW_RIGHT;
+        default:      return ARROW_NONE;
     }
+}
+
+static uint16_t arrows[4] = {KC_UP, KC_DOWN, KC_LEFT, KC_RGHT};
+
+uint16_t mod8_to_qk16(uint8_t mod_mask) {
+    uint8_t left = mod_mask & 0x0f;
+    uint8_t right = (mod_mask >> 4) & 0x0f;
+    uint8_t mods = left | right;
+    uint16_t qk_mod = ((uint16_t)mods) << 8;
+    if (right) {
+        qk_mod |= QK_RMODS_MIN;
+    }
+    return qk_mod;
+}
+
+static void arrow_update_mods(uint8_t add, uint8_t del) {
+    uint8_t mods = 0x00;
+
+    mods &= ~del;
+    mods |= add;
+
+    for (int i = 0; i < 4; i++ ) {
+        if (arrow_state.held_keys & 1 << i) {
+            unregister_code16(HYPR(arrows[i]));
+            register_code16(mod8_to_qk16(mods) | arrows[i]);
+        }
+    }
+}
+
+static bool process_arrow_retrigger(uint16_t keycode, keyrecord_t* record) {
+    if (is_arrow(keycode)) {
+        arrow_bit_t arrow = arrow_bit(keycode);
+
+        if (record->event.pressed) {
+            set_arrow(arrow);
+
+            if (arrow_state.ctrl_active) {
+                uint32_t delay = timer_read() - arrow_state.last_press;
+
+                if (arrow_state.last_key != arrow || delay > 150) {
+                    register_code16(LCTL(keycode));
+                    arrow_state.last_key = arrow;
+                    return false;
+                } else {
+                    arrow_state.ctrl_active = false;
+                }
+            }
+
+            arrow_state.ctrl_active = false;
+            arrow_state.last_key = arrow;
+        } else {
+            clear_arrow(arrow);
+            arrow_state.last_press = timer_read();
+        }
+        return true;
+    }
+
+    if (is_hrm(keycode) && QK_MOD_TAP_GET_MODS(keycode) & MOD_MASK_CS) {
+        if (!record->tap.count){
+            arrow_update_mods(0x00, 0x00);
+            return true;
+        }
+    }
+
+    if (keycode == CS_AL4) {
+        if (record->tap.count) {
+            return true;
+        }
+
+        if (record->event.pressed) {
+            arrow_state.ctrl_active = true;
+            arrow_update_mods(MOD_BIT_LCTRL, 0x00);
+        } else if (arrow_state.ctrl_active) {
+            arrow_state.ctrl_active = false;
+            arrow_update_mods(0x00, MOD_BIT_LCTRL);
+        }
+        return true;
+    }
+
+    if (IS_LAYER_ON(_EDIT_OVERLAY)) {
+        if (keycode == CS_LCTL) {
+            if (record->event.pressed) {
+                arrow_update_mods(MOD_BIT_LCTRL, 0x00);
+                arrow_state.ctrl_active = true;
+            }
+            return true;
+        }
+    }
+
+    arrow_state.ctrl_active = false;
     return true;
 }
 
-bool process_edit_controls(uint16_t keycode, keyrecord_t* record) {
+static bool process_edit_macros(uint16_t keycode, keyrecord_t* record) {
+    static bool edit_clip = false;
     if (IS_LAYER_OFF(_EDIT)) {
         edit_clip = false;
     }
-    if (get_highest_layer(layer_state) != _EDIT
-     && get_highest_layer(layer_state) != _EDIT_OVERLAY
-     && get_highest_layer(layer_state) != _DATA_OVERLAY) {
-        return true;
-    }
+
     switch (keycode) {
-        case DELWORD:
+        case KC_PGDN:
+            if (get_highest_layer(layer_state) != _EDIT_OVERLAY) {
+                return true;
+            }
+
             if (record->event.pressed) {
-                if (ctrl_on()) {
+                if (ctrl_on() && IS_LAYER_ON(_EDIT)) {
                     register_code16(LCTL(KC_Y));
                     return false;
-                } else {
-                    return true;
                 }
             } else {
                 unregister_code16(LCTL(KC_Y));
-                return true;
             }
+            return true;
+
         case SELLEFT:
             if (record->event.pressed) {
                 if (ctrl_on()) {
                     register_code16(LCTL(KC_Z));
-                    return false;
+                } else if (is_last_key(SELECT)) {
+                    tap_code(KC_DEL);
+                    edit_clip = true;
+                    update_last_key(KC_DEL);
                 } else {
-                    return true;
+                    register_code16(LSFT(LCTL(KC_LEFT)));
+                    update_last_key(SELLEFT);
                 }
             } else {
                 unregister_code16(LCTL(KC_Z));
-                return true;
+                unregister_code16(LSFT(LCTL(KC_LEFT)));
             }
+            return false;
+
         case SELECT:
             if (record->event.pressed) {
                 if (ctrl_on()) {
                     register_code16(LCTL(KC_X));
-                    return false;
                 } else {
-                    return true;
+                    const uint8_t mods = get_mods();
+                    if (is_select_macro(get_last_key())) {
+                        tap_code16(LCTL(KC_X));
+                        edit_clip = true;
+                    } else {
+                        del_mods(MOD_MASK_CSAG);
+                        tap_code(KC_RGHT);
+                        tap_code16(LCTL(KC_LEFT));
+                        tap_code16(LSFT(LCTL(KC_RGHT)));
+                    }
+                    set_mods(mods);
+                    update_last_key(SELECT);
                 }
             } else {
                 unregister_code16(LCTL(KC_X));
-                return true;
             }
+            return false;
+
         case SELRGHT:
             if (record->event.pressed) {
-                if (ctrl_on() || last_key == SELECT) {
+                if (ctrl_on() || is_last_key(SELECT)) {
                     register_code16(LCTL(KC_C));
                     edit_clip = true;
-                    return false;
                 } else {
-                    return true;
+                    register_code16(LSFT(LCTL(KC_RGHT)));
+                    update_last_key(SELRGHT);
                 }
             } else {
                 unregister_code16(LCTL(KC_C));
-                return true;
+                unregister_code16(LSFT(LCTL(KC_RGHT)));
             }
+            return false;
+
+        case WRAPCBR:
+            if (record->event.pressed) {
+                if (is_wrapping_macro(get_last_key())) {
+                    rollback_wrapping_macro();
+                }
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_CSAG);
+                tap_code(KC_RGHT);
+                tap_code16(LCTL(KC_LEFT));
+                tap_code16(KC_LCBR);
+                tap_code16(LCTL(KC_RGHT));
+                tap_code16(KC_RCBR);
+                set_mods(mods);
+                update_last_key(keycode);
+            }
+            return false;
+
+        case WRAPPRN:
+            if (record->event.pressed) {
+                if (is_wrapping_macro(get_last_key())) {
+                    rollback_wrapping_macro();
+                }
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_CSAG);
+                tap_code(KC_RGHT);
+                tap_code16(LCTL(KC_LEFT));
+                tap_code16(KC_LPRN);
+                tap_code16(LCTL(KC_RGHT));
+                tap_code16(KC_RPRN);
+                set_mods(mods);
+                update_last_key(keycode);
+            }
+            return false;
+
+        case WRAPBRC:
+            if (record->event.pressed) {
+                if (is_wrapping_macro(get_last_key())) {
+                    rollback_wrapping_macro();
+                }
+                const uint8_t mods = get_mods();
+                del_mods(MOD_MASK_CSAG);
+                tap_code(KC_RGHT);
+                tap_code16(LCTL(KC_LEFT));
+                tap_code(KC_LBRC);
+                tap_code16(LCTL(KC_RGHT));
+                tap_code(KC_RBRC);
+                set_mods(mods);
+                update_last_key(keycode);
+            }
+            return false;
+
         case EO_ENT:
             if (record->event.pressed) {
-                if (ctrl_on() || edit_clip) {
+                if (ctrl_on() || edit_clip || is_last_key(SELECT)) {
                     register_code16(LCTL(KC_V));
                     edit_clip = false;
-                    return false;
                 } else {
-                    return true;
+                    register_code(KC_ENT);
                 }
             } else {
                 unregister_code16(LCTL(KC_V));
-                return true;
+                unregister_code(KC_ENT);
             }
+            return false;
     }
     return true;
 }
@@ -1987,120 +2910,89 @@ bool process_edit_controls(uint16_t keycode, keyrecord_t* record) {
 // Cycling Macros
 //==============================================================================
 
-void rollback_bracket_wrap_macro(void) {
-    const uint8_t mods = get_mods();
-    del_mods(MOD_MASK_CSAG);
-    tap_code(KC_BSPC);
-    tap_code16(LCTL(KC_LEFT));
-    tap_code(KC_BSPC);
-    tap_code16(LCTL(KC_RGHT));
-    set_mods(mods);
-    rollback_last_key();
-}
+typedef struct {
+    uint misc :2;
+    uint bracket :2;
+    uint comp :2;
+    uint wrap :2;
+    uint num :4;
+} cycling_macro_state_t;
 
-bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
-    static int bool_macro_state = 0;
-    static int misc_macro_state = 0;
-    static int bracket_macro_state = 0;
-    static int comp_macro_state = 0;
-    static int wrap_macro_state = 0;
-    static int quot_macro_state = 0;
+static cycling_macro_state_t cycle_state = {
+    .misc = 0,
+    .bracket = 0,
+    .comp = 0,
+    .wrap = 0,
+    .num = 0,
+    .quot = 0
+};
 
-    if (keycode != CY_BOOL) {
-        bool_macro_state = 0;
-    }
+static bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
     if (keycode != CY_MISC) {
-        misc_macro_state = 0;
+        cycle_state.misc = 0;
     }
     if (keycode != CY_BRC) {
-        bracket_macro_state = 0;
+        cycle_state.bracket = 0;
     }
     if (keycode != CY_COMP) {
-        comp_macro_state = 0;
+        cycle_state.comp = 0;
     }
-    if (keycode != WRAPBRC) {
-        wrap_macro_state = 0;
+    if (keycode != CY_WRAP) {
+        cycle_state.wrap = 0;
     }
     if (keycode != CY_QUOT) {
-        quot_macro_state = 0;
+        cycle_state.quot = 0;
     }
 
     switch (keycode) {
-        case CY_BOOL:
+        case CY_MISC:
             if (record->event.pressed) {
-                switch (bool_macro_state) {
+                switch (cycle_state.misc) {
                     case 0: {
                         const uint8_t mods = get_mods();
-                        SEND_STRING("true");
+                        del_mods(MOD_MASK_CSAG);
+                        tap_code16(KC_PERC);
                         set_mods(mods);
 
-                        update_last_keys(KC_E,4);
-                        bool_macro_state = 1;
+                        rollback_last_key();
+                        update_last_key(KC_PERC);
+                        cycle_state.misc = 1;
                         break;
                     }
                     case 1: {
                         const uint8_t mods = get_mods();
+                        del_mods(MOD_MASK_CSAG);
                         tap_code(KC_BSPC);
-                        tap_code(KC_BSPC);
-                        tap_code(KC_BSPC);
-                        tap_code(KC_BSPC);
-                        SEND_STRING("false");
+                        tap_code16(KC_DQUO); // CS_AT
                         set_mods(mods);
 
                         rollback_last_key();
-                        update_last_keys(KC_E,5);
-                        bool_macro_state = 2;
+                        update_last_key(KC_HASH);
+                        cycle_state.misc = 2;
                         break;
                     }
                     case 2: {
                         const uint8_t mods = get_mods();
-                        tap_code(KC_BSPC);
-                        tap_code(KC_BSPC);
-                        tap_code(KC_BSPC);
-                        tap_code(KC_BSPC);
-                        tap_code(KC_BSPC);
-                        SEND_STRING("true");
-                        set_mods(mods);
-
-                        rollback_last_key();
-                        update_last_keys(KC_E,4);
-                        bool_macro_state = 1;
-                        break;
-                    }
-                }
-            }
-            break;
-
-        case CY_MISC:
-            if (record->event.pressed) {
-                switch (misc_macro_state) {
-                    case 0: {
-                        const uint8_t mods = get_mods();
-                        tap_code16(KC_DQUO); // CS_AT
-                        set_mods(mods);
-
-                        update_last_key(KC_DQUO);
-                        misc_macro_state = 1;
-                        break;
-                    }
-                    case 1: {
-                        const uint8_t mods = get_mods();
+                        del_mods(MOD_MASK_CSAG);
                         tap_code(KC_BSPC);
                         tap_code16(KC_HASH); // CS_POUN
                         set_mods(mods);
 
-                        update_last_key(KC_HASH);
-                        misc_macro_state = 2;
+                        rollback_last_key();
+                        update_last_key(KC_DQUO);
+                        cycle_state.misc = 3;
                         break;
                     }
-                    case 2: {
+                    case 3: {
                         const uint8_t mods = get_mods();
+                        del_mods(MOD_MASK_CSAG);
                         tap_code(KC_BSPC);
-                        tap_code16(KC_DQUO); // CS_AT
+                        tap_code16(KC_PERC);
                         set_mods(mods);
 
-                        update_last_key(KC_DQUO);
-                        misc_macro_state = 1;
+                        rollback_last_key();
+                        update_last_key(KC_PERC);
+                        cycle_state.misc = 1;
                         break;
                     }
                 }
@@ -2109,7 +3001,7 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
 
         case CY_BRC:
             if (record->event.pressed) {
-                switch (bracket_macro_state) {
+                switch (cycle_state.bracket) {
                     case 0: {
                         const uint8_t mods = get_mods();
                         del_mods(MOD_MASK_CSAG);
@@ -2119,7 +3011,7 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
                         set_mods(mods);
 
                         update_last_keys(CY_BRC,2);
-                        bracket_macro_state = 1;
+                        cycle_state.bracket = 1;
                         break;
                     }
                     case 1: {
@@ -2132,7 +3024,7 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
                         tap_code(KC_LEFT);
                         set_mods(mods);
 
-                        bracket_macro_state = 2;
+                        cycle_state.bracket = 2;
                         break;
                     }
                     case 2: {
@@ -2145,7 +3037,7 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
                         tap_code(KC_LEFT);
                         set_mods(mods);
 
-                        bracket_macro_state = 3;
+                        cycle_state.bracket = 3;
                         break;
                     }
                     case 3: {
@@ -2158,7 +3050,7 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
                         tap_code(KC_LEFT);
                         set_mods(mods);
 
-                        bracket_macro_state = 1;
+                        cycle_state.bracket = 1;
                         break;
                     }
                 }
@@ -2225,15 +3117,12 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
 
         case CY_COMP:
             if (record->event.pressed) {
-                switch (comp_macro_state) {
+                switch (cycle_state.comp) {
                     case 0: {
-                        const uint8_t mods = get_mods();
-                        del_mods(MOD_MASK_CSAG);
-                        tap_code16(KC_GT);
-                        set_mods(mods);
+                        cs_tap_code16_del_mods(KC_GT, MOD_MASK_CSAG);
 
                         update_last_key(KC_GT);
-                        comp_macro_state = 1;
+                        cycle_state.comp = 1;
                         break;
                     }
                     case 1: {
@@ -2245,7 +3134,7 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
 
                         rollback_last_key();
                         update_last_key(KC_LT);
-                        comp_macro_state = 2;
+                        cycle_state.comp = 2;
                         break;
                     }
                     case 2: {
@@ -2257,7 +3146,7 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
 
                         rollback_last_key();
                         update_last_key(KC_EQL);
-                        comp_macro_state = 3;
+                        cycle_state.comp = 3;
                         break;
                     }
                     case 3: {
@@ -2269,18 +3158,21 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
 
                         rollback_last_key();
                         update_last_key(KC_GT);
-                        comp_macro_state = 1;
+                        cycle_state.comp = 1;
                         break;
                     }
                 }
             }
             break;
 
-
-
-        case WRAPBRC:
+        case CY_WRAP:
             if (record->event.pressed) {
-                switch (wrap_macro_state) {
+                if (ctrl_on() && IS_LAYER_ON(_EDIT)) {
+                    register_code16(LCTL(KC_Y));
+                    return false;
+                }
+
+                switch (cycle_state.wrap) {
                     case 0: {
                         const uint8_t mods = get_mods();
                         del_mods(MOD_MASK_CSAG);
@@ -2290,11 +3182,11 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
                         tap_code16(LCTL(KC_RGHT));
                         tap_code16(KC_RPRN);
                         set_mods(mods);
-                        wrap_macro_state = 1;
+                        cycle_state.wrap = 1;
                         break;
                     }
                     case 1: {
-                        rollback_bracket_wrap_macro();
+                        rollback_wrapping_macro();
                         const uint8_t mods = get_mods();
                         del_mods(MOD_MASK_CSAG);
                         tap_code(KC_RGHT);
@@ -2303,11 +3195,11 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
                         tap_code16(LCTL(KC_RGHT));
                         tap_code16(KC_RCBR);
                         set_mods(mods);
-                        wrap_macro_state = 2;
+                        cycle_state.wrap = 2;
                         break;
                     }
                     case 2: {
-                        rollback_bracket_wrap_macro();
+                        rollback_wrapping_macro();
                         const uint8_t mods = get_mods();
                         del_mods(MOD_MASK_CSAG);
                         tap_code(KC_RGHT);
@@ -2316,11 +3208,11 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
                         tap_code16(LCTL(KC_RGHT));
                         tap_code(KC_RBRC);
                         set_mods(mods);
-                        wrap_macro_state = 3;
+                        cycle_state.wrap = 3;
                         break;
                     }
                     case 3: {
-                        rollback_bracket_wrap_macro();
+                        rollback_wrapping_macro();
                         const uint8_t mods = get_mods();
                         del_mods(MOD_MASK_CSAG);
                         tap_code(KC_RGHT);
@@ -2329,10 +3221,33 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
                         tap_code16(LCTL(KC_RGHT));
                         tap_code16(KC_RPRN);
                         set_mods(mods);
-                        wrap_macro_state = 1;
+                        cycle_state.wrap = 1;
                         break;
                     }
                 }
+            }
+            break;
+
+        case CY_ENUM:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                uint16_t num_key = cycle_state.num == 0 ? KC_0 : KC_1 + cycle_state.num - 1;
+                if (shifted()) {
+                    if (get_last_key() == num_key) {
+                        del_mods(MOD_MASK_CS);
+                        tap_code(KC_BSPC);
+                        set_mods(mods);
+                    }
+                }
+                if (ctrl_on()) {
+                    cycle_state.num = (cycle_state.num + 9) % 10;
+                } else {
+                    cycle_state.num = (cycle_state.num + 1) % 10;
+                }
+                char num[2] = {'0' + cycle_state.num, '\0'};
+                cs_send_string(num);
+                num_key = cycle_state.num == 0 ? KC_0 : KC_1 + cycle_state.num - 1;
+                update_last_key(num_key);
             }
             break;
     }
@@ -2345,230 +3260,307 @@ bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
 // Repeat and Magic keys
 //==============================================================================
 
-bool process_rollback(void) {
+typedef enum {
+    NONE,
+    LEFT,
+    RIGHT,
+    EITHER,
+} magic_key_t;
+
+typedef struct {
+    magic_key_t active;
+    uint16_t last_key;
+    uint16_t current;
+    deferred_token token;
+} magic_flag_t;
+
+typedef struct {
+    magic_key_t active;
+    uint16_t last_key;
+    uint16_t current;
+    bool valid :1;
+} magic_log_t;
+
+static magic_log_t magic_log = {
+    .active = NONE,
+    .last_key = KC_NO,
+    .current = KC_NO,
+    .valid = false
+};
+
+static magic_flag_t magic_state = {
+    .active = NONE,
+    .last_key = KC_NO,
+    .current = KC_NO,
+    .token = INVALID_DEFERRED_TOKEN
+};
+
+static void reset_magic_log(void) {
+    magic_log.active = NONE;
+    magic_log.last_key = KC_NO;
+    magic_log.current = KC_NO;
+    magic_log.valid = false;
+}
+
+static void update_magic_log(void) {
+    magic_log.active = magic_state.active;
+    magic_log.last_key = magic_state.last_key;
+    magic_log.current = magic_state.current;
+    magic_log.valid = true;
+}
+
+static void rollback_magic_buffer(void) {
+    magic_state.active = magic_log.active;
+    magic_state.last_key = magic_log.last_key;
+    magic_state.current = magic_log.current;
+    reset_magic_log();
+}
+
+typedef struct {
+    uint8_t count;
+    uint16_t last_key;
+    uint16_t last_key_2;
+    uint16_t last_key_3;
+    bool dynamic :1;
+    bool magic_punct :1;
+} recent_key_state_t;
+
+static recent_key_state_t recent_key_state = {
+    .count       = 1,
+    .last_key    = KC_NO,
+    .last_key_2  = KC_NO,
+    .last_key_3  = KC_NO,
+    .dynamic     = false,
+    .magic_punct = false
+};
+
+static inline bool is_last_key(uint16_t keycode) {
+    return keycode == recent_key_state.last_key;
+}
+
+static inline uint16_t get_last_key(void) {
+    return recent_key_state.last_key;
+}
+
+static inline uint16_t get_last_key_2(void) {
+    return recent_key_state.last_key_2;
+}
+
+static void rollback_last_key(void) {
+    recent_key_state.count = 1;
+
+    recent_key_state.last_key   = recent_key_state.last_key_2;
+    recent_key_state.last_key_2 = recent_key_state.last_key_3;
+    recent_key_state.last_key_3 = KC_NO;
+}
+
+static void update_last_key(uint16_t new_keycode) {
+    recent_key_state.last_key_3 = recent_key_state.last_key_2;
+    recent_key_state.last_key_2 = recent_key_state.last_key;
+    recent_key_state.last_key   = new_keycode;
+
+    recent_key_state.count = 1;
+}
+
+static void update_last_keys(uint16_t new_keycode, uint8_t new_count) {
+    recent_key_state.last_key_3 = recent_key_state.last_key_2;
+    recent_key_state.last_key_2 = recent_key_state.last_key;
+    recent_key_state.last_key   = new_keycode;
+
+    recent_key_state.count = new_count;
+}
+
+static bool process_rollback(void) {
     if (ctrl_on()) {
-        rollback_last_key();
+        recent_key_state.count = 1;
+
+        recent_key_state.last_key   = KC_NO;
+        recent_key_state.last_key_2 = KC_NO;
+        recent_key_state.last_key_3 = KC_NO;
+
+        magic_log.valid = false;
         return true;
     }
 
-    if (is_bracket_wrap_macro(last_key) && (char_count == 2)) {
-        rollback_bracket_wrap_macro();
+    if (is_wrapping_macro(get_last_key()) && recent_key_state.count == 2) {
+        rollback_wrapping_macro();
         return false;
     }
 
-    if (is_bracket_macro(last_key) && (char_count == 2)) {
+    if (is_last_key(CY_BRC) && recent_key_state.count == 2) {
         tap_code(KC_RGHT);
     }
 
-    if (last_key == CY_BRC  && (char_count == 2)) {
-        tap_code(KC_RGHT);
-    }
-
-    for (int i = 1; i < char_count; i++) {
+    for (int i = 1; i < recent_key_state.count; i++) {
         tap_code(KC_BSPC);
     }
     rollback_last_key();
 
+    if (magic_log.valid) {
+        rollback_magic_buffer();
+        magic_log.valid = false;
+        cancel_deferred_exec(magic_state.token);
+    }
+
     return true;
 }
 
-bool process_key_tracking(uint16_t keycode, keyrecord_t* record) {
-    // Reset repeat space override if any non-magic key is pressed
-    if (!is_magic(keycode)) {
-        magic_override = false;
+static bool process_key_tracking(uint16_t keycode, keyrecord_t* record) {
+    if (!record->event.pressed) {
+        return true;
     }
 
-    // Ignore tracking if layer tap key is held
     if (is_layer_tap(keycode)) {
-        if (!record->tap.count && record->event.pressed) {
+        if (!record->tap.count) {
             return true;
         }
     }
 
-    // Ignore tracking if ctrl is on (apart from data overlay layer) and reset rollback counter
-    if (ctrl_on() && IS_LAYER_OFF(_DATA_OVERLAY)) {
-        char_count = 1;
-        return true;
+    if (ctrl_on()) {
+        switch (keycode) {
+            case UNDO:
+            case KC_Z:
+                update_last_key(UNDO);
+                return true;
+            case REDO:
+            case KC_Y:
+                update_last_key(REDO);
+                return true;
+            case CS_CONJ:
+            case CS_DISJ:
+                break;
+            default:
+                recent_key_state.count = 1;
+        }
     }
 
-    // Track alpha keys
-    if (is_alpha(keycode)) {
-        if (record->event.pressed) {
-            update_last_key(keycode);
+    if (is_alpha(keycode) || is_num(keycode) || is_cs_symbol(keycode)) {
+        update_last_key(keycode);
+        return true;
+    }
+    if (is_symbol_hrm(keycode)) {
+        if (record->tap.count) {
+            update_last_key(cs_map(keycode));
         }
         return true;
     }
-
-    // Track mod-taps
     if (is_hrm(keycode)) {
-        if (record->tap.count && record->event.pressed) {
+        if (record->tap.count) {
             update_last_key(QK_MOD_TAP_GET_TAP_KEYCODE(keycode));
         }
         return true;
     }
 
-    // Track spaces
     if (keycode == CS_LT1) {
-        if (record->tap.count && record->event.pressed) {
+        if (record->tap.count) {
             update_last_key(KC_SPC);
         }
         return true;
     }
     if (keycode == KC_SPC) {
-        if (record->event.pressed) {
+        update_last_key(KC_SPC);
+        return true;
+    }
+    if (keycode == NEWSENT) {
+        update_last_keys(KC_SPC, 2);
+        return true;
+    }
+
+    if (keycode == KC_ENT) {
+        update_last_key(KC_NO);
+        return true;
+    }
+
+    if (keycode == TABLSFT || keycode == TABRSFT) {
+        if (record->tap.count) {
             update_last_key(KC_SPC);
         }
         return true;
     }
-    if (keycode == NEWSENT) {
-        if (record->event.pressed) {
-            update_last_keys(KC_SPC, 2);
-        }
+
+    if (keycode == KC_COMM || keycode == CS_COMM || (keycode == COM_EXL && !shifted())) {
+        update_last_key(KC_COMM);
+        return true;
+    }
+    if (keycode == KC_DOT || keycode == CS_DOT || (keycode == DOT_QUE && !shifted())) {
+        update_last_key(KC_DOT);
+        return true;
+    }
+    if (keycode == KC_QUOT || keycode == CS_QUOT) {
+        update_last_key(KC_QUOT);
+        return true;
+    }
+    if (keycode == KC_GRV) {
+        update_last_key(KC_GRV);
         return true;
     }
 
-    // Track enter key
-    if (keycode == KC_ENT) {
-        if (record->event.pressed) {
+    if (keycode == CS_CONJ || keycode == CS_DISJ) {
+        if (ctrl_on() && shifted()) {
+            update_last_keys(KC_NO, 4);
+        } else if (ctrl_on()) {
+            update_last_keys(KC_NO, 3);
+        } else if (shifted()) {
+            update_last_keys(KC_NO, 2);
+        } else {
             update_last_key(KC_NO);
         }
         return true;
     }
 
-    // Handle tap action of Tab-Shift keys
-    if (keycode == TABLSFT || keycode == TABRSFT) {
-        if (record->tap.count && record->event.pressed) {
-            update_last_key(KC_SPC);
-        }
-        return true;
-    }
-
-    // Track punctuation
-    if (keycode == KC_COMM || keycode == CS_COMM) {
-        if (record->event.pressed) {
-            update_last_key(KC_COMM);
-        }
-        return true;
-    }
-    if (keycode == KC_DOT || keycode == CS_DOT) {
-        if (record->event.pressed) {
-            update_last_key(KC_DOT);
-        }
-        return true;
-    }
-    if (keycode == KC_QUOT || keycode == CS_QUOT) {
-        if (record->event.pressed) {
-            update_last_key(KC_QUOT);
-        }
-        return true;
-    }
-
-    // Track various macros
-    if (is_bracket_macro(keycode) || is_bracket_wrap_macro(keycode)) {
-        if (record->event.pressed) {
-            update_last_keys(keycode, 2);
-        }
-        return true;
-    }
-    if (keycode == CS_CONJ || keycode == CS_DISJ) {
-        if (record->event.pressed) {
-            if (ctrl_on() && shifted()) {
-                update_last_keys(KC_NO, 4);
-            } else if (ctrl_on()) {
-                update_last_keys(KC_NO, 3);
-            } else if (shifted()) {
-                update_last_keys(KC_NO, 2);
-            } else {
-                update_last_key(KC_NO);
-            }
-        }
-        return true;
-    }
     // Tracking handled in macro for reactive events
-    if (is_select_macro(keycode)) {
+    if (is_select_macro(keycode) || keycode == EO_ENT) {
+        return true;
+    }
+    if (is_wrapping_macro(keycode)) {
         return true;
     }
     if (is_cycling_macro(keycode)) {
         return true;
     }
 
-    // Handle deletes
     if (keycode == CS_RT1) {
-        if (record->tap.count && record->event.pressed) {
+        if (record->tap.count) {
             return process_rollback();
         }
         return true;
     }
     if (keycode == KC_BSPC) {
-        if (record->event.pressed) {
-            return process_rollback();
-        }
-        return true;
+        return process_rollback();
     }
 
-    // Do nothing:
     if (is_magic(keycode)) {
         return true;
     }
-    if (keycode == KC_LSFT || keycode == OSMLSFT || keycode == KC_LCTL || keycode == CS_LCTL) {
+
+    if (keycode == KC_LSFT || keycode == OSMLSFT ||
+        keycode == KC_LCTL || keycode == CS_LCTL ||
+        keycode == TABLSFT || keycode == TABRSFT) {
+        // Tap actions for tab-shift keys already handled earlier
         return true;
     }
 
-    // Reset rollback counter and recorded key on any other keypress
-    if (record->event.pressed) {
-        update_last_key(KC_NO);
-    }
+    update_last_key(KC_NO);
     return true;
 }
 
-void send_the(void) {
-    if (shifted()) {
-        const uint8_t mods = get_mods();
-        del_mods(MOD_MASK_CSAG);
-        add_mods(MOD_MASK_SHIFT);
-        tap_code(KC_T);
-        del_mods(MOD_MASK_SHIFT);
-        tap_code(KC_H);
-        tap_code(KC_E);
-        set_mods(mods);
-    } else {
-        SEND_STRING("the");
-    }
-    update_last_keys(KC_E,3);
-}
-
-void send_nt(void) {
-    if (shifted()) {
-        const uint8_t mods = get_mods();
-        del_mods(MOD_MASK_CSAG);
-        tap_code(KC_QUOT);
-        add_mods(MOD_MASK_SHIFT);
-        tap_code(KC_T);
-        tap_code(KC_SPC);
-        set_mods(mods);
-    } else {
-        SEND_STRING("'t ");
-    }
-    update_last_keys(KC_SPC,3);
-}
-
-void start_sentence(void) {
+static inline void start_sentence(void) {
     tap_code(KC_SPC);
     set_oneshot_mods(MOD_BIT(KC_LSFT));
     update_last_key(KC_SPC);
 }
 
-bool process_magic(uint16_t keycode, keyrecord_t* record) {
+static bool process_magic(uint16_t keycode, keyrecord_t* record) {
     if (keycode == CS_LT2) {
         if (!record->tap.count && record->event.pressed) {
             layer_lock_off(_EDIT);
             layer_on(_EDIT);
             update_tri_layer(_EDIT, _SYMBOL, _DATA_OVERLAY);
-            update_tri_layer(_PROGRAM, _EDIT, _EDIT_OVERLAY);
+            update_tri_layer(_EDIT, _PROGRAM, _EDIT_OVERLAY);
         } else if (!is_layer_locked(_EDIT)) {
             layer_off(_EDIT);
             update_tri_layer(_EDIT, _SYMBOL, _DATA_OVERLAY);
-            update_tri_layer(_PROGRAM, _EDIT, _EDIT_OVERLAY);
+            update_tri_layer(_EDIT, _PROGRAM, _EDIT_OVERLAY);
         }
 
         if (record->tap.count && record->event.pressed) {
@@ -2578,55 +3570,79 @@ bool process_magic(uint16_t keycode, keyrecord_t* record) {
             }
             const uint8_t mods = get_mods();
             del_mods(MOD_MASK_CTRL);
-            last_key_dynamic = true;
-            if (IS_LAYER_ON(_QWERTY) || IS_LAYER_ON(_BASIC)) {
-                tap_code(last_key);
-                update_last_key(last_key);
+            recent_key_state.dynamic = true;
+
+            if (get_highest_layer(layer_state) == _QWERTY) {
+                tap_code(get_last_key());
+                update_last_key(get_last_key());
                 set_mods(mods);
                 return false;
             }
 
-            magic_override = true;
-
+            const uint16_t last_key = cs_map(get_last_key());
             switch (last_key) {
                 // Left hand keys
                 case KC_Z: tap_code(KC_N); update_last_key(KC_N); break;
                 case KC_L: tap_code(KC_R); update_last_key(KC_R); break;
-                case KC_D: tap_code(KC_T); update_last_key(KC_T); break;
+                case KC_D: tap_code(KC_G); update_last_key(KC_G); break;
                 case KC_C: tap_code(KC_S); update_last_key(KC_S); break;
-                case KC_B: SEND_STRING(/*b*/"ecause "); update_last_keys(KC_SPC, 7); magic_override = false; break;
+                case KC_B: send_string(/*b*/"ecause "); update_last_keys(KC_SPC, 7); break;
 
-                case KC_N: send_nt(); magic_override = false; break;
+                case KC_N: cs_send_string_punct("'t "); update_last_keys(KC_SPC,3); break;
                 case KC_R: tap_code(KC_L); update_last_key(KC_L); break;
-                case KC_T: SEND_STRING(/*t*/"ment"); update_last_keys(KC_N, 4); break;
+                case KC_T: send_string(/*t*/"ment"); update_last_keys(KC_T, 4); break;
                 case KC_S: tap_code(KC_C); update_last_key(KC_C); break;
                 case KC_G: tap_code(KC_S); update_last_key(KC_S); break;
 
                 case KC_Q: tap_code(KC_U); update_last_key(KC_U); break;
                 case KC_X: tap_code(KC_C); update_last_key(KC_C) ;break;
-                case KC_M: SEND_STRING(/*m*/"ent"); update_last_keys(KC_T, 3); break;
+                case KC_M: send_string(/*m*/"ent"); update_last_keys(KC_T, 3); break;
                 case KC_W: tap_code(KC_S); update_last_key(KC_S); break;
                 case KC_V: tap_code(KC_S); update_last_key(KC_S); break;
 
                 // Right hand overrides
-                case KC_J: SEND_STRING(/*j*/"ect"); update_last_keys(KC_T, 3); break;
+                case KC_J: send_string(/*j*/"ect"); update_last_keys(KC_T, 3); break;
                 case KC_O: tap_code(KC_E); update_last_key(KC_E); break;
                 case KC_U: tap_code(KC_I); update_last_key(KC_I); break;
                 case KC_Y: tap_code(KC_P); update_last_key(KC_P); break;
-                case KC_H: SEND_STRING(/*h*/"ere"); update_last_keys(KC_E, 3); break;
+                case KC_H: send_string(/*h*/"ere"); update_last_keys(KC_E, 3); break;
                 case KC_E: tap_code(KC_O); update_last_key(KC_O); break;
-                case KC_I: SEND_STRING(/*i*/"on"); update_last_keys(KC_N, 2); break;
-                case KC_A: SEND_STRING(/*a*/"nd "); update_last_keys(KC_SPC, 3); magic_override = false; break;
+                case KC_I: send_string(/*i*/"on"); update_last_keys(KC_N, 2); break;
+                case KC_A: send_string(/*a*/"nd "); update_last_keys(KC_SPC, 3); break;
+                case KC_K: send_string(/*k*/"now"); update_last_keys(KC_SPC, 4); break;
+                case KC_P: tap_code(KC_Y); update_last_key(KC_Y); break;
 
                 case KC_NO:
-                case KC_SPC: set_oneshot_mods(MOD_BIT(KC_LSFT)); magic_override = false; break;
-                case KC_COMM: SEND_STRING(" and "); update_last_keys(KC_SPC, 4); magic_override = false; break;
-                case KC_DOT: start_sentence(); magic_override = false; break;
-                case KC_QUOT: SEND_STRING("ve "); update_last_keys(KC_SPC, 3); magic_override = false; break;
+                case KC_SPC: set_oneshot_mods(MOD_BIT(KC_LSFT)); break;
+                case KC_COMM: send_string(" and "); update_last_keys(KC_SPC, 4); break;
+                case KC_DOT: start_sentence(); break;
+                case KC_QUOT: send_string("ve "); update_last_keys(KC_SPC, 3); break;
 
-                default: tap_code(last_key); update_last_key(last_key); magic_override = false; break;
+                case UNDO:
+                case REDO: tap_code16(LCTL(KC_Z)); update_last_key(UNDO); break;
+
+                default:
+                    if (is_alpha(last_key)) {
+                        tap_code(last_key);
+                    } else {
+                        cs_tap_code16(last_key);
+                    }
+                    update_last_key(get_last_key());
+                    break;
             }
             set_mods(mods);
+
+            if (is_last_key(KC_SPC)) {
+                if (misc_key_state.capsword_active) {
+                    del_mods(MOD_BIT(KC_LSFT));
+                }
+                misc_key_state.capsword_active = false;
+            }
+
+            if (case_lock_state.active) {
+                case_lock_state.distance += recent_key_state.count;
+                dprintf("separator distance = %d\n", case_lock_state.distance);
+            }
         }
         return false;
     }
@@ -2634,39 +3650,33 @@ bool process_magic(uint16_t keycode, keyrecord_t* record) {
     if (keycode == CS_RT2) {
         if (!record->tap.count && record->event.pressed) {
             layer_on(_PROGRAM);
-            update_tri_layer(_PROGRAM, _EDIT, _EDIT_OVERLAY);
+            update_tri_layer(_EDIT, _PROGRAM, _EDIT_OVERLAY);
             update_tri_layer(_DATA, _PROGRAM, _EDIT);
         } else {
             layer_off(_PROGRAM);
             if (IS_LAYER_OFF(_EDIT_OVERLAY)) {
                 update_tri_layer(_DATA, _PROGRAM, _EDIT);
             }
-            update_tri_layer(_PROGRAM, _EDIT, _EDIT_OVERLAY);
+            update_tri_layer(_EDIT, _PROGRAM, _EDIT_OVERLAY);
             layer_off(_DATA_OVERLAY);
         }
 
         if (record->tap.count && record->event.pressed) {
             const uint8_t mods = get_mods();
             del_mods(MOD_MASK_CTRL);
-            if (magic_override) {
-            last_key_dynamic = true;
-                tap_code(KC_SPC);
-                update_last_key(KC_SPC);
-                magic_override = false;
+            recent_key_state.dynamic = true;
+
+            if (get_highest_layer(layer_state) == _QWERTY) {
+                tap_code(get_last_key());
+                update_last_key(get_last_key());
                 set_mods(mods);
                 return false;
             }
 
-            if (IS_LAYER_ON(_QWERTY) || IS_LAYER_ON(_BASIC)) {
-                tap_code(last_key);
-                update_last_key(last_key);
-                set_mods(mods);
-                return false;
-            }
-
+            const uint16_t last_key = cs_map(get_last_key());
             switch (last_key) {
                 // Right hand keys
-                case KC_J: SEND_STRING(/*j*/"ust"); update_last_keys(KC_T, 3); break;
+                case KC_J: send_string(/*j*/"ust"); update_last_keys(KC_T, 3); break;
                 case KC_F: tap_code(KC_Y); update_last_key(KC_Y); break;
                 case KC_O: tap_code(KC_O); update_last_key(KC_O); break;
                 case KC_U: tap_code(KC_I); update_last_key(KC_I); break;
@@ -2675,49 +3685,72 @@ bool process_magic(uint16_t keycode, keyrecord_t* record) {
                 case KC_H: tap_code(KC_Y); update_last_key(KC_Y); break;
                 case KC_E: tap_code(KC_E); update_last_key(KC_E); break;
                 case KC_I: tap_code(KC_U); update_last_key(KC_U); break;
-                case KC_A: SEND_STRING("nd "); update_last_keys(KC_SPC, 3); break;
+                case KC_A: send_string(/*a*/"ph"); update_last_keys(KC_H, 2); break;
 
                 case KC_K: tap_code(KC_Y); update_last_key(KC_Y); break;
                 case KC_P: tap_code(KC_H); update_last_key(KC_H); break;
 
                 // Left hand overrides
-                case KC_X: SEND_STRING(/*x*/"es"); update_last_keys(KC_S, 2); break;
-                case KC_V: SEND_STRING(/*v*/"er"); update_last_keys(KC_R, 2); break;
-                case KC_W: SEND_STRING(/*w*/"ith"); update_last_keys(KC_H, 3); break;
+                case KC_X: send_string(/*x*/"es"); update_last_keys(KC_S, 2); break;
+                case KC_V: send_string(/*v*/"er"); update_last_keys(KC_R, 2); break;
+                case KC_W: send_string(/*w*/"ith"); update_last_keys(KC_H, 3); break;
 
                 case KC_NO:
-                case KC_SPC: send_the(); break;
-                case KC_COMM: SEND_STRING(" but "); update_last_keys(KC_SPC, 4); break;
-                case KC_DOT: SEND_STRING("com"); update_last_keys(KC_NO, 3); break;
-                case KC_QUOT: SEND_STRING("re "); update_last_keys(KC_SPC, 3); break;
+                case KC_SPC: cs_send_string_leading("the"); update_last_keys(KC_E,3); break;
+                case KC_COMM: send_string(" but "); update_last_keys(KC_SPC, 4); break;
+                case KC_DOT: send_string("com"); update_last_keys(KC_NO, 3); break;
+                case KC_QUOT: send_string("re "); update_last_keys(KC_SPC, 3); break;
 
-                default: tap_code(last_key); update_last_key(last_key); break;
+                case UNDO:
+                case REDO: tap_code16(LCTL(KC_Y)); update_last_key(REDO); break;
+
+                default:
+                    if (is_alpha(last_key)) {
+                        tap_code(last_key);
+                    } else {
+                        cs_tap_code16(last_key);
+                    }
+                    update_last_key(get_last_key());
+                    break;
             }
             set_mods(mods);
+
+            if (is_last_key(KC_SPC)) {
+                if (misc_key_state.capsword_active) {
+                    del_mods(MOD_BIT(KC_LSFT));
+                }
+                misc_key_state.capsword_active = false;
+            }
+
+            if (case_lock_state.active) {
+                case_lock_state.distance += recent_key_state.count;
+                dprintf("separator distance = %d\n", case_lock_state.distance);
+            }
         }
         return false;
     }
 
-    last_key_dynamic = false;
+    recent_key_state.dynamic = false;
     return true;
 }
 
-
-
-bool process_pre_key_tracking(uint16_t keycode, keyrecord_t* record) {
-    if (last_key == KC_SPC && last_key_dynamic) {
+static bool process_punctuation_space(uint16_t keycode, keyrecord_t* record) {
+    if (is_last_key(KC_SPC) && (recent_key_state.dynamic || recent_key_state.magic_punct)) {
         switch (keycode) {
             case KC_DOT:
             case CS_DOT:
             case KC_COMM:
             case CS_COMM:
-            case COM_DOT:
+            case COM_EXL:
 
             case KC_EXLM:
             case CS_EXLM:
 
             case KC_QUES:
             case CS_QUES:
+
+            case KC_COLN:
+            case CS_COLN:
 
             case KC_SCLN:
             case CS_SCLN:
@@ -2728,30 +3761,268 @@ bool process_pre_key_tracking(uint16_t keycode, keyrecord_t* record) {
 }
 
 
+
+//==============================================================================
+// Magic punctuation
+//==============================================================================
+
+typedef enum {
+    JUST,       // Match keycode
+    IU_VOWEL,   // Match I, U
+    EO_VOWEL,   // Match E, O
+    ANY_VOWEL,  // Match A, E, I, O, U
+    ANY_SPACE,  // Match space/tab
+    ANY_LETTER, // Match any letter
+    ANY_KEY,    // Match any key
+    IMMEDIATE,  // Immediately emit output -- should only be used in `next` field
+} keymatch_kind_t;
+
+typedef struct {
+    keymatch_kind_t kind;
+    uint16_t keycode;
+} keymatch_t;
+
+typedef struct {
+    bool consume_next;
+    uint16_t keycode;
+    uint8_t length;
+} track_t;
+
+typedef struct {
+    magic_key_t key;
+    keymatch_t prev;
+    keymatch_t next;
+    const char* output;
+    track_t track;
+} keymatch_rule_t;
+
+static const keymatch_rule_t match_rules[] = {
+    { EITHER, { JUST, KC_N    }, { JUST, KC_T    }, /*n*/"'t ",  { true, KC_SPC,  3 } },
+    { EITHER, { JUST, KC_N    }, { JUST, KC_B    }, /*n*/".b. ", { true, KC_SPC,  4 } },
+    { LEFT,   { JUST, KC_I    }, { JUST, KC_E    }, /*i*/".e. ", { true, KC_SPC,  4 } },
+    { LEFT,   { JUST, KC_A    }, { JUST, KC_M    }, /*a*/".m.",  { true, KC_DOT,  3 } },
+    { EITHER, { JUST, KC_P    }, { JUST, KC_M    }, /*p*/".m.",  { true, KC_DOT,  3 } },
+    { EITHER, { ANY_SPACE     }, { ANY_SPACE     }, /*⎵*/"- ",   { true, KC_SPC,  2 } },
+    { RIGHT,  { JUST, KC_E    }, { JUST, KC_G    }, /*e*/".g. ", { true, KC_SPC,  4 } },
+    { EITHER, { ANY_KEY       }, { JUST, KC_ENT  }, /*-*/";",    { false            } },
+    { EITHER, { ANY_KEY       }, { JUST, CS_LT3  }, /*-*/";",    { false            } },
+    { LEFT,   { JUST, KC_S    }, { ANY_SPACE     }, /*s*/"'",    { false            } },
+    { EITHER, { ANY_LETTER    }, { JUST, KC_D    }, /*-*/"'d ",  { true, KC_SPC,  3 } },
+    { EITHER, { ANY_LETTER    }, { JUST, KC_L    }, /*-*/"'ll ", { true, KC_SPC,  4 } },
+    { EITHER, { ANY_LETTER    }, { JUST, KC_V    }, /*-*/"'ve ", { true, KC_SPC,  4 } },
+    { EITHER, { ANY_LETTER    }, { JUST, KC_M    }, /*-*/"'m ",  { true, KC_SPC,  3 } },
+    { EITHER, { ANY_LETTER    }, { JUST, KC_S    }, /*-*/"'s ",  { true, KC_SPC,  3 } },
+    { EITHER, { ANY_LETTER    }, { JUST, KC_R    }, /*-*/"'re ", { true, KC_SPC,  4 } },
+    { RIGHT,  { JUST, KC_E    }, { JUST, KC_T    }, /*e*/"tc. ", { true, KC_SPC,  4 } },
+
+    // Double taps and rolls
+    { LEFT,   { JUST, PCTLEFT }, { IMMEDIATE     }, "''",        { true, KC_QUOT, 2 } }, // -> [-]''
+    { LEFT,   { JUST, PCTRGHT }, { IMMEDIATE     }, "--",        { true, KC_MINS, 2 } }, // -> [-]--
+    { RIGHT,  { JUST, PCTLEFT }, { IMMEDIATE     }, "--",        { true, KC_MINS, 2 } }, // -> [-]--
+    { RIGHT,  { JUST, PCTRGHT }, { IMMEDIATE     }, ", ",        { true, KC_SPC,  2 } }, // -> [-],
+};
+
+static bool pattern_match_key(keymatch_t keymatch, uint16_t keycode) {
+    if (is_hrm(keycode)) {
+        keycode = QK_MOD_TAP_GET_TAP_KEYCODE(keycode);
+    }
+    switch (keymatch.kind) {
+        case JUST:       return keycode == keymatch.keycode;
+        case IU_VOWEL:   return keycode == KC_I || keycode == KC_U;
+        case EO_VOWEL:   return keycode == KC_E || keycode == KC_O;
+        case ANY_VOWEL:  return keycode == KC_A || keycode == KC_E ||
+                                keycode == KC_I || keycode == KC_O ||
+                                keycode == KC_U;
+        case ANY_SPACE:  return keycode == KC_SPC || keycode == KC_TAB ||
+                                keycode == CS_LT1 || keycode == TABLSFT ||
+                                keycode == TABRSFT;
+        case ANY_LETTER: return is_alpha(keycode) || is_magic(keycode);
+        case ANY_KEY:    return !is_magic_punct(keycode) && keycode != KC_NO;
+        default:         return false;
+    }
+}
+
+static inline void update_magic_punctuation_buffer(uint16_t keycode) {
+    if (!is_magic_punct(keycode)) {
+        magic_state.active = NONE;
+    }
+    magic_state.last_key = magic_state.current;
+    magic_state.current = keycode;
+}
+
+static inline void reset_magic_punctuation_buffer(void) {
+    magic_state.active = NONE;
+    magic_state.last_key = KC_NO;
+    magic_state.current = KC_NO;
+}
+
+static inline void resolve_magic_punctuation_fallback(void) {
+    cancel_deferred_exec(magic_state.token);
+    if (magic_state.active == LEFT) {
+        cs_tap_code(KC_QUOT);
+        update_last_key(KC_QUOT);
+    } else if (magic_state.active == RIGHT) {
+        cs_tap_code(KC_COMM);
+        update_last_key(KC_COMM);
+    }
+}
+
+uint32_t PCTLEFT_fallback(uint32_t trigger_time, void *cb_arg) {
+    cs_tap_code(KC_QUOT);
+    update_last_key(KC_QUOT);
+    reset_magic_punctuation_buffer();
+    return 0;
+}
+
+uint32_t PCTRGHT_fallback(uint32_t trigger_time, void *cb_arg) {
+    cs_tap_code(KC_COMM);
+    update_last_key(KC_COMM);
+    reset_magic_punctuation_buffer();
+    return 0;
+}
+
+static inline bool apply_magic_punctuation_rule(size_t i) {
+    keymatch_rule_t const *rule = &match_rules[i];
+
+    recent_key_state.magic_punct = true;
+
+    cs_send_string_punct(rule->output);
+    reset_magic_punctuation_buffer();
+    cancel_deferred_exec(magic_state.token);
+    if (rule->track.consume_next) {
+        update_last_keys(rule->track.keycode, rule->track.length);
+    }
+    dprintf("rule matched: %d\n", i);
+    return !rule->track.consume_next;
+}
+
+static bool process_magic_punctuation(uint16_t keycode, keyrecord_t* record) {
+    if (!record->event.pressed) {
+        return true;
+    }
+    if ((IS_QK_MOD_TAP(keycode) || IS_QK_LAYER_TAP(keycode)) && !record->tap.count) {
+        return true;
+    }
+
+    if (is_bspc(keycode)) {
+        reset_magic_punctuation_buffer();
+    }
+
+    switch (keycode) {
+        case PCTLEFT:
+            if (shifted()) {
+                cs_tap_code16(LSFT(KC_QUOT));
+                return true;
+            }
+            if (ctrl_on()) {
+                tap_code16(KC_DQUO);
+                return true;
+            }
+            magic_state.active = LEFT;
+            cancel_deferred_exec(magic_state.token);
+            magic_state.token = defer_exec(500, PCTLEFT_fallback, NULL);
+            break;
+
+        case PCTRGHT:
+            if (shifted()) {
+                cs_tap_code16(LSFT(KC_NUHS));
+                return true;
+            }
+            if (ctrl_on()) {
+                tap_code16(KC_COMM);
+                return true;
+            }
+            magic_state.active = RIGHT;
+            cancel_deferred_exec(magic_state.token);
+            magic_state.token = defer_exec(500, PCTRGHT_fallback, NULL);
+            break;
+
+        default:
+            break;
+    }
+
+    for (size_t i = 0; i < sizeof(match_rules)/sizeof(match_rules[0]); i++) {
+        keymatch_rule_t const *rule = &match_rules[i];
+
+        // Skip if key doesn't match
+        if (magic_state.active == NONE || (rule->key != magic_state.active && rule->key != EITHER)) {
+            continue;
+        }
+
+        const bool immediate = rule->next.kind == IMMEDIATE && is_magic_punct(keycode) &&
+            pattern_match_key(rule->prev, magic_state.current);
+        const bool sequential = pattern_match_key(rule->prev, magic_state.last_key) &&
+            pattern_match_key(rule->next, keycode);
+
+        if (immediate) {
+            reset_magic_log();
+            return apply_magic_punctuation_rule(i);
+        }
+        if (sequential) {
+            update_magic_log();
+            return apply_magic_punctuation_rule(i);
+        }
+    }
+
+    recent_key_state.magic_punct = false;
+
+    if (!magic_state.token) {
+        update_magic_punctuation_buffer(keycode);
+        return true;
+    }
+
+    if (!is_magic_punct(keycode)) {
+        cancel_deferred_exec(magic_state.token);
+        resolve_magic_punctuation_fallback();
+        reset_magic_punctuation_buffer();
+        update_magic_punctuation_buffer(keycode);
+        return true;
+    }
+    if (keycode == magic_state.current) {
+        cancel_deferred_exec(magic_state.token);
+        resolve_magic_punctuation_fallback();
+        reset_magic_punctuation_buffer();
+        return true;
+    }
+
+    update_magic_punctuation_buffer(keycode);
+    return true;
+}
+
+
+
 //==============================================================================
 // Deferred Executions
 //==============================================================================
 
-uint32_t ctrl_linger_callback(uint32_t trigger_time, void *cb_arg) {
+//------------------------------------------------------------------------------
+// Lingering modifiers
+//------------------------------------------------------------------------------
+
+static bool ctrl_linger = false;
+
+static uint32_t ctrl_linger_callback(uint32_t trigger_time, void *cb_arg) {
     ctrl_linger = false;
     return 0;
 }
 
-bool process_lingering_mods(uint16_t keycode, keyrecord_t* record) {
-    if (keycode == CS_LCTL) {
-        if (record->event.pressed) {
-            ctrl_linger = true;
-            defer_exec(500, ctrl_linger_callback, NULL);
-            clear_oneshot_mods();
-        }
+static bool process_lingering_mods(uint16_t keycode, keyrecord_t* record) {
+    if (!record->event.pressed) {
         return true;
     }
+
+    if (keycode == CS_LCTL) {
+        ctrl_linger = true;
+        defer_exec(500, ctrl_linger_callback, NULL);
+        clear_oneshot_mods();
+        return true;
+    }
+
     if (keycode == CS_RT1) {
-        if (record->tap.count && record->event.pressed) {
+        if (record->tap.count) {
             if (ctrl_linger) {
                 const uint8_t mods = get_mods();
-                register_mods(MOD_BIT(KC_LCTL));
-                tap_code(KC_BSPC);
+                tap_code16(LCTL(KC_BSPC));
                 set_mods(mods);
                 ctrl_linger = false;
                 return false;
@@ -2759,6 +4030,7 @@ bool process_lingering_mods(uint16_t keycode, keyrecord_t* record) {
         }
         return true;
     }
+
     if (keycode == KC_BSPC) {
         if (ctrl_linger) {
             const uint8_t mods = get_mods();
@@ -2770,251 +4042,161 @@ bool process_lingering_mods(uint16_t keycode, keyrecord_t* record) {
         }
         return true;
     }
+
+    // Reset on any other keypress
     ctrl_linger = false;
     return true;
 }
 
-bool VOLD_active = false;
-bool VOLU_active = false;
-deferred_token VOLD_token = INVALID_DEFERRED_TOKEN;
-deferred_token VOLU_token = INVALID_DEFERRED_TOKEN;
+//------------------------------------------------------------------------------
+// Volume keys
+//------------------------------------------------------------------------------
 
-#define interval 15
-
-uint32_t VOLD_callback(uint32_t trigger_time, void* cb_arg) {
-    if (!VOLD_active) {
-        register_code16(KC_VOLD);
-        VOLD_active = true;
-    } else {
-        unregister_code16(KC_VOLD);
-        VOLD_active = false;
-    }
-    return interval;
-}
-uint32_t VOLU_callback(uint32_t trigger_time, void* cb_arg) {
-    if (!VOLU_active) {
-        register_code16(KC_VOLU);
-        VOLU_active = true;
-    } else {
-        unregister_code16(KC_VOLU);
-        VOLU_active = false;
-    }
-    return interval * 1.5;
+uint32_t vold_action(uint32_t trigger_time, void *cb_arg) {
+    tap_code16(KC_VOLD);
+    return 30;
 }
 
-void VOLD_start(void) {
-    if (VOLD_token == INVALID_DEFERRED_TOKEN) {
-        uint32_t delay = VOLD_callback(0, NULL);
-        VOLD_token = defer_exec(delay, VOLD_callback, NULL);
-    }
-}
-void VOLU_start(void) {
-    if (VOLU_token == INVALID_DEFERRED_TOKEN) {
-        uint32_t delay = VOLU_callback(0, NULL);
-        VOLU_token = defer_exec(delay, VOLU_callback, NULL);
-    }
+uint32_t volu_action(uint32_t trigger_time, void *cb_arg) {
+    tap_code16(KC_VOLU);
+    return 50;
 }
 
-void VOLD_stop(void) {
-    if (VOLD_token != INVALID_DEFERRED_TOKEN) {
-        cancel_deferred_exec(VOLD_token);
-        VOLD_token = INVALID_DEFERRED_TOKEN;
-        if (VOLD_active) {
-            unregister_code16(KC_VOLD);
-            VOLD_active = false;
-        }
-    }
-}
-void VOLU_stop(void) {
-    if (VOLU_token != INVALID_DEFERRED_TOKEN) {
-        cancel_deferred_exec(VOLU_token);
-        VOLU_token = INVALID_DEFERRED_TOKEN;
-        if (VOLU_active) {
-            unregister_code16(KC_VOLU);
-            VOLU_active = false;
-        }
-    }
-}
+static bool process_vol_controls(uint16_t keycode, keyrecord_t* record) {
+    static deferred_token vold_token = INVALID_DEFERRED_TOKEN;
+    static deferred_token volu_token = INVALID_DEFERRED_TOKEN;
 
-bool process_vol_repeat(uint16_t keycode, keyrecord_t* record) {
-    if (keycode == CS_VOLD) {
-        if (record->event.pressed) {
-            muted = false;
-            if (shifted()) {
-                register_code16(KC_VOLD);
-            } else {
-                VOLD_start();
-            }
-        } else {
-            VOLD_stop();
-            unregister_code16(KC_VOLD);
-        }
-        return false;
-    }
-    if (keycode == CS_VOLU) {
-        if (record->event.pressed) {
-            muted = false;
-            if (shifted()) {
-                register_code16(KC_VOLU);
-            } else {
-                VOLU_start();
-            }
-        } else {
-            VOLU_stop();
-            unregister_code16(KC_VOLU);
-        }
-        return false;
-    }
-    return true;
-}
-
-
-
-bool process_boot_anim(uint16_t keycode, keyrecord_t* record) {
     switch (keycode) {
-        case CS_LT3:
-        case CS_LT2:
-        case CS_LT1:
-        case CS_RT1:
-        case CS_RT2:
-        case CS_RT3:
-            if (!record->tap.count && record->event.pressed) {
-                cancel_deferred_exec(boot_animation_token);
+        case CS_VOLD:
+            if (record->event.pressed) {
+                if (!shifted()) {
+                    vold_action(0,NULL);
+                    vold_token = defer_exec(30,vold_action,NULL);
+                } else {
+                    tap_code16(KC_VOLD);
+                }
+            } else {
+                cancel_deferred_exec(vold_token);
             }
+            return false;
+
+        case CS_VOLU:
+            if (record->event.pressed) {
+                if (!shifted()) {
+                    volu_action(0,NULL);
+                    volu_token = defer_exec(15,volu_action,NULL);
+                } else {
+                    tap_code16(KC_VOLU);
+                }
+            } else {
+                cancel_deferred_exec(volu_token);
+            }
+            return false;
+
+        default:
+            return true;
     }
-    return true;
 }
 
-
-
-//==============================================================================
+//------------------------------------------------------------------------------
 // Clock
-//==============================================================================
+//------------------------------------------------------------------------------
 
-uint32_t clock_callback(uint32_t trigger_time, void* cb_arg) {
-    sec++;
-    if (sec >= 60) {
-        sec = 0;
-        min++;
+static uint32_t clock_callback(uint32_t trigger_time, void* cb_arg) {
+    if (!host_clock_active || timer_elapsed(last_host_clock_update) >= HOST_CLOCK_TIMEOUT) {
+        clock_state.sec++;
+        if (clock_state.sec >= 60) {
+            clock_state.sec = 0;
+            clock_state.min++;
+        }
+        if (clock_state.min >= 60) {
+            clock_state.min = 0;
+            clock_state.hrs++;
+        }
+        if (clock_state.hrs >= 24) {
+            clock_state.hrs = 0;
+        }
+
+        host_clock_active = false;
     }
-    if (min >= 60) {
-        min = 0;
-        hrs++;
-    }
-    if (hrs >= 24) {
-        hrs = 0;
-    }
+
     return 1000;
 }
 
-bool process_clock(uint16_t keycode, keyrecord_t* record) {
-    if (keycode == CLOCKUP) {
-        if (record->event.pressed) {
-            if (time_setting == 1) {
-                if (hrs == 24) {
-                    hrs = 0;
-                } else {
-                    hrs++;
-                }
-            } else if (time_setting == 2) {
-                if (min == 60) {
-                    min = 0;
-                } else {
-                    min++;
-                }
-            } else if (time_setting == 3) {
-                if (sec == 60) {
-                    sec = 0;
-                } else {
-                    sec++;
-                }
-            }
-            // tick = timer_read();
-        }
-        return false;
+static uint32_t clock_up_action(uint32_t trigger_time, void *cb_arg) {
+    switch (clock_state.setting) {
+        case set_hour:
+            clock_state.hrs = (clock_state.hrs + 1) % 24;
+            return 200;
+        case set_min:
+            clock_state.min = (clock_state.min + 1) % 60;
+            return 150;
+        case set_sec:
+            clock_state.sec = (clock_state.sec + 1) % 60;
+            return 150;
+
+        default:
+        case set_none:
+            return 0;
     }
-    if (keycode == CLOCKDN) {
-        if (record->event.pressed) {
-            if (time_setting == 1) {
-                if (hrs == 0) {
-                    hrs = 23;
-                } else {
-                    hrs--;
-                }
-            } else if (time_setting == 2) {
-                if (min == 0) {
-                    min = 59;
-                } else {
-                    min--;
-                }
-            } else if (time_setting == 3) {
-                if (sec == 0) {
-                    sec = 59;
-                } else {
-                    sec--;
-                }
-            }
-            // tick = timer_read();
-        }
-        return false;
-    }
-    if (keycode == CLOCKNX) {
-        if (record->event.pressed) {
-            if (shifted()) {
-                if (time_setting == 0) {
-                    time_setting = 3;
-                } else {
-                    time_setting--;
-                }
-            } else {
-                if (time_setting == 3) {
-                    time_setting = 0;
-                } else {
-                    time_setting++;
-                }
-            }
-        }
-        return false;
-    }
-    return true;
 }
 
-void render_clock(uint8_t shift, uint8_t line) {
-    // char time_str[11];
-    char time_str[8];
+static uint32_t clock_dn_action(uint32_t trigger_time, void *cb_arg) {
+    switch (clock_state.setting) {
+        case set_hour:
+            clock_state.hrs = clock_state.hrs == 0 ? 23 : clock_state.hrs - 1;
+            return 200;
+        case set_min:
+            clock_state.min = clock_state.min == 0 ? 59 : clock_state.min - 1;
+            return 150;
+        case set_sec:
+            clock_state.sec = clock_state.sec == 0 ? 59 : clock_state.sec - 1;
+            return 150;
 
-    // time_str[8] = '\0';
-    time_str[4] = '0' + min % 10;
-    time_str[3] = '0' + min / 10;
-    time_str[2] = ':';
-    time_str[1] = '0' + hrs % 10;
-    time_str[0] = '0' + hrs / 10;
-
-    if (time_setting == 1) {
-        oled_set_cursor(shift,line-1);
-        oled_write_char(148,false);
-        oled_write_char(149,false);
-        oled_set_cursor(shift,line+1);
-        oled_write_char(180,false);
-        oled_write_char(181,false);
-    } else if (time_setting == 2) {
-        oled_set_cursor(shift+3,line-1);
-        oled_write_char(148,false);
-        oled_write_char(149,false);
-        oled_set_cursor(shift+3,line+1);
-        oled_write_char(180,false);
-        oled_write_char(181,false);
-    } else if (time_setting == 3) {
-        oled_set_cursor(shift+6,line-1);
-        oled_write_char(148,false);
-        oled_write_char(149,false);
-        oled_set_cursor(shift+6,line+1);
-        oled_write_char(180,false);
-        oled_write_char(181,false);
+        default:
+        case set_none:
+            return 0;
     }
+}
 
-    oled_set_cursor(shift,line);
-    oled_write(time_str, false);
+static deferred_token clock_up_token = INVALID_DEFERRED_TOKEN;
+static deferred_token clock_dn_token = INVALID_DEFERRED_TOKEN;
+
+static bool process_clock_controls(uint16_t keycode, keyrecord_t* record) {
+    switch (keycode) {
+        case CLOCKNX:
+            if (record->event.pressed) {
+                if (!shifted()) {
+                    clock_state.setting = (clock_state.setting + 1) % 4;
+                } else {
+                    clock_state.setting = clock_state.setting == 0 ? 3 : clock_state.setting - 1;
+                }
+            }
+            return false;
+
+        case CLOCKUP:
+            if (record->event.pressed) {
+                clock_up_action(0, NULL);
+                clock_up_token = defer_exec(100, clock_up_action, NULL);
+            } else {
+                cancel_deferred_exec(clock_up_token);
+                clock_up_token = INVALID_DEFERRED_TOKEN;
+            }
+            return false;
+
+        case CLOCKDN:
+            if (record->event.pressed) {
+                clock_dn_action(0, NULL);
+                clock_dn_token = defer_exec(100, clock_dn_action, NULL);
+            } else {
+                cancel_deferred_exec(clock_dn_token);
+                clock_dn_token = INVALID_DEFERRED_TOKEN;
+            }
+            return false;
+
+        default:
+            return true;
+    }
 }
 
 
@@ -3023,60 +4205,32 @@ void render_clock(uint8_t shift, uint8_t line) {
 // Events
 //==============================================================================
 
-bool pre_process_record_user(uint16_t keycode, keyrecord_t* record) {
-    switch (keycode) {
-        case TABLSFT:
-            if (record->event.pressed && !(get_mods() & MOD_BIT(KC_LSFT))) {
-                register_mods(MOD_BIT(KC_LSFT));
-                left_eager_shift_on = true;
-            }
-            break;
-        case TABRSFT:
-            if (record->event.pressed && !(get_mods() & MOD_BIT(KC_RSFT))) {
-                register_mods(MOD_BIT(KC_RSFT));
-                right_eager_shift_on = true;
-            }
-            break;
-    }
-    return true;
-}
-
-
-
 bool process_record_user(uint16_t keycode, keyrecord_t* record) {
     if (!process_case_lock(keycode, record)) { return false; }
     if (!process_cycling_macros(keycode, record)) { return false; }
-    if (!process_pre_key_tracking(keycode, record)) { return false; }
+    if (!process_capsword(keycode, record)) { return false; }
+    if (!process_punctuation_space(keycode, record)) { return false; }
+    if (!process_magic_punctuation(keycode, record)) { return false; }
     // Reactive features go before key tracking
     if (!process_key_tracking(keycode, record)) { return false; }
     if (!process_lingering_mods(keycode, record)) { return false; }
     if (!process_magic(keycode, record)) { return false; }
     if (!process_homerow_mod_tap(keycode, record)) { return false; }
+    if (!process_arrow_retrigger(keycode, record)) { return false; }
+    if (!process_trackball_keys(keycode, record)) { return false; }
     if (!process_cs_layer_tap(keycode, record)) { return false; }
-    if (!process_edit_controls(keycode, record)) { return false; }
     if (!process_edit_macros(keycode, record)) { return false; }
-    if (!process_vol_repeat(keycode, record)) { return false; }
-    if (!process_clock(keycode, record)) { return false; }
-    if (!process_boot_anim(keycode, record)) { return false; }
+    if (!process_vol_controls(keycode, record)) { return false; }
+    if (!process_clock_controls(keycode, record)) { return false; }
+    if (!process_mouse_lock(keycode, record)) { return false; }
 
     switch (keycode) {
 
-        // =====================================================================
-        // Layer-taps
-        // =====================================================================
-
-        case CS_LT3:
+        case CS_SYMBOLS_START ... CS_SYMBOLS_END:
             if (record->event.pressed) {
-                left_active = true;
+                cs_register_code16(keycode);
             } else {
-                left_active = false;
-            }
-            return true;
-        case CS_RT3:
-            if (record->event.pressed) {
-                right_active = true;
-            } else {
-                right_active = false;
+                cs_unregister_code16(keycode);
             }
             return true;
 
@@ -3084,134 +4238,141 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
         // Macros
         // =====================================================================
 
+        case NAVTABS:
+            if (record->event.pressed) {
+                uint8_t mods = get_mods();
+                uint16_t key = shifted() ? KC_PGUP : KC_PGDN;
+                del_mods(MOD_MASK_SHIFT);
+                if (ctrl_on()) {
+                    add_mods(MOD_MASK_SHIFT);
+                }
+                tap_code16(LCTL(key));
+                set_mods(mods);
+                update_last_key(key);
+            }
+            break;
+
+        case COMMENT:
+            if (record->event.pressed) {
+                cs_tap_code16(LCTL(KC_SLSH));
+            }
+            update_last_key(KC_NO);
+            break;
+
         case NEWSENT:
             if (record->event.pressed) {
                 const uint8_t mods = get_mods();
                 clear_oneshot_mods();
                 del_mods(MOD_MASK_SHIFT);
-                SEND_STRING(". ");
+                send_string(". ");
                 set_mods(mods);
                 add_oneshot_mods(MOD_BIT(KC_LSFT));
-            }
-            break;
-
-        case CS_NORM:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_CS);
-                tap_code16(LSFT(KC_NUBS));
-                tap_code16(LSFT(KC_NUBS));
-                tap_code(KC_LEFT);
-                set_mods(mods);
-            }
-            break;
-
-        case CS_CBRS:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_CS);
-                tap_code16(KC_LCBR);
-                tap_code16(KC_RCBR);
-                tap_code(KC_LEFT);
-                set_mods(mods);
-            }
-            break;
-
-        case CS_PRNS:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_CS);
-                tap_code16(KC_LPRN);
-                tap_code16(KC_RPRN);
-                tap_code(KC_LEFT);
-                set_mods(mods);
-            }
-            break;
-
-        case CS_BRCS:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_CS);
-                tap_code(KC_LBRC);
-                tap_code(KC_RBRC);
-                tap_code(KC_LEFT);
-                set_mods(mods);
-            }
-            break;
-
-        // Edit overlay keys
-        case WORDCBR:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_CSAG);
-                tap_code(KC_RGHT);
-                tap_code16(LCTL(KC_LEFT));
-                tap_code16(KC_LCBR);
-                tap_code16(LCTL(KC_RGHT));
-                tap_code16(KC_RCBR);
-                set_mods(mods);
-            }
-            break;
-
-        case WORDPRN:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_CSAG);
-                tap_code(KC_RGHT);
-                tap_code16(LCTL(KC_LEFT));
-                tap_code16(KC_LPRN);
-                tap_code16(LCTL(KC_RGHT));
-                tap_code16(KC_RPRN);
-                set_mods(mods);
-            }
-            break;
-
-        case WORDBRC:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_CSAG);
-                tap_code(KC_RGHT);
-                tap_code16(LCTL(KC_LEFT));
-                tap_code(KC_LBRC);
-                tap_code16(LCTL(KC_RGHT));
-                tap_code(KC_RBRC);
-                set_mods(mods);
             }
             break;
 
         case SPC_UP:
             if (record->event.pressed) {
                 const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_CSAG);
-                tap_code(KC_HOME);
-                tap_code(KC_ENT);
-                tap_code(KC_UP);
+                if (!shifted() && !ctrl_on()) {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code(KC_HOME);
+                    tap_code(KC_ENT);
+                    tap_code(KC_UP);
+                    tap_code(KC_END);
+                } else {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code16(LCTL(KC_BSPC));
+                }
                 set_mods(mods);
+
             }
             break;
         case JOIN:
             if (record->event.pressed) {
                 const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_CSAG);
-                tap_code(KC_END);
-                add_mods(MOD_MASK_CTRL);
-                tap_code(KC_DEL);
-                del_mods(MOD_MASK_CTRL);
-                set_mods(mods);
-                if (shifted()) {
-                    /*intentionally blank*/ ;
-                } else {
+                if (!shifted() && !ctrl_on()) {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code(KC_END);
+                    tap_code16(LCTL(KC_DEL));
                     tap_code(KC_SPC);
+                } else {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code(KC_END);
+                    tap_code16(LCTL(KC_DEL));
                 }
+                set_mods(mods);
             }
             break;
         case SPC_DN:
             if (record->event.pressed) {
                 const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_CSAG);
-                tap_code(KC_END);
-                tap_code(KC_ENT);
+                if (!shifted() && !ctrl_on()) {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code(KC_END);
+                    tap_code(KC_ENT);
+                } else {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code16(LCTL(KC_DEL));
+                }
                 set_mods(mods);
+            }
+            break;
+
+        case CS_CONJ:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                if (ctrl_on() && shifted()) {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code(KC_SPC);
+                    tap_code16(KC_AMPR);
+                    tap_code16(KC_AMPR);
+                    tap_code(KC_SPC);
+                } else if (ctrl_on()) {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code(KC_SPC);
+                    tap_code16(KC_AMPR);
+                    tap_code(KC_SPC);
+
+                } else if (shifted()) {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code16(KC_AMPR);
+                    tap_code16(KC_AMPR);
+                } else {
+                    del_mods(MOD_MASK_CSAG);
+                    cs_register_code16(KC_AMPR);
+                }
+                set_mods(mods);
+            } else {
+                cs_unregister_code16(KC_AMPR);
+            }
+            break;
+
+        case CS_DISJ:
+            if (record->event.pressed) {
+                const uint8_t mods = get_mods();
+                if (ctrl_on() && shifted()) {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code(KC_SPC);
+                    tap_code16(LSFT(KC_NUBS));
+                    tap_code16(LSFT(KC_NUBS));
+                    tap_code(KC_SPC);
+                } else if (ctrl_on()) {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code(KC_SPC);
+                    tap_code16(LSFT(KC_NUBS));
+                    tap_code(KC_SPC);
+
+                } else if (shifted()) {
+                    del_mods(MOD_MASK_CSAG);
+                    tap_code16(LSFT(KC_NUBS));
+                    tap_code16(LSFT(KC_NUBS));
+                } else {
+                    del_mods(MOD_MASK_CSAG);
+                    cs_register_code16(LSFT(KC_NUBS));
+                }
+                set_mods(mods);
+            } else {
+                cs_unregister_code16(LSFT(KC_NUBS));
             }
             break;
 
@@ -3222,25 +4383,25 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
         case MUTE:
             if (record->event.pressed) {
                 register_code(KC_MUTE);
-                muted = !muted;
+                oled_state.muted = !oled_state.muted;
             } else {
                 unregister_code(KC_MUTE);
             }
             break;
 
         case MUTE_L:
-            if (record->event.pressed && right_active) {
+            if (record->event.pressed && misc_key_state.RT3_active) {
                 register_code(KC_MUTE);
-                muted = !muted;
+                oled_state.muted = !oled_state.muted;
             } else {
                 unregister_code(KC_MUTE);
             }
             break;
 
         case MUTE_R:
-            if (record->event.pressed && left_active) {
+            if (record->event.pressed && misc_key_state.LT3_active) {
                 register_code(KC_MUTE);
-                muted = !muted;
+                oled_state.muted = !oled_state.muted;
             } else {
                 unregister_code(KC_MUTE);
             }
@@ -3248,43 +4409,35 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
 
         case MENU:
             if (record->event.pressed) {
-                if (menu == 0) {
-                    menu = 1;
-                } else if (menu == 1) {
-                    menu = 0;
+                if (oled_state.menu == 0) {
+                    oled_state.menu = 1;
+                } else if (oled_state.menu == 1) {
+                    oled_state.menu = 0;
                 }
             }
             break;
 
         case CS_RGBN:
             if (record->event.pressed) {
-                if (shifted()) {
-                    if (set_rgb_mode < 7) {
-                        set_rgb_mode += 1;
-                    } else {
-                        set_rgb_mode = 3;
-                    }
+                if (!shifted()) {
+                    rgb_state.mode = rgb_state.mode == 0 ? 5 : rgb_state.mode -1;
                 } else {
-                    if (set_rgb_mode > 3) {
-                        set_rgb_mode -= 1;
-                    } else {
-                        set_rgb_mode = 7;
-                    }
+                    rgb_state.mode = (rgb_state.mode + 1) % 6;
                 }
-                dprintf("rgb_mode: %d\n", set_rgb_mode);
-                rgb_matrix_mode_noeeprom(set_rgb_mode);
+                set_rgb_mode();
             }
             break;
 
         case CS_RGBT:
             if (record->event.pressed) {
                 rgb_matrix_toggle_noeeprom();
+                rgb_state.active = !rgb_state.active;
             }
             break;
 
         case ALTTAB:
-            if (!alt_tab_active) {
-                alt_tab_active = true;
+            if (!misc_key_state.alt_tab_active) {
+                misc_key_state.alt_tab_active = true;
                 register_code(KC_LALT);
             }
             // alt_tab_timer = timer_read();
@@ -3295,45 +4448,46 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
 
         case OLEDSAV:
             if (record->event.pressed) {
-                static_display = !static_display;
+                oled_state.static_display = !oled_state.static_display;
                 update_sync();
-                if (!static_display) {
-                    oled_off();
+                if (!oled_state.static_display) {
                     oled_clear();
+                } else {
+                    clock_state.setting = set_none;
                 }
             }
             break;
         case OLEDTOG:
             if (record->event.pressed) {
-                oled_disable = !oled_disable;
+                oled_state.active = !oled_state.active;
                 update_sync();
             }
             break;
 
-        case BASE:
+        case BASIC:
             if (record->event.pressed) {
-                if (IS_LAYER_ON(_QWERTY)) {  // QWERTY -> BASE
-                    layer_off(_QWERTY);
-                    layer_on(_BASE);
-                } else if (IS_LAYER_ON(_BASE)) {  // BASE -> QWERTY
-                    layer_off(_BASE);
-                    layer_on(_QWERTY);
-                } else {  // BASIC -> QWERTY
+                if (IS_LAYER_ON(_BASIC)) {
                     layer_off(_BASIC);
-                    layer_on(_QWERTY);
+                    layer_on(_BASE);
+                } else if (IS_LAYER_ON(_BASE)) {
+                    layer_off(_BASE);
+                    layer_on(_BASIC);
+                } else {
+                    layer_off(_QWERTY);
+                    layer_on(_BASIC);
                 }
             }
             break;
-        case BASIC:
+        case BASE:
             if (record->event.pressed) {
-                if (IS_LAYER_ON(_QWERTY)) { // QWERTY -> BASIC
-                    layer_off(_QWERTY);
-                    layer_on(_BASIC);
-                } else if (IS_LAYER_ON(_BASE)) { // BASE -> BASIC
-                    layer_off(_BASE);
-                    layer_on(_BASIC);
-                } else { // BASIC -> BASE
+                if (IS_LAYER_ON(_BASIC)) {
                     layer_off(_BASIC);
+                    layer_on(_QWERTY);
+                } else if (IS_LAYER_ON(_BASE)) {
+                    layer_off(_BASE);
+                    layer_on(_QWERTY);
+                } else {
+                    layer_off(_QWERTY);
                     layer_on(_BASE);
                 }
             }
@@ -3377,364 +4531,54 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
 
         case EO_END:
             if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_CTRL);
-                tap_code16(LSFT(KC_END));
-                set_mods(mods);
+                cs_tap_code16_del_mods(LSFT(KC_END), MOD_MASK_CTRL);
             }
             break;
         case EO_HOME:
             if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_CTRL);
-                tap_code16(LSFT(KC_HOME));
-                set_mods(mods);
+                cs_tap_code16_del_mods(LSFT(KC_HOME), MOD_MASK_CTRL);
             }
             break;
 
-        case TABLSFT:
-            if (!record->tap.count && !record->event.pressed) {
-                unregister_mods(MOD_BIT(KC_LSFT));
+        case TG_CTRL:
+            if (record->event.pressed) {
+                misc_key_state.control_override = !misc_key_state.control_override;
+                layer_off(_CONTROL);
+                layer_off(_CONTROL_OVERLAY);
             }
-            if (record->tap.count && record->event.pressed) {
-                if (left_eager_shift_on) {
-                    unregister_mods(MOD_BIT(KC_LSFT));
-                }
-                if (IS_LAYER_OFF(_CONTROL_OVERLAY)) {
-                    tap_code(KC_TAB);
-                }
-            }
-            left_eager_shift_on = false;
-            return false;
-        case TABRSFT:
-            if (!record->tap.count && !record->event.pressed) {
-                unregister_mods(MOD_BIT(KC_RSFT));
-            }
-            if (record->tap.count && record->event.pressed) {
-                if (right_eager_shift_on) {
-                    unregister_mods(MOD_BIT(KC_RSFT));
-                }
-                tap_code(KC_TAB);
-            }
-            right_eager_shift_on = false;
-            return false;
+            break;
 
         // =====================================================================
         // Custom shifts
         // =====================================================================
 
-        case COM_DOT:
+        case COM_EXL:
             if (record->event.pressed) {
-                if (shifted()) {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code(KC_COMM);
-                    set_mods(mods);
+                if (!shifted()) {
+                    cs_tap_code(KC_COMM);
                 } else {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code(KC_DOT);
-                    set_mods(mods);
+                    cs_tap_code16(KC_EXLM);
                 }
             }
             break;
 
-        case QUE_EXL:
+        case DOT_QUE:
             if (record->event.pressed) {
-                if (shifted()) {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code16(KC_EXLM);
-                    set_mods(mods);
+                if (!shifted()) {
+                    cs_tap_code(KC_DOT);
                 } else {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code16(KC_QUES);
-                    set_mods(mods);
+                    cs_tap_code16(KC_QUES);
                 }
             }
             break;
 
         case APO_QUO:
             if (record->event.pressed) {
-                if (shifted()) {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code16(KC_AT);
-                    set_mods(mods);
+                if (!shifted()) {
+                    cs_tap_code16(KC_QUOT);
                 } else {
-                    const uint8_t mods = get_mods();
-                    del_mods(MOD_MASK_SHIFT);
-                    tap_code16(KC_QUOT);
-                    set_mods(mods);
+                    cs_tap_code16(KC_AT);
                 }
-            }
-            break;
-
-        case CS_CONJ:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                if (ctrl_on() && shifted()) {
-                    del_mods(MOD_MASK_CSAG);
-                    tap_code(KC_SPC);
-                    tap_code16(KC_AMPR);
-                    tap_code16(KC_AMPR);
-                    tap_code(KC_SPC);
-                } else if (ctrl_on()) {
-                    del_mods(MOD_MASK_CSAG);
-                    tap_code(KC_SPC);
-                    tap_code16(KC_AMPR);
-                    tap_code(KC_SPC);
-
-                } else if (shifted()) {
-                    del_mods(MOD_MASK_CSAG);
-                    tap_code16(KC_AMPR);
-                    tap_code16(KC_AMPR);
-                } else {
-                    del_mods(MOD_MASK_CSAG);
-                    tap_code16(KC_AMPR);
-                }
-                set_mods(mods);
-            }
-            break;
-
-        case CS_DISJ:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                if (ctrl_on() && shifted()) {
-                    del_mods(MOD_MASK_CSAG);
-                    tap_code(KC_SPC);
-                    tap_code16(LSFT(KC_NUBS));
-                    tap_code16(LSFT(KC_NUBS));
-                    tap_code(KC_SPC);
-                } else if (ctrl_on()) {
-                    del_mods(MOD_MASK_CSAG);
-                    tap_code(KC_SPC);
-                    tap_code16(LSFT(KC_NUBS));
-                    tap_code(KC_SPC);
-
-                } else if (shifted()) {
-                    del_mods(MOD_MASK_CSAG);
-                    tap_code16(LSFT(KC_NUBS));
-                    tap_code16(LSFT(KC_NUBS));
-                } else {
-                    del_mods(MOD_MASK_CSAG);
-                    tap_code16(LSFT(KC_NUBS));
-                }
-                set_mods(mods);
-            }
-            break;
-
-        // =====================================================================
-        // Custom symbol handling
-        // =====================================================================
-
-        case CS_COLN:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_COLN);
-                set_mods(mods);
-            }
-            break;
-        case CS_UNDS:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_UNDS);
-                set_mods(mods);
-            }
-            break;
-        case CS_PIPE:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(LSFT(KC_NUBS));
-                set_mods(mods);
-            }
-            break;
-        case CS_LT:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_LT);
-                set_mods(mods);
-            }
-            break;
-        case CS_GT:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_GT);
-                set_mods(mods);
-            }
-            break;
-        case CS_PERC:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_PERC);
-                set_mods(mods);
-            }
-            break;
-        case CS_ASTR:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_ASTR);
-                set_mods(mods);
-            }
-            break;
-        case CS_DLR:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_DLR);
-                set_mods(mods);
-            }
-            break;
-        case CS_AMPR:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_AMPR);
-                set_mods(mods);
-            }
-            break;
-        case CS_CIRC:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_CIRC);
-                set_mods(mods);
-            }
-            break;
-        case CS_EXLM:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_EXLM);
-                set_mods(mods);
-            }
-            break;
-        case CS_TILD:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(LSFT(KC_NUHS));
-                set_mods(mods);
-            }
-            break;
-        case CS_PLUS:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_PLUS);
-                set_mods(mods);
-            }
-            break;
-        case CS_HASH:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code(KC_NUHS);
-                set_mods(mods);
-            }
-            break;
-        case CS_SLSH:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code(KC_SLSH);
-                set_mods(mods);
-            }
-            break;
-        case CS_EQL:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code(KC_EQL);
-                set_mods(mods);
-            }
-            break;
-        case CS_AT:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_DQUO);
-                set_mods(mods);
-            }
-            break;
-        case CS_QUOT:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code(KC_QUOT);
-                set_mods(mods);
-            }
-            break;
-        case CS_DQUO:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_AT);
-                set_mods(mods);
-            }
-            break;
-        case CS_POUN:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_HASH);
-                set_mods(mods);
-            }
-            break;
-        case CS_BSLS:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_NUBS);
-                set_mods(mods);
-            }
-            break;
-        case CS_MINS:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code(KC_MINS);
-                set_mods(mods);
-            }
-            break;
-        case CS_DOT:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code(KC_DOT);
-                set_mods(mods);
-            }
-            break;
-        case CS_COMM:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code(KC_COMM);
-                set_mods(mods);
-            }
-            break;
-        case CS_QUES:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_QUES);
-                set_mods(mods);
-            }
-            break;
-        case CS_SCLN:
-            if (record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code(KC_SCLN);
-                set_mods(mods);
             }
             break;
 
@@ -3743,39 +4587,24 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
         // =====================================================================
 
         // Edit layer
-        case RG_TILD:
+        case RG_UNDS:
             if (record->tap.count && record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(LSFT(KC_NUHS));
-                set_mods(mods);
+                cs_tap_code16(KC_UNDS);
             }
             return false;
-
-        case RA_UNDS:
+        case RA_TILD:
             if (record->tap.count && record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_UNDS);
-                set_mods(mods);
+                cs_tap_code16(LSFT(KC_NUHS));
             }
             return false;
-
         case RC_LPRN:
             if (record->tap.count && record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_LPRN);
-                set_mods(mods);
+                cs_tap_code16(KC_LPRN);
             }
             return false;
-
         case RS_RPRN:
             if (record->tap.count && record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_RPRN);
-                set_mods(mods);
+                cs_tap_code16(KC_RPRN);
             }
             return false;
 
@@ -3784,44 +4613,30 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
         // Data layer
         case LG_EXLM:
             if (record->tap.count && record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_EXLM);
-                set_mods(mods);
+                cs_tap_code16(KC_EXLM);
             }
             return false;
         case LA_COLN:
             if (record->tap.count && record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_COLN);
-                set_mods(mods);
+                cs_tap_code16(KC_COLN);
             }
             return false;
         case LC_DOT:
             if (record->tap.count && record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code(KC_DOT);
-                set_mods(mods);
+                cs_tap_code(KC_DOT);
             }
             return false;
         case LS_COMM:
             if (record->tap.count && record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code(KC_COMM);
-                set_mods(mods);
+                cs_tap_code(KC_COMM);
             }
             return false;
 
 
-        case RG_UNDS:
+
+        case RG_0:
             if (record->tap.count && record->event.pressed) {
-                const uint8_t mods = get_mods();
-                del_mods(MOD_MASK_SHIFT);
-                tap_code16(KC_UNDS);
-                set_mods(mods);
+                cs_tap_code16(KC_0);
             }
             return false;
 
@@ -3831,14 +4646,9 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
         case RS_DELL:
             if (record->tap.count && record->event.pressed) {
                 const uint8_t mods = get_mods();
-                if (shifted()) {
-                    del_mods(MOD_MASK_CSAG);
-                    tap_code16(LSFT(KC_HOME));
-                    tap_code16(KC_BSPC);
-                } else {
-                    del_mods(MOD_MASK_CSAG);
-                    tap_code16(LCTL(KC_BSPC));
-                }
+                del_mods(MOD_MASK_CSAG);
+                tap_code16(LSFT(KC_HOME));
+                tap_code16(KC_BSPC);
                 set_mods(mods);
             }
             return false;
@@ -3858,44 +4668,74 @@ bool process_record_user(uint16_t keycode, keyrecord_t* record) {
         case RA_DELR:
             if (record->tap.count && record->event.pressed) {
                 const uint8_t mods = get_mods();
-                if (shifted()) {
-                    del_mods(MOD_MASK_CSAG);
-                    tap_code16(LSFT(KC_END));
-                    tap_code(KC_BSPC);
-                } else {
-                    del_mods(MOD_MASK_CSAG);
-                    tap_code16(LCTL(KC_DEL));
-                }
+                del_mods(MOD_MASK_CSAG);
+                tap_code16(LSFT(KC_END));
+                tap_code(KC_BSPC);
                 set_mods(mods);
             }
             return false;
-
-        // =====================================================================
-        // Combos
-        // =====================================================================
-
-        case CM_MOUSE:
-            if (record->event.pressed) {
-                layer_lock_off(_MOUSE);
-                layer_on(_MOUSE);
-            } else if (!is_layer_locked(_MOUSE)) {
-                layer_off(_MOUSE);
-            }
-            break;
     }
     return true;
 }
+
+
 
 //==============================================================================
 // OLED
 //==============================================================================
 
-//------------
+//------------------------------------------------------------------------------
+// Clock
+//------------------------------------------------------------------------------
+
+static void render_clock(uint8_t shift, uint8_t line) {
+    char time_str[9];
+
+    time_str[8] = '\0';
+    time_str[7] = '0' + clock_state.sec % 10;
+    time_str[6] = '0' + clock_state.sec / 10;
+    time_str[5] = ':';
+    time_str[4] = '0' + clock_state.min % 10;
+    time_str[3] = '0' + clock_state.min / 10;
+    time_str[2] = ':';
+    time_str[1] = '0' + clock_state.hrs % 10;
+    time_str[0] = '0' + clock_state.hrs / 10;
+
+    if (clock_state.setting == set_hour) {
+        oled_set_cursor(shift,line-1);
+        oled_write_char(148,false);
+        oled_write_char(149,false);
+        oled_set_cursor(shift,line+1);
+        oled_write_char(180,false);
+        oled_write_char(181,false);
+    } else if (clock_state.setting == set_min) {
+        oled_set_cursor(shift+3,line-1);
+        oled_write_char(148,false);
+        oled_write_char(149,false);
+        oled_set_cursor(shift+3,line+1);
+        oled_write_char(180,false);
+        oled_write_char(181,false);
+    } else if (clock_state.setting == set_sec) {
+        oled_set_cursor(shift+6,line-1);
+        oled_write_char(148,false);
+        oled_write_char(149,false);
+        oled_set_cursor(shift+6,line+1);
+        oled_write_char(180,false);
+        oled_write_char(181,false);
+    }
+
+    oled_set_cursor(shift,line);
+    oled_write(time_str, false);
+}
+
+//------------------------------------------------------------------------------
 // WPM
-//------------
+//------------------------------------------------------------------------------
 
 bool wpm_keycode_user(uint16_t keycode) {
-    if ((keycode >= QK_MOD_TAP && keycode <= QK_MOD_TAP_MAX) || (keycode >= QK_LAYER_TAP && keycode <= QK_LAYER_TAP_MAX) || (keycode >= QK_MODS && keycode <= QK_MODS_MAX)) {
+    if ((keycode >= QK_MOD_TAP && keycode <= QK_MOD_TAP_MAX)
+     || (keycode >= QK_LAYER_TAP && keycode <= QK_LAYER_TAP_MAX)
+     || (keycode >= QK_MODS && keycode <= QK_MODS_MAX)) {
         keycode = keycode & 0xFF;
     } else if (keycode > 0xFF) {
         keycode = 0;
@@ -3903,8 +4743,8 @@ bool wpm_keycode_user(uint16_t keycode) {
 
     switch (keycode) {
         case KC_A ... KC_0:
-        case KC_TAB ... KC_NUBS:
-        case COM_DOT ... CS_LPRN:
+        case KC_TAB ... KC_SLSH:
+        case COM_EXL ... EO_ENT:
         case MAGIC:
         case REP:
         case NEWSENT:
@@ -3915,9 +4755,9 @@ bool wpm_keycode_user(uint16_t keycode) {
 }
 
 
-void render_wpm(void) {
+static void render_wpm(void) {
     uint8_t n = get_current_wpm();
-    char render_str[3];
+    char render_str[4];
 
     // render_str[3] = '\0';
     render_str[2] = '0' + n % 10;
@@ -3928,39 +4768,38 @@ void render_wpm(void) {
     oled_write(render_str, false);
 }
 
-//------------
-// Animation
-//------------
+//------------------------------------------------------------------------------
+// OLED animation
+//------------------------------------------------------------------------------
 
-bool minor = true;
-bool major = false;
-uint8_t frame_count = 15;
-uint16_t render_timer;
-uint16_t anim_timer = 0;
-bool show_text = true;
+static bool minor = true;
+static bool major = false;
+static uint8_t frame_count = 15;
+static uint16_t render_timer;
+static uint16_t anim_timer = 0;
+static bool show_text = true;
 
-#include "frames.c"
+#include "frames.inc"
 
-uint8_t clean_frame = 0;
+static uint8_t clean_frame = 0;
 
-void render_stats(void) {
+static void render_stats(void) {
     oled_set_cursor(0,14);
     render_wpm();
     render_clock(0,15);
 }
 
-void render_text_clean(void) {
+static void render_text_clean(void) {
     oled_write_raw_P(text_clean[clean_frame], frame_size);
 }
 
-void render_text_major(void) {
+static void render_text_major(void) {
     oled_write_raw_P(text_major[rand() % text_major_count], frame_size);
 }
 
-
-
 #define BIAS 2
-void render_text_minor(bool can_be_major) {
+
+static void render_text_minor(bool can_be_major) {
     clean_frame = rand() % 2;
     uint8_t frame = can_be_major ? rand() % (BIAS*text_minor_count + text_major_count) : rand() % text_minor_count;
     if (frame < BIAS*text_minor_count) {
@@ -3971,16 +4810,16 @@ void render_text_minor(bool can_be_major) {
     render_text_major();
 }
 
-void render_logo_clean(void) {
+static void render_logo_clean(void) {
     oled_write_raw_P(logo_clean, frame_size);
     render_stats();
 }
 
-void render_logo_major(void) {
+static void render_logo_major(void) {
     oled_write_raw_P(logo_major[rand() % logo_major_count], frame_size);
 }
 
-void render_logo_minor(bool can_be_major) {
+static void render_logo_minor(bool can_be_major) {
     uint8_t frame = can_be_major ? rand() % (logo_minor_count + logo_major_count) : rand() % logo_minor_count;
     if (frame < logo_minor_count) {
         oled_write_raw_P(logo_minor[frame], frame_size);
@@ -3991,10 +4830,8 @@ void render_logo_minor(bool can_be_major) {
     render_logo_major();
 }
 
-
-
-void render_draw(void) {
-    if (sync_data.oled_timeout_sync || sync_data.oled_disable_sync) {
+static void render_draw(void) {
+    if (sync_data.oled.timeout || !sync_data.oled.active) {
         return;
     }
 
@@ -4046,31 +4883,35 @@ void render_draw(void) {
     }
 }
 
+//------------------------------------------------------------------------------
+// OLED menu
+//------------------------------------------------------------------------------
 
-
-void render_linebreak(void) {
-    oled_write_P(PSTR("_____"), false);
+static inline void render_linebreak(void) {
+    oled_write_P(PSTR("__________"), false);
 }
 
-void render_mode(void) {
-    if (IS_LAYER_ON(_MOUSE)) {
+static void render_mode(void) {
+    if (IS_LAYER_ON(_TRACKBALL)) {
+        oled_write_P(PSTR("Track"), false);
+    } else if (IS_LAYER_ON(_MOUSE)) {
         oled_write_P(PSTR("Mouse\n"), false);
     } else if (IS_LAYER_ON(_TOUHOU)) {
-        oled_write_P(PSTR("Touhou\n"), false);
+        oled_write_P(PSTR("Touho\n"), false);
     } else if (IS_LAYER_ON(_NUMPAD)) {
-        oled_write_P(PSTR("Numpad\n"), false);
+        oled_write_P(PSTR("Numpa\n"), false);
     } else if (IS_LAYER_ON(_STENO)) {
         oled_write_P(PSTR("Steno\n"), false);
-    } else if (IS_LAYER_ON(_QWERTY)) {
-        oled_write_P(PSTR("QWERY\n"), false);
+    } else if (IS_LAYER_ON(_BASIC)) {
+        oled_write_P(PSTR("Basic\n"), false);
     } else if (IS_LAYER_ON(_BASE)) {
         oled_write_P(PSTR("Base\n"), false);
     } else {
-        oled_write_P(PSTR("Basic\n"), false);
+        oled_write_P(PSTR("QWERT\n"), false);
     }
 }
 
-void render_layer(void) {
+static void render_layer(void) {
     if (IS_LAYER_ON(_DATA) || IS_LAYER_ON(_DATA_OVERLAY)) {
         oled_write_P(PSTR(">Data"), false);
     } else {
@@ -4106,16 +4947,16 @@ void render_layer(void) {
 
 
 
-bool oneshot_shift_on = false;
+static bool oneshot_shift = false;
 void oneshot_mods_changed_user(uint8_t mods) {
     if (mods & MOD_MASK_SHIFT) {
-        oneshot_shift_on = true;
+        oneshot_shift = true;
     } else {
-        oneshot_shift_on = false;
+        oneshot_shift = false;
     }
 }
 
-void render_locking_key_state(led_t led_usb_state) {
+static void render_locking_key_state(led_t led_usb_state) {
     if (led_usb_state.caps_lock) {
         oled_write_char(203,false);
         oled_write_char(204,false);
@@ -4167,7 +5008,7 @@ void render_locking_key_state(led_t led_usb_state) {
     }
 }
 
-void render_modifier_state(uint8_t line) {
+static void render_modifier_state(uint8_t line) {
     oled_set_cursor(0,line);
     if (get_mods() & MOD_MASK_GUI) {
         oled_write_char(137,false);
@@ -4211,7 +5052,7 @@ void render_modifier_state(uint8_t line) {
         oled_write_char(168,false);
     }
     oled_set_cursor(6,line);
-    if ((get_mods() & MOD_MASK_SHIFT) || oneshot_shift_on) {
+    if ((get_mods() & MOD_MASK_SHIFT) || oneshot_shift) {
         oled_write_char(141,false);
         oled_write_char(142,false);
         oled_set_cursor(6,line+1);
@@ -4229,7 +5070,7 @@ void render_modifier_state(uint8_t line) {
     oled_set_cursor(8,line+1);
     oled_write_char(177,false);
     oled_set_cursor(9,line);
-    if (!muted) {
+    if (!oled_state.muted) {
         oled_write_char(146,false);
         oled_set_cursor(9,line+1);
         oled_write_char(178,false);
@@ -4241,21 +5082,18 @@ void render_modifier_state(uint8_t line) {
     oled_advance_page(false);
 }
 
-
-
-#include "menu.c"
-
+#include "menu.inc"
 
 #define overlay_mask ~((1 << _CONTROL_OVERLAY) | (1 << _NUMPAD) | (1 << _MOUSE))
-#define base_layer_mask ~((1 << _BASE) | (1 << _QWERTY) | (1 << _BASIC))
+#define base_layer_mask ~((1 << _BASE) | (1 << _BASIC) | (1 << _QWERTY))
 
-void render_layout(void) {
-    if (IS_LAYER_ON(_BASE)) {
+static void render_layout(void) {
+    if (IS_LAYER_ON(_BASE) || IS_LAYER_ON(_BASIC)) {
         oled_set_cursor(0,3);
         oled_write_raw_P(menu_layout_base_left, layout_left_size);
         oled_set_cursor(0,6);
         oled_write_raw_P(menu_layout_base_right, layout_right_size);
-    } else if (IS_LAYER_ON(_BASIC) || IS_LAYER_ON(_QWERTY)) {
+    } else {
         oled_set_cursor(0,3);
         oled_write_raw_P(menu_layout_qwerty_left, layout_left_size);
         oled_set_cursor(0,6);
@@ -4301,9 +5139,9 @@ void render_layout(void) {
             break;
         case _DATA_OVERLAY:
             oled_set_cursor(0,3);
-            oled_write_raw_P(menu_layout_edit_overlay_left, layout_left_size);
+            oled_write_raw_P(menu_layout_edit_left, layout_left_size);
             oled_set_cursor(0,6);
-            oled_write_raw_P(menu_layout_data_right, layout_right_size);
+            oled_write_raw_P(menu_layout_data_overlay_right, layout_right_size);
             break;
         case _UTILITY:
             oled_set_cursor(0,3);
@@ -4318,8 +5156,7 @@ void render_layout(void) {
     }
 }
 
-
-void render_right_thumb(const char* progmem_data) {
+static void render_right_thumb(const char* progmem_data) {
     oled_set_cursor(8,6);
     oled_write_raw_P(&progmem_data[0], 16);
     oled_set_cursor(8,7);
@@ -4330,12 +5167,16 @@ void render_right_thumb(const char* progmem_data) {
     oled_write_raw_P(&progmem_data[48], 16);
 }
 
-void render_overlays(void) {
+static void render_overlays(void) {
     if (IS_LAYER_ON(_UTILITY) || IS_LAYER_ON(_TOUHOU)){
         return;
     }
 
-
+    if (IS_LAYER_ON(_TRACKBALL)) {
+        oled_set_cursor(0,3);
+        oled_write_raw_P(menu_layout_trackball_left, layout_left_size);
+        return;
+    }
 
     if (IS_LAYER_ON(_NUMPAD)) {
         oled_set_cursor(0,6);
@@ -4349,9 +5190,12 @@ void render_overlays(void) {
         return;
     }
 
-
-
     if (get_highest_layer(layer_state & overlay_mask & base_layer_mask) < 3) {
+        return;
+    }
+    if (IS_LAYER_ON(_DATA_OVERLAY)) {
+        oled_set_cursor(5,3);
+        oled_write_raw_P(menu_layout_data_overlay_left, 18);
         return;
     }
     if (IS_LAYER_ON(_CONTROL_OVERLAY)) {
@@ -4361,20 +5205,19 @@ void render_overlays(void) {
     }
     if (ctrl_on() &&
        (get_highest_layer(layer_state) == _EDIT
-     || get_highest_layer(layer_state) == _EDIT_OVERLAY
-     || get_highest_layer(layer_state) == _DATA_OVERLAY) ) {
+     || get_highest_layer(layer_state) == _EDIT_OVERLAY) ) {
         oled_set_cursor(1,5);
         oled_write_raw_P(menu_layout_control_overlay, 42);
         return;
     }
 }
 
-void render_status(void) {
-    if (menu == 0) {
+static void render_status(void) {
+    if (oled_state.menu == 0) {
         oled_set_cursor(0,3);
         oled_write_P(PSTR("Layer"), false); // 1
         render_layer(); // 7
-    } else if (menu == 1) {
+    } else if (oled_state.menu == 1) {
         render_layout();
         render_overlays();
     }
@@ -4384,8 +5227,6 @@ void render_status(void) {
     render_mode(); // 1
 
     render_linebreak(); // 1
-
-
 
     oled_set_cursor(0,10);
     render_linebreak(); // 1
@@ -4402,19 +5243,31 @@ oled_rotation_t oled_init_user(oled_rotation_t rotation) {
 }
 
 bool oled_task_user(void) {
-    if (oled_timeout || oled_disable) {
-        oled_off();
-        return false;
-    }
     if (is_keyboard_master()) {
-        if (static_display) {
+        if (!oled_state.active) {
+            oled_clear();
+            return false;
+        }
+        if (oled_state.timeout) {
+            oled_off();
+            return false;
+        }
+        if (oled_state.static_display) {
             oled_write_raw_P(static_right, frame_size);
         } else {
             render_status();
         }
     } else {
-        if (static_display || sync_data.static_display_sync) {
-            /* intentionally blank */;
+        if (!sync_data.oled.active) {
+            oled_clear();
+            return false;
+        }
+        if (sync_data.oled.timeout) {
+            oled_off();
+            return false;
+        }
+        if (sync_data.oled.static_display) {
+            oled_write_raw_P(static_left, frame_size);
         } else {
             render_draw();
         }
@@ -4424,109 +5277,72 @@ bool oled_task_user(void) {
 
 
 
-//==============================================================================
-// RGB
-//==============================================================================
+// =============================================================================
+//  Boot/Shutdown
+// =============================================================================
 
+bool boot = false;
 
-// Wrapper around rgb_matrix_set_color to correct for split detection with MASTER_RIGHT defined
-void rgb_matrix_set_color_split(uint8_t index, uint8_t r, uint8_t g, uint8_t b) {
-    if ((!is_keyboard_master() && index < 27) || (is_keyboard_master() && index >= 27)) {
-        rgb_matrix_set_color(index, r, g, b);
-    }
+void keyboard_post_init_user(void) {
+    boot = true;
+    layer_move(_BASE);
+
+    // Debug options
+    debug_enable = true;
+    // debug_matrix = true;
+    // debug_keyboard = true;
+    // debug_mouse = true;
+
+    update_sync();
+
+    rgb_matrix_enable_noeeprom();
+    rgb_matrix_sethsv_noeeprom(255,255,255);
+    rgb_matrix_mode_noeeprom(RGB_MATRIX_CUSTOM_boot_animation_effect);
+
+    clock_token = defer_exec(1000, clock_callback, NULL);
+
+    transaction_register_rpc(USER_SYNC_A, user_config_sync_handler);
 }
 
+static void oled_render_boot(bool bootloader) {
+    oled_clear();
+    if (bootloader) {
+        oled_write_raw_P(bootloader_oled, frame_size);
+    } else {
+        oled_write_P(PSTR("Rebooting"), false);
+    }
+    oled_render_dirty(true);
+}
 
-
-bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
-    // if (boot || sync_data.boot_sync) {
-    //     return false;
-    // }
-
-    if (case_lock_capture || sync_data.case_lock_capture_sync) {
-        for (uint8_t index = 6; index < 27; index++) {
-            RGB green = hsv_to_rgb((HSV){ 85, 255, 100 });
-            rgb_matrix_set_color_split(index, green.r, green.g, green.b);
-            rgb_matrix_set_color_split(index+27, green.r, green.g, green.b);
-        }
-    } else if (case_lock_active || sync_data.case_lock_active_sync) {
-        for (uint8_t index = 6; index < 27; index++) {
-            RGB red = hsv_to_rgb((HSV){ 255, 255, 100 });
-            rgb_matrix_set_color_split(index, red.r, red.g, red.b);
-            rgb_matrix_set_color_split(index+27, red.r, red.g, red.b);
+bool shutdown_user(bool jump_to_bootloader) {
+    oled_render_boot(jump_to_bootloader);
+    if (jump_to_bootloader) {
+        rgb_matrix_set_color_all(RGB_OFF);
+        int underglow[12] = { 0, 1, 2, 3, 4, 5, 27, 28, 29, 30, 31, 32 };
+        for (uint8_t i = 0; i < 12; i++) {
+            rgb_t underglow_rgb  = hsv_to_rgb((hsv_t){ 255, 255, 255 });
+            rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
         }
     }
 
-    int arrows[4] = { 17, 19, 16, 11 };
-    int underglow[12] = { 0, 1, 2, 3, 4, 5, 27, 28, 29, 30, 31, 32 };
+    // Reset any active trackball modes
+    uint8_t msg[RAW_LENGTH];
+    memset(msg, 0, RAW_LENGTH);
+    msg[0] = 'v'; // volume
+    raw_hid_send(msg, RAW_LENGTH);
+    msg[0] = 's'; // scroll
+    raw_hid_send(msg, RAW_LENGTH);
 
-    HSV arrow_hsv = (HSV){ 169, 255, 255 };
-    RGB arrow_rgb = hsv_to_rgb(arrow_hsv);
-
-    HSV underglow_hsv = (HSV){ 0, 0, 0 };
-    RGB underglow_rgb = hsv_to_rgb(underglow_hsv);
-
-    switch (get_highest_layer(layer_state|default_layer_state)) {
-        case _PROGRAM:
-            underglow_hsv = (HSV){ 85, 255, 255 };
-            underglow_rgb = hsv_to_rgb(underglow_hsv);
-            for (uint8_t i = 0; i < 12; i++) {
-                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
-            }
-            break;
-        case _DATA:
-            underglow_hsv = (HSV){ 127, 255, 255 };
-            underglow_rgb = hsv_to_rgb(underglow_hsv);
-            for (uint8_t i = 0; i < 12; i++) {
-                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
-            }
-            break;
-        case _EDIT:
-            underglow_hsv = (HSV){ 0, 255, 255 };
-            underglow_rgb = hsv_to_rgb(underglow_hsv);
-            for (uint8_t i = 0; i < 12; i++) {
-                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
-            }
-            break;
-        case _SYMBOL:
-            underglow_hsv = (HSV){ 169, 255, 255 };
-            underglow_rgb = hsv_to_rgb(underglow_hsv);
-            for (uint8_t i = 0; i < 12; i++) {
-                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
-            }
-            break;
-        case _MOUSE:
-            underglow_hsv = (HSV){ 222, 255, 255 };
-            underglow_rgb = hsv_to_rgb(underglow_hsv);
-            for (uint8_t i = 0; i < 12; i++) {
-                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
-            }
-            break;
-        case _NUMPAD:
-            underglow_hsv = (HSV){ 43, 255, 255 };
-            underglow_rgb = hsv_to_rgb(underglow_hsv);
-            for (uint8_t i = 0; i < 12; i++) {
-                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
-            }
-            break;
-        case _UTILITY:
-            underglow_hsv = (HSV){ 201, 255, 255 };
-            underglow_rgb = hsv_to_rgb(underglow_hsv);
-            for (uint8_t i = 0; i < 12; i++) {
-                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
-            }
-            break;
-        case _TOUHOU:
-            for (uint8_t i = 0; i < 4; i++) {
-                rgb_matrix_set_color_split(arrows[i], arrow_rgb.r, arrow_rgb.g, arrow_rgb.b);
-            }
-            break;
-        case _BASIC:
-        default:
-            break;
-    }
+    rgb_matrix_update_pwm_buffers();
     return false;
 }
+
+
+
+//==============================================================================
+// RGB Matrix
+//==============================================================================
+
 //  ,-----------------------.           ,-----------------------.
 //    24, 23, 18, 17, 10, 09,             36, 37, 44, 45, 50, 51,
 //  |---+---+---+---+---+---|           |---+---+---+---+---+---|
@@ -4538,176 +5354,288 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
 //                  `-----------'   `-----------'
 // Underglow:            00 - 05      27 - 32
 
+// int column1[] = {  6,  7,  8,  9, 33, 34, 35, 36};
+// int column2[] = { 13, 12, 11, 10, 40, 39, 38, 37};
+// int column3[] = { 14, 15, 16, 17, 41, 42, 43, 44};
+// int column4[] = {     20, 19, 18,     47, 46, 45};
+// int column5[] = {     21, 22, 23,     48, 49, 50};
+// int column6[] = {     26, 25, 24,     53, 52, 51};
+
+bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+    if (case_lock_state.capturing || sync_data.case_lock.capturing) {
+        for (uint8_t index = 6; index < 27; index++) {
+            rgb_t green = hsv_to_rgb((hsv_t){ 85, 255, 100 });
+            rgb_matrix_set_color_split(index, green.r, green.g, green.b);
+            rgb_matrix_set_color_split(index+27, green.r, green.g, green.b);
+        }
+    } else if (case_lock_state.active || sync_data.case_lock.active) {
+        for (uint8_t index = 6; index < 27; index++) {
+            rgb_t red = hsv_to_rgb((hsv_t){ 255, 255, 100 });
+            rgb_matrix_set_color_split(index, red.r, red.g, red.b);
+            rgb_matrix_set_color_split(index+27, red.r, red.g, red.b);
+        }
+    }
+
+    int arrows[4] = { 17, 19, 16, 11 };
+    int underglow[12] = { 0, 1, 2, 3, 4, 5, 27, 28, 29, 30, 31, 32 };
+
+    hsv_t arrow_hsv = (hsv_t){ 169, 255, 255 };
+    rgb_t arrow_rgb = hsv_to_rgb(arrow_hsv);
+
+    hsv_t underglow_hsv = (hsv_t){ 0, 0, 0 };
+    rgb_t underglow_rgb = hsv_to_rgb(underglow_hsv);
+
+    switch (get_highest_layer(layer_state|default_layer_state)) {
+        case _PROGRAM:
+            underglow_hsv = (hsv_t){ 85, 255, 255 };
+            underglow_rgb = hsv_to_rgb(underglow_hsv);
+            for (uint8_t i = 0; i < 12; i++) {
+                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
+            }
+            break;
+        case _DATA:
+            underglow_hsv = (hsv_t){ 127, 255, 255 };
+            underglow_rgb = hsv_to_rgb(underglow_hsv);
+            for (uint8_t i = 0; i < 12; i++) {
+                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
+            }
+            break;
+        case _EDIT:
+            underglow_hsv = (hsv_t){ 0, 255, 255 };
+            underglow_rgb = hsv_to_rgb(underglow_hsv);
+            for (uint8_t i = 0; i < 12; i++) {
+                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
+            }
+            break;
+        case _SYMBOL:
+            underglow_hsv = (hsv_t){ 169, 255, 255 };
+            underglow_rgb = hsv_to_rgb(underglow_hsv);
+            for (uint8_t i = 0; i < 12; i++) {
+                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
+            }
+            break;
+        case _MOUSE:
+            underglow_hsv = (hsv_t){ 222, 255, 255 };
+            underglow_rgb = hsv_to_rgb(underglow_hsv);
+            for (uint8_t i = 0; i < 12; i++) {
+                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
+            }
+            break;
+        case _NUMPAD:
+            underglow_hsv = (hsv_t){ 43, 255, 255 };
+            underglow_rgb = hsv_to_rgb(underglow_hsv);
+            for (uint8_t i = 0; i < 12; i++) {
+                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
+            }
+            break;
+        case _UTILITY:
+            underglow_hsv = (hsv_t){ 201, 255, 255 };
+            underglow_rgb = hsv_to_rgb(underglow_hsv);
+            for (uint8_t i = 0; i < 12; i++) {
+                rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
+            }
+            break;
+        case _TOUHOU:
+            for (uint8_t i = 0; i < 4; i++) {
+                rgb_matrix_set_color_split(arrows[i], arrow_rgb.r, arrow_rgb.g, arrow_rgb.b);
+            }
+            break;
+        case _QWERTY:
+        default:
+            break;
+    }
+    return false;
+}
+
+extern bool fade_out_active;
+extern bool fade_in_active;
 
 layer_state_t layer_state_set_user(layer_state_t state) {
-    if (boot) {
+    static layer_state_t previous_state = 0;
+
+    const layer_state_t check_layers =
+        (1UL << _MOUSE) |
+        (1UL << _QWERTY) |
+        (1UL << _TOUHOU) |
+        (1UL << _BASIC) |
+        (1UL << _BASE);
+
+    if ((previous_state & (1UL << _EDIT)) && !(state & (1UL << _EDIT))) {
+        cycle_state.num = 0;
+    }
+
+    if (boot || fade_out_active || fade_in_active ||
+        !((state ^ previous_state) & check_layers)) {
+        previous_state = state;
         return state;
     }
 
-    if (IS_LAYER_ON_STATE(state, _BASIC) || IS_LAYER_ON_STATE(state, _TOUHOU)) {
+    if (IS_LAYER_ON_STATE(state, _MOUSE)) {
+        rgb_matrix_sethsv_noeeprom(209,255,192);
+        rgb_matrix_mode_noeeprom(RGB_MATRIX_RIVERFLOW);
+    } else if (IS_LAYER_ON_STATE(state, _BASIC) ||
+               IS_LAYER_ON_STATE(state, _TOUHOU)) {
         rgb_matrix_sethsv_noeeprom(127,255,255);
         rgb_matrix_mode_noeeprom(RGB_MATRIX_RIVERFLOW);
     } else if (IS_LAYER_ON_STATE(state, _QWERTY)) {
         rgb_matrix_sethsv_noeeprom(255,255,255);
         rgb_matrix_mode_noeeprom(RGB_MATRIX_RIVERFLOW);
-    } else if (IS_LAYER_ON_STATE(state, _BASE)) {
-        rgb_matrix_sethsv_noeeprom(255,255,255);
-        rgb_matrix_mode_noeeprom(set_rgb_mode);
+    } else {
+        rgb_matrix_sethsv_noeeprom(110,255,255);
+        set_rgb_mode();
     }
+
+    previous_state = state;
     return state;
 }
 
 
 
 // =============================================================================
-//  Boot/Shutdown
+// Timers
 // =============================================================================
 
-uint32_t boot_animation_fade(uint32_t trigger_time, void* cb_arg) {
-    static int fade = 0;
-    rgb_matrix_sethsv_noeeprom(255, 255, fade);
-    rgb_matrix_mode_noeeprom(RGB_MATRIX_SOLID_REACTIVE);
-    if (fade < 64) {
-        fade += 2;
-        return 50;
-    } else if (fade < 127) {
-        fade += 2;
-        return 100;
-    } else if (fade < 255) {
-        fade += 1;
-        return 100;
-    }
+typedef enum {
+    EDGE_NONE,
+    EDGE_RISE,
+    EDGE_FALL
+} edge_t;
 
-    return 0;
-}
+typedef struct {
+    uint32_t duration;
+    bool active;
+    edge_t edge;
+} timeout_t;
 
-void keyboard_post_init_user(void) {
-    boot_timer = timer_read();
-    boot = true;
-    layer_move(_BASE);
+enum {
+    TIMEOUT_IDLE,
+    TIMEOUT_SELECT,
+    TIMEOUT_ARROW,
+    TIMEOUT_TRACKING,
+    TIMEOUT_MAGIC,
+    TIMEOUT_CASE_CAPTURE,
+    TIMEOUT_CASE_LOCK,
+    TIMEOUT_OLED,
+    TIMEOUT_CAPSWORD,
 
-    // Debug options
-    debug_enable = true;
-    // debug_matrix = true;
-    // debug_keyboard = true;
-    // debug_mouse = true;
+    TIMEOUT_COUNT
+};
 
-    // Boot animation
-    rgb_matrix_set_speed_noeeprom(64);
-    rgb_matrix_sethsv_noeeprom(255,255,255);
-    rgb_matrix_mode_noeeprom(RGB_MATRIX_BAND_VAL);
+static timeout_t timeouts[TIMEOUT_COUNT] = {
+    [TIMEOUT_IDLE]         = { .duration = 300000 },
+    [TIMEOUT_SELECT]       = { .duration = 200 },
+    [TIMEOUT_ARROW]        = { .duration = 1000 },
+    [TIMEOUT_TRACKING]     = { .duration = 500 },
+    [TIMEOUT_MAGIC]        = { .duration = 1000 },
+    [TIMEOUT_CASE_CAPTURE] = { .duration = 1000 },
+    [TIMEOUT_CASE_LOCK]    = { .duration = 2000 },
+    [TIMEOUT_OLED]         = { .duration = 10000 },
+    [TIMEOUT_CAPSWORD]     = { .duration = 5000 },
+};
 
-    boot_animation_token = defer_exec(5200, boot_animation_fade, NULL);
+static void update_timeouts(void) {
+    uint32_t elapsed = last_input_activity_elapsed();
 
-    // Clock
-    defer_exec(clock_callback(0,NULL), clock_callback, NULL);
-
-    // OLED sync
-    transaction_register_rpc(USER_SYNC_A, user_config_sync_handler);
-}
-
-void oled_render_boot(bool bootloader) {
-    oled_clear();
-    if (bootloader) {
-        oled_write_raw_P(bootloader_oled, frame_size);
-    } else {
-    oled_write_P(PSTR("Rebooting"), false);
-    }
-    oled_render_dirty(true);
-}
-
-bool shutdown_user(bool jump_to_bootloader) {
-    oled_render_boot(jump_to_bootloader);
-    if (jump_to_bootloader) {
-        rgb_matrix_set_color_all(RGB_OFF);
-        int underglow[12] = { 0, 1, 2, 3, 4, 5, 27, 28, 29, 30, 31, 32 };
-        for (uint8_t i = 0; i < 12; i++) {
-            RGB underglow_rgb  = hsv_to_rgb((HSV){ 255, 255, 255 });
-            rgb_matrix_set_color_split(underglow[i], underglow_rgb.r, underglow_rgb.g, underglow_rgb.b);
+    for (int i = 0; i < TIMEOUT_COUNT; i++) {
+        bool new_active = (elapsed > timeouts[i].duration);
+        if (new_active != timeouts[i].active) {
+            timeouts[i].active = new_active;
+            timeouts[i].edge = new_active ? EDGE_RISE : EDGE_FALL;
+        } else {
+            timeouts[i].edge = EDGE_NONE;
         }
     }
-    rgb_matrix_update_pwm_buffers();
-    return false;
 }
 
 
 
-// =============================================================================
-//
-// =============================================================================
-
-
-#define IDLE_TIMEOUT 1000 * 60 * 5
-
 void housekeeping_task_user(void) {
+    update_timeouts();
 
-    // =========================================================================
-    // Timers
-    // =========================================================================
+    switch (timeouts[TIMEOUT_IDLE].edge) {
+        case EDGE_RISE:
+            layer_off(_NUMPAD);
+            layer_off(_TOUHOU);
+            layer_off(_MOUSE);
+            layer_off(_EDIT);
 
-    if (timer_elapsed(boot_timer) > 5000) {
-        boot = false;
+            rgb_matrix_mode_noeeprom(RGB_MATRIX_CUSTOM_fade_out_effect);
+            break;
+
+        case EDGE_FALL:
+            if (rgb_state.active) {
+                rgb_matrix_enable_noeeprom();
+                rgb_matrix_mode_noeeprom(RGB_MATRIX_CUSTOM_fade_in_effect);
+            }
+            break;
+
+        default:
+            break;
     }
 
-    // if (mh_auto_buttons_timer && (timer_elapsed(mh_auto_buttons_timer) > MH_AUTO_BUTTONS_TIMEOUT)) {
-    //     if (!tp_buttons) {
-    //         layer_off(MH_AUTO_BUTTONS_LAYER);
-    //         mh_auto_buttons_timer = 0;
-    //     }
-    // }
-
-    // Layer timeout
-    if (last_input_activity_elapsed() > IDLE_TIMEOUT) {
-        layer_off(_NUMPAD);
-        layer_off(_TOUHOU);
+    if (timeouts[TIMEOUT_SELECT].active) {
+        if (is_last_key(SELECT)) {
+            recent_key_state.last_key = KC_NO;
+        }
     }
 
-    if (last_input_activity_elapsed() > 200 && last_key == SELECT) {
-        last_key = KC_NO;
+    if (timeouts[TIMEOUT_ARROW].active) {
+        if (!arrow_state.held_keys) {
+            arrow_state.ctrl_active = false;
+        }
     }
-    if (last_input_activity_elapsed() > 500) {
-        // Reset key tracking
-        char_count = 1;
-    }
-    if (last_input_activity_elapsed() > 1000) {
-        // Reset magic keys
-        last_key = KC_NO;
-        last_key_2 = KC_NO;
-        last_key_3 = KC_NO;
 
-        // Reset Case Lock capture
-        if (!case_lock_active) {
+    if (timeouts[TIMEOUT_TRACKING].active) {
+        recent_key_state.count = 1;
+    }
+    if (timeouts[TIMEOUT_MAGIC].active) {
+        recent_key_state.last_key = KC_NO;
+        recent_key_state.last_key_2 = KC_NO;
+        recent_key_state.last_key_3 = KC_NO;
+
+        reset_magic_log();
+    }
+
+    if (timeouts[TIMEOUT_CASE_CAPTURE].active) {
+        if (!case_lock_state.active) {
             case_lock_capture_off();
         }
     }
-    if (last_input_activity_elapsed() > 2000) {
-        // Reset Case Lock
-        if (case_lock_active) {
+    if (timeouts[TIMEOUT_CASE_LOCK].active) {
+        if (case_lock_state.active) {
             case_lock_off();
         }
     }
-    if (last_input_activity_elapsed() > 15000) {
-        // OLED timeout
-        time_setting = 0;
-        oled_timeout = true;
-        static uint32_t last_sync = 0;
-        if (timer_elapsed32(last_sync) > 500) {
-            update_sync();
-            last_sync = timer_read32();
-        }
-    } else {
-        oled_timeout = false;
+
+    if (timeouts[TIMEOUT_CAPSWORD].active) {
+        misc_key_state.capsword_active = false;
     }
 
-    // Alt tab key
-    if (alt_tab_active) {
+    switch (timeouts[TIMEOUT_OLED].edge) {
+        case EDGE_RISE:
+            if (clock_state.setting != set_none && (clock_up_token || clock_dn_token)) {
+                oled_state.timeout = false;
+            } else {
+                clock_state.setting = set_none;
+                oled_state.timeout = true;
+            }
+            break;
+
+        case EDGE_FALL:
+            oled_state.timeout = false;
+            update_sync();
+            break;
+
+        default:
+            break;
+    }
+
+    if (misc_key_state.alt_tab_active) {
         if (IS_LAYER_OFF(_UTILITY)) {
             unregister_code(KC_LALT);
-            alt_tab_active = false;
+            misc_key_state.alt_tab_active = false;
         }
     }
-
-
 
     // =========================================================================
     // Data Sync
@@ -4715,13 +5643,17 @@ void housekeeping_task_user(void) {
 
     if (is_keyboard_master()) {
         static uint32_t last_sync = 0;
-        if (timer_elapsed32(last_sync) > 500) { // Interact with slave every 500ms
+        if (timer_elapsed32(last_sync) > 500) {
             master_to_slave_t m2s = {
-                .static_display_sync = static_display,
-                .oled_timeout_sync = oled_timeout,
-                .oled_disable_sync = oled_disable,
-                .case_lock_capture_sync = case_lock_capture,
-                .case_lock_active_sync = case_lock_active,
+                .oled = {
+                    .static_display = oled_state.static_display,
+                    .timeout = oled_state.timeout,
+                    .active = oled_state.active,
+                },
+                .case_lock = {
+                    .capturing = case_lock_state.capturing,
+                    .active = case_lock_state.active
+                }
             };
             if (transaction_rpc_send(USER_SYNC_A, sizeof(master_to_slave_t), &m2s)) {
                 last_sync = timer_read32();
@@ -4729,16 +5661,22 @@ void housekeeping_task_user(void) {
                 dprint("Slave sync failed!\n");
             }
         }
-    } else { // slave side
-        if (sync_data.static_display_sync) {
-            oled_write_raw_P(static_left, frame_size);
-        } else {
-            // render_draw();
-        }
-        if (sync_data.oled_timeout_sync || sync_data.oled_disable_sync) {
-            oled_off();
-        } else {
-            oled_on();
-        }
+    }
+}
+
+static void update_sync(void) {
+    if (is_keyboard_master()) {
+        master_to_slave_t m2s = {
+            .oled = {
+                .static_display = oled_state.static_display,
+                .timeout = oled_state.timeout,
+                .active = oled_state.active,
+            },
+            .case_lock = {
+                .capturing = case_lock_state.capturing,
+                .active = case_lock_state.active
+            }
+        };
+        transaction_rpc_send(USER_SYNC_A, sizeof(master_to_slave_t), &m2s);
     }
 }

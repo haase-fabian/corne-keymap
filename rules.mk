@@ -12,6 +12,7 @@ STENO_PROTOCOL = geminipr
 
 RGBLIGHT_ENABLE = no
 RGB_MATRIX_ENABLE = yes
+RGB_MATRIX_CUSTOM_USER = yes
 
 MOUSEKEY_ENABLE = yes
 EXTRAKEY_ENABLE = yes # Audio control and System control
@@ -38,3 +39,5 @@ CONSOLE_ENABLE = yes
 
 # MH_AUTO_BUTTONS = yes
 # OPT_DEFS += -DMH_AUTO_BUTTONS
+
+RAW_ENABLE = yes

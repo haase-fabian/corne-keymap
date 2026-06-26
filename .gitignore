@@ -3,5 +3,5 @@
 *.mp4
 menu
 OLED frames
-features
 case
+*.sh
