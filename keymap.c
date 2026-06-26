@@ -379,7 +379,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           CS_LCTL, CS_CIRC, CS_SLSH, CS_ASTR, CS_HASH, CS_TILD,                      CY_COMP,    KC_4,    KC_5,    KC_6, CS_TILD,  KC_ENT,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
-                                              _______, _______, _______,    _______,  CS_AL1, KC_SLSH
+                                              _______, _______, _______,    KC_BSPC,  CS_AL1, KC_SLSH
                                           //`--------------------------'  `--------------------------'
     ),
 
@@ -916,6 +916,24 @@ bool process_homerow_mod_tap(uint16_t keycode, keyrecord_t* record) {
 }
 
 
+//==============================================================================
+// Tap/hold - Customization
+//==============================================================================
+
+bool get_chordal_hold_custom(uint16_t tap_hold_keycode, keyrecord_t* tap_hold_record,
+                      uint16_t other_keycode, keyrecord_t* other_record) {
+
+   switch (tap_hold_keycode) {
+    case LG_N:
+      if (other_keycode == LS_S) {
+        return false;
+      }
+      return true;
+
+    default: return true;
+   }
+}
+
 
 //==============================================================================
 // Tap/hold
@@ -1038,6 +1056,11 @@ bool get_permissive_hold(uint16_t keycode, keyrecord_t *record) {
 
 bool get_chordal_hold(uint16_t tap_hold_keycode, keyrecord_t* tap_hold_record,
                       uint16_t other_keycode, keyrecord_t* other_record) {
+
+    if (!get_chordal_hold_custom(tap_hold_keycode, tap_hold_record, other_keycode, other_record)) {
+        return false;
+    }
+
     if (is_hrm(tap_hold_keycode)) {
         return get_chordal_hold_default(tap_hold_record, other_record);
     }
