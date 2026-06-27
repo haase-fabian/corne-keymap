@@ -1,5 +1,7 @@
 #pragma once
 
+#define TRACKBALL_ENABLE
+
 #define SPLIT_USB_DETECT
 
 #define SPLIT_LAYER_STATE_ENABLE
@@ -26,8 +28,9 @@
 // #define OLED_DISPLAY_64X128
 // #define OLED_COLUMN_OFFSET 1
 
+#define MASTER_LEFT
 // #define MASTER_RIGHT
-#define EE_HANDS
+// #define EE_HANDS
 
 #ifdef RGB_MATRIX_ENABLE
     #define RGB_MATRIX_MAXIMUM_BRIGHTNESS 120

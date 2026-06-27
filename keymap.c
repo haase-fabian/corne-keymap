@@ -139,6 +139,7 @@ enum custom_keycodes {
     CY_BRC,
     CY_COMP,
     CY_WRAP,
+    CY_QUOT,
     CY_ENUM,
 
     // Trackball
@@ -384,9 +385,9 @@ static inline uint16_t cs_map(uint16_t keycode) {
 
 #define CB_RB0 KC_N
 #define CB_RB1 KC_M
-#define CB_RB2 KC_QUOT
-#define CB_RB3 COM_DOT
-#define CB_RB4 QUE_EXL
+#define CB_RB2 CTXLEFT
+#define CB_RB3 CTXRGHT
+#define CB_RB4 DOT_QUE
 #define CB_RB5 CS_CASE
 
 //    [_BASIC] = LAYOUT( //0
@@ -2929,6 +2930,7 @@ typedef struct {
     uint comp :2;
     uint wrap :2;
     uint num :4;
+    uint quot :2;
 } cycling_macro_state_t;
 
 static cycling_macro_state_t cycle_state = {
@@ -3072,7 +3074,7 @@ static bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
 
         case CY_QUOT:
             if (record->event.pressed) {
-                switch (quot_macro_state) {
+                switch (cycle_state.quot) {
                     case 0: {
                         const uint8_t mods = get_mods();
                         del_mods(MOD_MASK_CSAG);
@@ -3082,7 +3084,7 @@ static bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
                         set_mods(mods);
 
                         update_last_keys(CY_QUOT,2);
-                        quot_macro_state = 1;
+                        cycle_state.quot = 1;
                         break;
                     }
                     case 1: {
@@ -3095,7 +3097,7 @@ static bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
                         tap_code(KC_LEFT);
                         set_mods(mods);
 
-                        quot_macro_state = 2;
+                        cycle_state.quot = 2;
                         break;
                     }
                     case 2: {
@@ -3108,7 +3110,7 @@ static bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
                         tap_code(KC_LEFT);
                         set_mods(mods);
 
-                        quot_macro_state = 3;
+                        cycle_state.quot = 3;
                         break;
                     }
                     case 3: {
@@ -3121,7 +3123,7 @@ static bool process_cycling_macros(uint16_t keycode, keyrecord_t* record) {
                         tap_code(KC_LEFT);
                         set_mods(mods);
 
-                        quot_macro_state = 1;
+                        cycle_state.quot = 1;
                         break;
                     }
                 }

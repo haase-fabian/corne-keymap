@@ -22,7 +22,7 @@ EXTRAKEY_ENABLE = yes # Audio control and System control
 LAYER_LOCK_ENABLE = yes
 
 # Save space
-LTO_ENABLE = yes 
+LTO_ENABLE = yes
 COMMAND_ENABLE = no
 MUSIC_ENABLE = no
 MAGIC_ENABLE = no
