@@ -10,7 +10,7 @@ See also [here](https://github.com/DesyncTheThird/OLED-art) for more OLED art.
 # Overview
 
 - [Base layer](#base) is a [magic](#dynamic-keys) modded [graphite](https://github.com/rdavison/graphite-layout)/[gallium](https://github.com/GalileoBlues/Gallium) layout. ([Alternative base layers](#alt-base-layer) available.)
-- Many common symbols and punctuation are accessible through [combos](#combos).
+- Many common symbols and punctuation are accessible through [combos](#combos), and smart autocompletion with [contextual keys](#contextual-keys).
 - Home row mods selectively available on most layers.
 - [Chordal Hold](https://docs.qmk.fm/tap_hold#chordal-hold) enabled with opposite hand triggers for home row mod and `Repeat`/`Magic` layer-tap safety.
 - [Rollback feature](#rollbacks) for magic outputs and macros.
@@ -47,14 +47,14 @@ Letters that are not commonly repeated (i.e. `I`, `U`, `A`) are overridden and i
 Left hand keys:
 |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |     |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Prev  | `Z` | `L` | `D` | `C` | `B`       | `N`  | `R` | `T`    | `S` | `G` | `Q` | `X` | `M`   | `W` | `V` |
-| Magic | `N` | `R` | `G` | `S` | `ECAUSE⎵` | `'T` | `L` | `MENT` | `C` | `S` | `U` | `C` | `ENT` | `S` | `S` |
+| Prev  | `Z` | `L` | `D` | `C` | `B`       | `N`  | `R` | `T`   | `S` | `G` | `Q` | `X` | `M`   | `W` | `V` |
+| Magic | `N` | `R` | `G` | `S` | `ECAUSE⎵` | `'T` | `L` | `ION` | `C` | `S` | `U` | `C` | `ENT` | `S` | `S` |
 
 Right hand overrides:
 |     |     |     |     |     |     |     |     |     |     |     |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Prev  | `J`   | `O` | `U` | `Y` | `H`   | `E` | `I`  | `A`   | `K`   | `P` |
-| Magic | `ECT` | `E` | `I` | `P` | `ERE` | `O` | `ON` | `ND⎵` | `NOW` | `Y` |
+| Prev  | `J`   | `O` | `U` | `Y` | `H` | `E` | `I`  | `A`   | `K`   | `P` |
+| Magic | `ECT` | `E` | `I` | `P` | `Y` | `O` | `ON` | `ND⎵` | `NOW` | `Y` |
 
 (Other right hand keys are repeated.)
 
@@ -69,8 +69,8 @@ Other:
 Right hand keys:
 |     |     |     |     |     |     |     |     |     |     |     |     |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Prev   | `J`   | `F` | `O` | `U` | `Y` | `H` | `E` | `I` | `A`  | `K` | `P` |
-| Repeat | `UST` | `Y` | `O` | `I` | `P` | `Y` | `E` | `U` | `PH` | `Y` | `H` |
+| Prev   | `J`   | `F` | `O` | `U` | `Y` | `H`   | `E` | `I`   | `A`  | `K` | `P` |
+| Repeat | `UST` | `Y` | `O` | `I` | `P` | `ERE` | `E` | `NG⎵` | `PH` | `Y` | `H` |
 
 Left hand overrides:
 |     |     |     |     |
@@ -89,7 +89,8 @@ Other:
 > [!NOTE]
 > These outputs can be adjusted in the `process_magic` function.
 
-
+> [!NOTE]
+> In QWERTY and Basic modes, both dynamic keys are overridden to only have repeat functionality. This behaviour can also be changed in `process_magic`, though the default output tables as above will not make much sense for QWERTY layouts and will need to be manually optimised.
 
 ---
 
@@ -128,28 +129,34 @@ This feature only tracks three keys into the past.
 
 After a short duration (default 1000ms) of no keyboard input, both dynamic keys will reset to the `Non-alpha` state.
 
-> [!NOTE]
-> In QWERTY and Basic modes, both dynamic keys are overridden to only have repeat functionality. This behaviour can also be changed in `process_magic`, though the default output tables as above will not make much sense for QWERTY layouts.
-
 ---
 
 
 
-### Magic Punctuation
+### Contextual Keys
 
-The two punctuation keys beneath the vowel cluster emit different outputs depending on both the previous *and* following keys:
+The two keys beneath the vowel cluster, where punctuation keys would typically be located, are special *contextual keys* that emit different outputs depending on both the previous *and* following keys:
 
 | Key    | Previous   | Next       | Output          |
 | ------ | ---------- | ---------- | --------------- |
 | Either | `N`        | `T`        | `[n]'t⎵`        |
 | Either | `N`        | `B`        | `[n].b.⎵`       |
 | Left   | `I`        | `E`        | `[i].e.⎵`       |
+| Left   | `I`        | `I`        | `[i].e.⎵`       |
 | Left   | `A`        | `M`        | `[a].m.`        |
 | Either | `P`        | `M`        | `[p].m.`        |
 | Either | `⎵`        | `⎵`        | `[⎵]-⎵`         |
 | Right  | `E`        | `G`        | `[e].g.⎵`       |
 | Right  | `E`        | `T`        | `[e]tc. `       |
 | Either | Any Key    | `Enter`    | `[-];`+`Enter`  |
+| Left   | `I`        | `S`        | `[i]t's⎵`       |
+| Left   | `Y`        | `D`        | `[y]ou'd⎵`      |
+| Left   | `Y`        | `V`        | `[y]ou've⎵`     |
+| Left   | `Y`        | `L`        | `[y]ou'll⎵`     |
+| Left   | `W`        | `S`        | `[w]ho's⎵`      |
+| Left   | `W`        | `D`        | `[w]ho'd⎵`      |
+| Left   | `W`        | `V`        | `[w]ho've⎵`     |
+| Left   | `W`        | `L`        | `[w]ho'll⎵`     |
 | Left   | `S`        | `⎵`        | `[s]'⎵`         |
 | Either | Any Letter | `D`        | `[-]'d⎵`        |
 | Either | Any Letter | `L`        | `[-]'ll⎵`       |
@@ -162,9 +169,9 @@ The two punctuation keys beneath the vowel cluster emit different outputs depend
 | Left   | Left       | Immediate  | `''`            |
 | Right  | Right      | Immediate  | `,⎵`            |
 
-Immediate rules eagerly trigger on magic-key-down if matched; other rules trigger on next-key-down.
+Immediate rules eagerly trigger on context-key-down if matched; other rules trigger on next-key-down.
 
-The rules have been set up such that pressing whichever punctuation key is more comfortable while typing (i.e. sequences that aren't SFBs) will generally produce contextually sensible punctuation.
+The rules have been set up such that pressing whichever punctuation key is more comfortable while typing (i.e. sequences that aren't SFBs) will generally produce contextually sensible outputs. The rules table can easily be extended for other use-cases, such as diacritics and dead keys.
 
 > [!NOTE]
 > New rules can be added to the `keymatch_rule_t match_rules[]` table. The rules are matched greedily top down, so more general rules should go lower in the table and specific rules higher up.
@@ -174,14 +181,17 @@ The rules have been set up such that pressing whichever punctuation key is more 
 > [!WARNING]
 > Immediate rules should always return true in the `track_t` attribute despite not having a following key to consume, or else other tracking systems will not function.
 
-If your language uses dicritics, more rules could be added to these keys to support these outputs.
-
-The following key must be pressed within 500ms for the dynamic output to activate; otherwise, the keys will default to emitting `'` (left) or `,` (right) after the timer expires. If a following key is pressed, but no rules are matched, the timer will immediately resolve, and `'` or `,` will be placed immediately before the next key's output.
+The following key must be pressed within 250ms for the dynamic output to activate; otherwise, the keys will default to emitting `'` (`Left Ctx`) or `,` (`Right Ctx`) after the timer expires.
 
 > [!NOTE]
-> In these fallthrough cases, the `Magic` and `Repeat` keys will track these punctuation keys as `'` and `,`, e.g. pressing `Right`+`Repeat` will emit `,⎵but⎵`.
+> The fallback timeout duration can be adjusted via the `CONTEXT_RESOLVE_DELAY` define.
 
-When shifted, the left magic key always outputs `@`, and the right magic key always outputs `~`.
+If a following key is pressed, but no rules are matched, the timer will immediately resolve, and `'` or `,` will be placed immediately before the next key's output.
+
+> [!NOTE]
+> In these fallthrough cases, the `Magic` and `Repeat` keys will track these punctuation keys as `'` and `,`, e.g. pressing `Right Ctx`+`Repeat` will emit `,⎵but⎵`.
+
+When shifted, the left context key always outputs `@`, and the right context key always outputs `~`. While `Alt` is held, no pattern matching is done, and the keys instantly output `'` and `,`, or `@` and `~` if also shifted (for responsive keybindings).
 
 
 
@@ -224,6 +234,7 @@ While Case Lock is active, `Ctrl`+`BSPC` will instead delete to the previous sep
 
 To indicate that the feature is active, the per-key LEDs will glow green while the feature is primed, and red while active.
 
+If any mods are held, `Case Lock` will instead function as an `Enter` key.
 
 
 ## Combos
@@ -288,7 +299,7 @@ Pressing any mouse-key will extend the linger duration by the minimum duration, 
 
 A drag scroll and volume control state can also be communicated from the keyboard to the trackball with the `Scroll` and `TB_TVOL` macros. The outermost thumb keys (the `Utility` layer keys) activate volume control while held.
 
-This feature is implemented with raw HID communication, and needs a python script on the host computer to relay messages to and from the trackball (see [below](#host-side-setup) for setup details). The matching keymap for the Ploopy Nano 2 trackball may be found in the [nano-2](/nano-2/) directory in this repository, and modifying the keymap for your own pointing device should be simple. You may need to checkout the `develop` branch and pull the latest ploopy pull request to compile this keymap yourself.
+This feature is implemented with raw HID communication, and needs [a python script](/nano-2/host.py) on the host computer to relay messages to and from the trackball (see [below](#host-side-setup) for setup details). The matching keymap for the Ploopy Nano 2 trackball may be found in the [nano-2](/nano-2/) directory in this repository, and modifying the keymap for your own pointing device should be simple.
 
 There is also a [portable version](#portable-auto-mouse-layer) of this feature that uses lock keys to communicate between the keyboard and trackball, which does not require any host-side software, but is less reliable and has some limitations in exchange.
 
@@ -319,9 +330,6 @@ If you don't have a separate compatible pointing device, this feature doesn't do
    ```
    to run in the terminal.
 
-   While running in a terminal, the script will print all the data transactions between the keyboard and trackball to the terminal, which may be useful for debugging.
-
-   When running in the system tray, a red square in the icon means that the script is paused and is not forwarding any data transactions between the keyboard and trackball.
 </details>
 
 
@@ -366,12 +374,19 @@ The following has been tested on Debian. Other distributions should be similar.
    python3 host.py
    ```
 
-4. You can use any terminal multiplexer (`tmux`, `screen`, `byobu`, etc.) to run the script headless.
+4. You can use any terminal multiplexer (`tmux`, `screen`, `byobu`, etc.) to run the script headless, or set up a [`systemd` service](/nano-2/hostbridge.service) to start the script automatically.
 
 </details>
 
 > [!WARNING]
 > Make sure to install the `hid` python package, not the `hidapi` package.
+
+When running in the system tray, a red square in the icon means that the script is paused and is not forwarding any data transactions between the keyboard and trackball.
+
+> [!TIP]
+> While running in a terminal, the script will log connection events and errors.
+> Enabling the `--verbose` flag will log all data transactions, which may be useful for debugging.
+> The `--silent` flag will suppress the tray interface and run directly in the foreground without a controlling terminal.
 
 
 
@@ -473,15 +488,7 @@ This feature adds a toggle on the `Data` layer(s) that replaces the number keys 
 # Layers
 ### Base
 ![Base](images/base.png?raw=true)
-Base layer alphas is a modified graphite layout, with home row mods, [magic/repeat keys](#dynamic-keys) on home thumb keys, and [magic punctuation keys](#magic-punctuation) under the right hand vowel cluster.
-
-I find it difficult to press upper row keys with my pinkies and end up alt fingering them with my ring fingers, which introduces some SFBs (`BL`, `BR`) with the default graphite layout. I also find the upper inner index column keys much easier to press, so I have swapped the less common keys placed there with these pinky keys. The `C` and `W` keys have also been swapped to place `C` next to `B` to make the common `B_C` string not a skipgram. Also, I don't like `E` on the ring finger, so `HEIA` is used over `HAEI`.
-
-> [!NOTE]
-> The keymap internally uses a QWERTY layer (specifically, the `_BASIC` layer) for combo tracking, so this `Base` layer can be modified easily without needing any changes to combo code.
-
-> [!WARNING]
-> However, per-key mod-tap settings and Chordal Hold config will still need to be handled separately if home row mods are changed.
+Base layer alphas is a modified graphite layout, with home row mods, [magic/repeat keys](#dynamic-keys) on home thumb keys, and [contextual keys](#contextual-keys) under the right hand vowel cluster.
 
 Many punctuation marks common in prose are accessible through [combos](#combos) near or on the home row. (These combos are accessible on almost every layer.) `Hash` is also included on base layer as I use it as a LaTeX [snippet trigger]((https://gist.github.com/DesyncTheThird/0c7a18dc6bedaf27e2627c07f0c53e17))/(reverse) leader key.
 
@@ -649,6 +656,13 @@ Accessible with `Base` key on `Utility` layer. This layer does not have home row
 
 # Some notes on implementation
 
+### Base Layout
+Some modifications to the graphite layout have been made to suit my personal preferences as follows.
+
+I find it difficult to press upper row keys with my pinkies and have to use my ring fingers for these keys, which introduces some SFBs (`BL`, `BR`) with the default graphite layout. So instead, I have the uncommon letter `Z` on the left side, and the punctuation `;` on the right side (which I prefer using a combo to input anyway). Following this swap, the `C` and `W` keys have also been swapped to place `C` next to `B` to make the common `B_C` string not a skipgram. Also, I don't like `E` on the ring finger, so `HEIA` is used over `HAEI`.
+
+These are all minor changes and do not significantly affect any layout stats in either direction, and can be easily changed as per your own preferences.
+
 ### CS_XXXX Keycodes
 I've had problems in the past with rolling built-in shifted keycodes. For instance, `&=` is a very common inward roll (in LaTeX), but the shift from the ampersand would often persist through to the equals symbol, outputting `&+` instead. (And similar problems with other rolls.)
 
@@ -681,10 +695,10 @@ Precompiled binaries for RP2040 controllers can be found [here](/compiled/). Oth
 
 1. Set up a [local installation of QMK](https://docs.qmk.fm/newbs).
 
-2. Clone this repository into `qmk_firmware\keyboards\crkbd\keymaps`.
+2. Clone this repository into `qmk_firmware/keyboards/crkbd/keymaps`.
 
    ```sh
-   git clone https://github.com/DesyncTheThird/corne-keymap qmk_firmware\keyboards\crkbd\keymaps\desync
+   git clone https://github.com/DesyncTheThird/corne-keymap qmk_firmware/keyboards/crkbd/keymaps/desync
    ```
 
 3. Build the keymap from the [QMK CLI](https://docs.qmk.fm/cli#qmk-cli) with:
@@ -726,3 +740,20 @@ See [here](https://docs.qmk.fm/squeezing_avr) for more ways to save space. (Most
 
 6. OS Setup:
    - Regional layout: English (United Kingdom)
+
+### Trackball
+
+7. Copy the trackball keymap into the nano-2 directory:
+   ```sh
+   cp -r keyboards/crkbd/keymaps/desync/nano-2/ keyboards/ploopyco/nano-2/keymaps/desync/
+   ```
+
+8. Build and flash the keymap:
+   ```sh
+   qmk flash -c -kb ploopyco/nano-2 -km desync
+   ```
+
+> [!WARNING]
+> If you are using a sparse-checkout of the qmk_firmware repository, make sure to include the `ploopyco/ploopyco.c`, `ploopyco/ploopyco.h`, and `ploopyco/post_rules.mk` files, and the `ploopyco/common` directory in your sparse set, or the trackball keymap will fail to compile.
+
+9. Set up the [host-side script](#host-side-setup) to relay messages between the keyboard and trackball.

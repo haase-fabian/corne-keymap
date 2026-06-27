@@ -1,3 +1,5 @@
+/* -*- eval: (apheleia-mode -1); -*- */
+
 #include QMK_KEYBOARD_H
 #include "print.h"
 #include "version.h"
@@ -31,8 +33,8 @@ enum custom_keycodes {
     REP = QK_USER,
     MAGIC,
     NEWSENT,
-    PCTLEFT,
-    PCTRGHT,
+    CTXLEFT,
+    CTXRGHT,
 
     CS_CASE,
     TG_CTRL,
@@ -146,6 +148,7 @@ enum custom_keycodes {
 };
 
 #define TB_D LT(0, KC_D)
+#define TB_O LT(0, KC_O)
 
 // Home row mods
 #define LG_N LGUI_T(KC_N)
@@ -422,14 +425,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                                           //`--------------------------'  `--------------------------'
     ),
 
-
     [_BASE] = LAYOUT( //2
       //,-----------------------------------------------------.                    ,-----------------------------------------------------.
-           KC_ESC,    KC_B,   EUR_L,    KC_D,    KC_W,    KC_Z,                         KC_J,    KC_F,    KC_O,   EUR_U, KC_SCLN, CS_HASH,
+           KC_ESC,    KC_B,   EUR_L,    TB_D,    KC_W,    KC_Z,                         KC_J,    KC_F,    TB_O,   EUR_U, KC_SCLN, CS_HASH,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
           TABLSFT,    LG_N,    LA_R,    LC_T,    LS_S,    KC_G,                         KC_Y,    RS_H,    RC_E,    RA_I,    RG_A, TABRSFT,
       //|--------+--------+--------+--------+--------+--------|                    |--------+--------+--------+--------+--------+--------|
-          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_C,    KC_V,                         KC_K,    KC_P, COM_DOT, KC_QUOT, QUE_EXL, CS_CASE,
+          CS_LCTL,    KC_Q,    KC_X,    KC_M,    KC_C,    KC_V,                         KC_K,    KC_P, CTXLEFT, CTXRGHT, DOT_QUE, CS_CASE,
       //|--------+--------+--------+--------+--------+--------+--------|  |--------+--------+--------+--------+--------+--------+--------|
                                                CS_LT3,  CS_LT2,  CS_LT1,     CS_RT1,  CS_RT2,  CS_RT3
                                           //`--------------------------'  `--------------------------'
@@ -636,7 +638,7 @@ void user_config_sync_handler(uint8_t initiator2target_buffer_size, const void* 
 
 
 //==============================================================================
-// Variables
+// Variables & Helpers
 //==============================================================================
 
 typedef struct {
@@ -761,6 +763,7 @@ static inline bool is_base_hrm(uint16_t keycode) {
         case RG_A:
 
         case TB_D:
+        case TB_O:
             return true;
 
         default:
@@ -803,6 +806,7 @@ static inline bool is_hrm(uint16_t keycode) {
         case RG_A:
 
         case TB_D:
+        case TB_O:
 
         case RS_RPRN:
         case RC_LPRN:
@@ -831,8 +835,8 @@ static inline bool is_magic(uint16_t keycode) {
     return (keycode == CS_LT2 || keycode == CS_RT2);
 }
 
-static inline bool is_magic_punct(uint16_t keycode) {
-    return keycode == PCTLEFT || keycode == PCTRGHT;
+static inline bool is_context_key(uint16_t keycode) {
+    return keycode == CTXLEFT || keycode == CTXRGHT;
 }
 
 static inline bool is_layer_tap(uint16_t keycode) {
@@ -917,6 +921,10 @@ void repeat_bspc(uint16_t num) {
 
 static inline bool ctrl_on(void) {
     return (get_mods() & MOD_BIT(KC_LCTL) || get_mods() & MOD_BIT(KC_RCTL));
+}
+
+static inline bool meta_on(void) {
+    return (get_mods() & MOD_BIT(KC_LALT) || get_mods() & MOD_BIT(KC_RALT));
 }
 
 static inline bool shifted(void) {
@@ -1155,7 +1163,8 @@ static bool process_trackball_keys(uint16_t keycode, keyrecord_t* record) {
             return false;
 
         case TB_D:
-            tap_hold_hid_key(keycode, record, 'S', 's', KC_D);
+        case TB_O:
+            tap_hold_hid_key(keycode, record, 'S', 's', keycode);
             return false;
 
         case ALTTAB:
@@ -1863,67 +1872,67 @@ enum combo_events {
 };
 uint16_t COMBO_LEN = COMBO_LENGTH;
 
-const uint16_t PROGMEM touhou[]       = {    KC_P, CS_HASH,  KC_ESC,          COMBO_END};
-const uint16_t PROGMEM steno[]        = {    KC_P, CS_HASH, KC_SCLN, TABRSFT, COMBO_END};
-const uint16_t PROGMEM numpad[]       = {    KC_O,    KC_P, CS_HASH,          COMBO_END};
-const uint16_t PROGMEM mouse[]        = { KC_SCLN, DOT_QUE,                   COMBO_END};
-const uint16_t PROGMEM mouse2[]       = {    KC_A,    KC_Z,                   COMBO_END};
+const uint16_t PROGMEM touhou[]       = { KC_SCLN, CS_HASH,  KC_ESC,          COMBO_END};
+const uint16_t PROGMEM steno[]        = { KC_SCLN, CS_HASH,    KC_A, TABRSFT, COMBO_END};
+const uint16_t PROGMEM numpad[]       = {    KC_U, KC_SCLN, CS_HASH,          COMBO_END};
+const uint16_t PROGMEM mouse[]        = {    KC_A, DOT_QUE,                   COMBO_END};
+const uint16_t PROGMEM mouse2[]       = {    KC_N,    KC_Q,                   COMBO_END};
 const uint16_t PROGMEM control[]      = { KC_LCTL, CS_CASE,                   COMBO_END};
 const uint16_t PROGMEM backspace[]    = {  CS_RT1,  CS_RT2,                   COMBO_END};
 const uint16_t PROGMEM capsword[]     = { KC_LSFT, TABRSFT,                   COMBO_END};
 const uint16_t PROGMEM transpose[]    = {  KC_SPC,  CS_LT2,                   COMBO_END};
 
-//const uint16_t PROGMEM l_exponent[]     = {KC_W, KC_E, COMBO_END};
-//const uint16_t PROGMEM l_comma[]        = {KC_D, KC_V, COMBO_END};
-//const uint16_t PROGMEM l_dot[]          = {KC_S, KC_D, COMBO_END};
-//const uint16_t PROGMEM l_underscore[]   = {KC_C, KC_V, COMBO_END};
-//const uint16_t PROGMEM l_asterisk[]     = {KC_F, KC_B, COMBO_END};
-//const uint16_t PROGMEM l_equals[]       = {KC_E, KC_R, COMBO_END};
-//const uint16_t PROGMEM l_plus[]         = {KC_F, KC_G, COMBO_END};
-//const uint16_t PROGMEM l_minus[]        = {KC_D, KC_F, COMBO_END};
-//const uint16_t PROGMEM l_new[]          = {KC_X, KC_C, COMBO_END};
-//const uint16_t PROGMEM ampersand[]      = {KC_S, KC_E, COMBO_END};
-//const uint16_t PROGMEM colon[]          = {KC_E, KC_F, COMBO_END};
-//
-//const uint16_t PROGMEM r_exponent[]     = {KC_I, KC_O, COMBO_END};
-//const uint16_t PROGMEM r_comma[]        = {KC_M, KC_K, COMBO_END};
-//const uint16_t PROGMEM r_dot[]          = {KC_K, KC_L, COMBO_END};
-//const uint16_t PROGMEM r_underscore[]   = {KC_M, KC_QUOT, COMBO_END};
-//const uint16_t PROGMEM r_asterisk[]     = {KC_N, KC_J, COMBO_END};
-//const uint16_t PROGMEM r_equals[]       = {KC_U, KC_I, COMBO_END};
-//const uint16_t PROGMEM r_plus[]         = {KC_H, KC_J, COMBO_END};
-//const uint16_t PROGMEM r_minus[]        = {KC_J, KC_K, COMBO_END};
-//const uint16_t PROGMEM r_new[]          = {KC_QUOT, COM_DOT, COMBO_END};
-//const uint16_t PROGMEM semicolon[]      = {KC_J, KC_I, COMBO_END};
-//const uint16_t PROGMEM exclamation[]    = {KC_I, KC_L, COMBO_END};
+const uint16_t PROGMEM l_exponent[]   = {    KC_L,    KC_D,                   COMBO_END};
+const uint16_t PROGMEM l_comma[]      = {    KC_T,    KC_W,                   COMBO_END};
+const uint16_t PROGMEM l_dot[]        = {    KC_R,    KC_T,                   COMBO_END};
+const uint16_t PROGMEM l_underscore[] = {    KC_M,    KC_W,                   COMBO_END};
+const uint16_t PROGMEM l_asterisk[]   = {    KC_S,    KC_V,                   COMBO_END};
+const uint16_t PROGMEM l_equals[]     = {    KC_D,    KC_C,                   COMBO_END};
+const uint16_t PROGMEM l_plus[]       = {    KC_S,    KC_G,                   COMBO_END};
+const uint16_t PROGMEM l_minus[]      = {    KC_T,    KC_S,                   COMBO_END};
+const uint16_t PROGMEM l_newsent[]    = {    KC_X,    KC_T,                   COMBO_END};
+const uint16_t PROGMEM exclamation[]  = {    KC_R,    KC_D,                   COMBO_END};
+const uint16_t PROGMEM colon[]        = {    KC_D,    KC_S,                   COMBO_END};
 
-const uint16_t PROGMEM spc_f1[]       = {  KC_SPC,    KC_Q,                   COMBO_END};
-const uint16_t PROGMEM spc_f2[]       = {  KC_SPC,    KC_W,                   COMBO_END};
-const uint16_t PROGMEM spc_f3[]       = {  KC_SPC,    KC_E,                   COMBO_END};
-const uint16_t PROGMEM spc_f4[]       = {  KC_SPC,    KC_R,                   COMBO_END};
-const uint16_t PROGMEM spc_f5[]       = {  KC_SPC,    KC_T,                   COMBO_END};
+const uint16_t PROGMEM r_exponent[]   = {    KC_O,    KC_U,                   COMBO_END};
+const uint16_t PROGMEM r_comma[]      = {    KC_P,    KC_E,                   COMBO_END};
+const uint16_t PROGMEM r_dot[]        = {    KC_E,    KC_I,                   COMBO_END};
+const uint16_t PROGMEM r_underscore[] = {    KC_P, CTXLEFT,                   COMBO_END};
+const uint16_t PROGMEM r_asterisk[]   = {    KC_K,    KC_H,                   COMBO_END};
+const uint16_t PROGMEM r_equals[]     = {    KC_F,    KC_O,                   COMBO_END};
+const uint16_t PROGMEM r_plus[]       = {    KC_Y,    KC_H,                   COMBO_END};
+const uint16_t PROGMEM r_minus[]      = {    KC_H,    KC_E,                   COMBO_END};
+const uint16_t PROGMEM r_newsent[]    = {    KC_E, CTXRGHT,                   COMBO_END};
+const uint16_t PROGMEM semicolon[]    = {    KC_H,    KC_O,                   COMBO_END};
+const uint16_t PROGMEM ampersand[]    = {    KC_O,    KC_I,                   COMBO_END};
 
-const uint16_t PROGMEM spc_1[]        = {  KC_SPC,    KC_A,                   COMBO_END};
-const uint16_t PROGMEM spc_2[]        = {  KC_SPC,    KC_S,                   COMBO_END};
-const uint16_t PROGMEM spc_3[]        = {  KC_SPC,    KC_D,                   COMBO_END};
-const uint16_t PROGMEM spc_4[]        = {  KC_SPC,    KC_F,                   COMBO_END};
+const uint16_t PROGMEM spc_f1[]       = {  KC_SPC,    KC_Z,                   COMBO_END};
+const uint16_t PROGMEM spc_f2[]       = {  KC_SPC,    KC_L,                   COMBO_END};
+const uint16_t PROGMEM spc_f3[]       = {  KC_SPC,    KC_D,                   COMBO_END};
+const uint16_t PROGMEM spc_f4[]       = {  KC_SPC,    KC_C,                   COMBO_END};
+const uint16_t PROGMEM spc_f5[]       = {  KC_SPC,    KC_B,                   COMBO_END};
+
+const uint16_t PROGMEM spc_1[]        = {  KC_SPC,    KC_N,                   COMBO_END};
+const uint16_t PROGMEM spc_2[]        = {  KC_SPC,    KC_R,                   COMBO_END};
+const uint16_t PROGMEM spc_3[]        = {  KC_SPC,    KC_T,                   COMBO_END};
+const uint16_t PROGMEM spc_4[]        = {  KC_SPC,    KC_S,                   COMBO_END};
 const uint16_t PROGMEM spc_5[]        = {  KC_SPC,    KC_G,                   COMBO_END};
-const uint16_t PROGMEM spc_6[]        = {  KC_SPC,    KC_Z,                   COMBO_END};
+const uint16_t PROGMEM spc_6[]        = {  KC_SPC,    KC_Q,                   COMBO_END};
 const uint16_t PROGMEM spc_7[]        = {  KC_SPC,    KC_X,                   COMBO_END};
-const uint16_t PROGMEM spc_8[]        = {  KC_SPC,    KC_C,                   COMBO_END};
-const uint16_t PROGMEM spc_9[]        = {  KC_SPC,    KC_V,                   COMBO_END};
-const uint16_t PROGMEM spc_0[]        = {  KC_SPC,    KC_B,                   COMBO_END};
+const uint16_t PROGMEM spc_8[]        = {  KC_SPC,    KC_M,                   COMBO_END};
+const uint16_t PROGMEM spc_9[]        = {  KC_SPC,    KC_W,                   COMBO_END};
+const uint16_t PROGMEM spc_0[]        = {  KC_SPC,    KC_V,                   COMBO_END};
 
-const uint16_t PROGMEM bspc_1[]       = {  CS_RT1,    KC_J,                   COMBO_END};
-const uint16_t PROGMEM bspc_2[]       = {  CS_RT1,    KC_K,                   COMBO_END};
-const uint16_t PROGMEM bspc_3[]       = {  CS_RT1,    KC_L,                   COMBO_END};
-const uint16_t PROGMEM bspc_4[]       = {  CS_RT1,    KC_M,                   COMBO_END};
-const uint16_t PROGMEM bspc_5[]       = {  CS_RT1,    KC_QUOT,                COMBO_END};
-const uint16_t PROGMEM bspc_6[]       = {  CS_RT1,    COM_EXL,                COMBO_END};
-const uint16_t PROGMEM bspc_7[]       = {  CS_RT1,    KC_U,                   COMBO_END};
-const uint16_t PROGMEM bspc_8[]       = {  CS_RT1,    KC_I,                   COMBO_END};
-const uint16_t PROGMEM bspc_9[]       = {  CS_RT1,    KC_O,                   COMBO_END};
-const uint16_t PROGMEM bspc_0[]       = {  CS_RT1,    KC_SCLN,                COMBO_END};
+const uint16_t PROGMEM bspc_1[]       = {  CS_RT1,    KC_H,                   COMBO_END};
+const uint16_t PROGMEM bspc_2[]       = {  CS_RT1,    KC_E,                   COMBO_END};
+const uint16_t PROGMEM bspc_3[]       = {  CS_RT1,    KC_I,                   COMBO_END};
+const uint16_t PROGMEM bspc_4[]       = {  CS_RT1,    KC_P,                   COMBO_END};
+const uint16_t PROGMEM bspc_5[]       = {  CS_RT1,    CTXLEFT,                COMBO_END};
+const uint16_t PROGMEM bspc_6[]       = {  CS_RT1,    CTXRGHT,                COMBO_END};
+const uint16_t PROGMEM bspc_7[]       = {  CS_RT1,    KC_F,                   COMBO_END};
+const uint16_t PROGMEM bspc_8[]       = {  CS_RT1,    KC_O,                   COMBO_END};
+const uint16_t PROGMEM bspc_9[]       = {  CS_RT1,    KC_U,                   COMBO_END};
+const uint16_t PROGMEM bspc_0[]       = {  CS_RT1,    KC_A,                   COMBO_END};
 
 ////  Chordic Combos start
 //Common symbols
@@ -2264,8 +2273,7 @@ bool process_mouse_lock(uint16_t keycode, keyrecord_t* record) {
     if ((IS_QK_MOD_TAP(keycode) || IS_QK_LAYER_TAP(keycode)) && !record->tap.count) {
         return true;
     }
-    if (record->event.pressed &&
-        is_layer_locked(_MOUSE) &&
+    if (is_layer_locked(_MOUSE) &&
         record->event.key.row >= 4 &&
         record->event.key.row <= 6) {
         layer_off(_MOUSE);
@@ -2427,6 +2435,11 @@ static bool process_case_lock(uint16_t keycode, keyrecord_t* record) {
     }
 
     if (keycode == CS_CASE) {
+        if (get_mods()) {
+            tap_code(KC_ENT);
+            case_lock_capture_off();
+            return true;
+        }
         if (!case_lock_state.capturing) {
             case_lock_capture_on();
         } else {
@@ -3322,7 +3335,7 @@ typedef struct {
     uint16_t last_key_2;
     uint16_t last_key_3;
     bool dynamic :1;
-    bool magic_punct :1;
+    bool context :1;
 } recent_key_state_t;
 
 static recent_key_state_t recent_key_state = {
@@ -3331,7 +3344,7 @@ static recent_key_state_t recent_key_state = {
     .last_key_2  = KC_NO,
     .last_key_3  = KC_NO,
     .dynamic     = false,
-    .magic_punct = false
+    .context     = false
 };
 
 static inline bool is_last_key(uint16_t keycode) {
@@ -3590,7 +3603,7 @@ static bool process_magic(uint16_t keycode, keyrecord_t* record) {
 
                 case KC_N: cs_send_string_punct("'t "); update_last_keys(KC_SPC,3); break;
                 case KC_R: tap_code(KC_L); update_last_key(KC_L); break;
-                case KC_T: send_string(/*t*/"ment"); update_last_keys(KC_T, 4); break;
+                case KC_T: send_string(/*t*/"ion"); update_last_keys(KC_N, 3); break;
                 case KC_S: tap_code(KC_C); update_last_key(KC_C); break;
                 case KC_G: tap_code(KC_S); update_last_key(KC_S); break;
 
@@ -3605,7 +3618,7 @@ static bool process_magic(uint16_t keycode, keyrecord_t* record) {
                 case KC_O: tap_code(KC_E); update_last_key(KC_E); break;
                 case KC_U: tap_code(KC_I); update_last_key(KC_I); break;
                 case KC_Y: tap_code(KC_P); update_last_key(KC_P); break;
-                case KC_H: send_string(/*h*/"ere"); update_last_keys(KC_E, 3); break;
+                case KC_H: tap_code(KC_Y); update_last_key(KC_Y); break;
                 case KC_E: tap_code(KC_O); update_last_key(KC_O); break;
                 case KC_I: send_string(/*i*/"on"); update_last_keys(KC_N, 2); break;
                 case KC_A: send_string(/*a*/"nd "); update_last_keys(KC_SPC, 3); break;
@@ -3682,15 +3695,16 @@ static bool process_magic(uint16_t keycode, keyrecord_t* record) {
                 case KC_U: tap_code(KC_I); update_last_key(KC_I); break;
 
                 case KC_Y: tap_code(KC_P); update_last_key(KC_P); break;
-                case KC_H: tap_code(KC_Y); update_last_key(KC_Y); break;
+                case KC_H: send_string(/*h*/"ere"); update_last_keys(KC_E, 3); break;
                 case KC_E: tap_code(KC_E); update_last_key(KC_E); break;
-                case KC_I: tap_code(KC_U); update_last_key(KC_U); break;
+                case KC_I: send_string(/*i*/"ng "); update_last_keys(KC_SPC, 3); break;
                 case KC_A: send_string(/*a*/"ph"); update_last_keys(KC_H, 2); break;
 
                 case KC_K: tap_code(KC_Y); update_last_key(KC_Y); break;
                 case KC_P: tap_code(KC_H); update_last_key(KC_H); break;
 
                 // Left hand overrides
+                case KC_T: tap_code(KC_T); update_last_key(KC_T); break;
                 case KC_X: send_string(/*x*/"es"); update_last_keys(KC_S, 2); break;
                 case KC_V: send_string(/*v*/"er"); update_last_keys(KC_R, 2); break;
                 case KC_W: send_string(/*w*/"ith"); update_last_keys(KC_H, 3); break;
@@ -3734,9 +3748,20 @@ static bool process_magic(uint16_t keycode, keyrecord_t* record) {
     return true;
 }
 
-static bool process_punctuation_space(uint16_t keycode, keyrecord_t* record) {
-    if (is_last_key(KC_SPC) && (recent_key_state.dynamic || recent_key_state.magic_punct)) {
+// static bool magic_space = false;
+
+// static bool process_magic_space(uint16_t keycode, keyrecord_t* record) {
+//     if (!magic_space) {
+//         return false;
+//     }
+// }
+
+static bool replace_space = false;
+
+static bool process_punctuation_space(uint16_t keycode, keyrecord_t *record) {
+    if (is_last_key(KC_SPC) && (recent_key_state.dynamic || recent_key_state.context)) {
         switch (keycode) {
+            case CS_RT3:
             case KC_DOT:
             case CS_DOT:
             case KC_COMM:
@@ -3754,17 +3779,26 @@ static bool process_punctuation_space(uint16_t keycode, keyrecord_t* record) {
 
             case KC_SCLN:
             case CS_SCLN:
+                replace_space = true;
                 tap_code(KC_BSPC);
         }
     }
     return true;
 }
 
-
+static void process_replace_space(uint16_t keycode, keyrecord_t *record) {
+    if (replace_space) {
+        tap_code(KC_SPC);
+        replace_space = false;
+        update_last_key(KC_SPC);
+    }
+}
 
 //==============================================================================
-// Magic punctuation
+// Context Keys
 //==============================================================================
+
+#define CONTEXT_RESOLVE_DELAY 250
 
 typedef enum {
     JUST,       // Match keycode
@@ -3797,29 +3831,38 @@ typedef struct {
 } keymatch_rule_t;
 
 static const keymatch_rule_t match_rules[] = {
-    { EITHER, { JUST, KC_N    }, { JUST, KC_T    }, /*n*/"'t ",  { true, KC_SPC,  3 } },
-    { EITHER, { JUST, KC_N    }, { JUST, KC_B    }, /*n*/".b. ", { true, KC_SPC,  4 } },
-    { LEFT,   { JUST, KC_I    }, { JUST, KC_E    }, /*i*/".e. ", { true, KC_SPC,  4 } },
-    { LEFT,   { JUST, KC_A    }, { JUST, KC_M    }, /*a*/".m.",  { true, KC_DOT,  3 } },
-    { EITHER, { JUST, KC_P    }, { JUST, KC_M    }, /*p*/".m.",  { true, KC_DOT,  3 } },
-    { EITHER, { ANY_SPACE     }, { ANY_SPACE     }, /*⎵*/"- ",   { true, KC_SPC,  2 } },
-    { RIGHT,  { JUST, KC_E    }, { JUST, KC_G    }, /*e*/".g. ", { true, KC_SPC,  4 } },
-    { EITHER, { ANY_KEY       }, { JUST, KC_ENT  }, /*-*/";",    { false            } },
-    { EITHER, { ANY_KEY       }, { JUST, CS_LT3  }, /*-*/";",    { false            } },
-    { LEFT,   { JUST, KC_S    }, { ANY_SPACE     }, /*s*/"'",    { false            } },
-    { EITHER, { ANY_LETTER    }, { JUST, KC_D    }, /*-*/"'d ",  { true, KC_SPC,  3 } },
-    { EITHER, { ANY_LETTER    }, { JUST, KC_L    }, /*-*/"'ll ", { true, KC_SPC,  4 } },
-    { EITHER, { ANY_LETTER    }, { JUST, KC_V    }, /*-*/"'ve ", { true, KC_SPC,  4 } },
-    { EITHER, { ANY_LETTER    }, { JUST, KC_M    }, /*-*/"'m ",  { true, KC_SPC,  3 } },
-    { EITHER, { ANY_LETTER    }, { JUST, KC_S    }, /*-*/"'s ",  { true, KC_SPC,  3 } },
-    { EITHER, { ANY_LETTER    }, { JUST, KC_R    }, /*-*/"'re ", { true, KC_SPC,  4 } },
-    { RIGHT,  { JUST, KC_E    }, { JUST, KC_T    }, /*e*/"tc. ", { true, KC_SPC,  4 } },
+    { EITHER, { JUST, KC_N    }, { JUST, KC_T   }, /*n*/"'t ",    { true, KC_SPC,  3 } },
+    { EITHER, { JUST, KC_N    }, { JUST, KC_B   }, /*n*/".b. ",   { true, KC_SPC,  4 } },
+    { LEFT,   { JUST, KC_I    }, { JUST, KC_E   }, /*i*/".e. ",   { true, KC_SPC,  4 } },
+    { LEFT,   { JUST, KC_I    }, { JUST, KC_T   }, /*i*/".e. ",   { true, KC_SPC,  4 } },
+    { LEFT,   { JUST, KC_A    }, { JUST, KC_M   }, /*a*/".m.",    { true, KC_DOT,  3 } },
+    { EITHER, { JUST, KC_P    }, { JUST, KC_M   }, /*p*/".m.",    { true, KC_DOT,  3 } },
+    { EITHER, { ANY_SPACE     }, { ANY_SPACE    }, /*⎵*/"- ",     { true, KC_SPC,  2 } },
+    { RIGHT,  { JUST, KC_E    }, { JUST, KC_G   }, /*e*/".g. ",   { true, KC_SPC,  4 } },
+    { RIGHT,  { JUST, KC_E    }, { JUST, KC_T   }, /*e*/"tc. ",   { true, KC_SPC,  4 } },
+    { EITHER, { ANY_KEY       }, { JUST, KC_ENT }, /*-*/";",      { false            } },
+    { EITHER, { ANY_KEY       }, { JUST, CS_LT3 }, /*-*/";",      { false            } },
+    { LEFT,   { JUST, KC_I    }, { JUST, KC_S   }, /*i*/"t's ",   { true, KC_SPC,  4 } },
+    { LEFT,   { JUST, KC_Y    }, { JUST, KC_D   }, /*y*/"ou'd ",  { true, KC_SPC,  5 } },
+    { LEFT,   { JUST, KC_Y    }, { JUST, KC_V   }, /*y*/"ou've ", { true, KC_SPC,  6 } },
+    { LEFT,   { JUST, KC_Y    }, { JUST, KC_L   }, /*y*/"ou'll ", { true, KC_SPC,  6 } },
+    { LEFT,   { JUST, KC_W    }, { JUST, KC_S   }, /*w*/"ho's ",  { true, KC_SPC,  5 } },
+    { LEFT,   { JUST, KC_W    }, { JUST, KC_D   }, /*w*/"ho'd ",  { true, KC_SPC,  5 } },
+    { LEFT,   { JUST, KC_W    }, { JUST, KC_V   }, /*w*/"ho've ", { true, KC_SPC,  6 } },
+    { LEFT,   { JUST, KC_W    }, { JUST, KC_L   }, /*w*/"ho'll ", { true, KC_SPC,  6 } },
+    { LEFT,   { JUST, KC_S    }, { ANY_SPACE    }, /*s*/"'",      { false            } },
+    { EITHER, { ANY_LETTER    }, { JUST, KC_D   }, /*-*/"'d ",    { true, KC_SPC,  3 } },
+    { EITHER, { ANY_LETTER    }, { JUST, KC_L   }, /*-*/"'ll ",   { true, KC_SPC,  4 } },
+    { EITHER, { ANY_LETTER    }, { JUST, KC_V   }, /*-*/"'ve ",   { true, KC_SPC,  4 } },
+    { EITHER, { ANY_LETTER    }, { JUST, KC_M   }, /*-*/"'m ",    { true, KC_SPC,  3 } },
+    { EITHER, { ANY_LETTER    }, { JUST, KC_S   }, /*-*/"'s ",    { true, KC_SPC,  3 } },
+    { EITHER, { ANY_LETTER    }, { JUST, KC_R   }, /*-*/"'re ",   { true, KC_SPC,  4 } },
 
     // Double taps and rolls
-    { LEFT,   { JUST, PCTLEFT }, { IMMEDIATE     }, "''",        { true, KC_QUOT, 2 } }, // -> [-]''
-    { LEFT,   { JUST, PCTRGHT }, { IMMEDIATE     }, "--",        { true, KC_MINS, 2 } }, // -> [-]--
-    { RIGHT,  { JUST, PCTLEFT }, { IMMEDIATE     }, "--",        { true, KC_MINS, 2 } }, // -> [-]--
-    { RIGHT,  { JUST, PCTRGHT }, { IMMEDIATE     }, ", ",        { true, KC_SPC,  2 } }, // -> [-],
+    { LEFT,   { JUST, CTXLEFT }, { IMMEDIATE    }, "''",          { true, KC_QUOT, 2 } },
+    { LEFT,   { JUST, CTXRGHT }, { IMMEDIATE    }, "--",          { true, KC_MINS, 2 } },
+    { RIGHT,  { JUST, CTXLEFT }, { IMMEDIATE    }, "--",          { true, KC_MINS, 2 } },
+    { RIGHT,  { JUST, CTXRGHT }, { IMMEDIATE    }, ", ",          { true, KC_SPC,  2 } },
 };
 
 static bool pattern_match_key(keymatch_t keymatch, uint16_t keycode) {
@@ -3837,26 +3880,26 @@ static bool pattern_match_key(keymatch_t keymatch, uint16_t keycode) {
                                 keycode == CS_LT1 || keycode == TABLSFT ||
                                 keycode == TABRSFT;
         case ANY_LETTER: return is_alpha(keycode) || is_magic(keycode);
-        case ANY_KEY:    return !is_magic_punct(keycode) && keycode != KC_NO;
+        case ANY_KEY:    return !is_context_key(keycode) && keycode != KC_NO;
         default:         return false;
     }
 }
 
-static inline void update_magic_punctuation_buffer(uint16_t keycode) {
-    if (!is_magic_punct(keycode)) {
+static inline void update_context_buffer(uint16_t keycode) {
+    if (!is_context_key(keycode)) {
         magic_state.active = NONE;
     }
     magic_state.last_key = magic_state.current;
     magic_state.current = keycode;
 }
 
-static inline void reset_magic_punctuation_buffer(void) {
+static inline void reset_context_buffer(void) {
     magic_state.active = NONE;
     magic_state.last_key = KC_NO;
     magic_state.current = KC_NO;
 }
 
-static inline void resolve_magic_punctuation_fallback(void) {
+static inline void resolve_context_key_fallback(void) {
     cancel_deferred_exec(magic_state.token);
     if (magic_state.active == LEFT) {
         cs_tap_code(KC_QUOT);
@@ -3867,27 +3910,27 @@ static inline void resolve_magic_punctuation_fallback(void) {
     }
 }
 
-uint32_t PCTLEFT_fallback(uint32_t trigger_time, void *cb_arg) {
+uint32_t CTXLEFT_fallback(uint32_t trigger_time, void *cb_arg) {
     cs_tap_code(KC_QUOT);
     update_last_key(KC_QUOT);
-    reset_magic_punctuation_buffer();
+    reset_context_buffer();
     return 0;
 }
 
-uint32_t PCTRGHT_fallback(uint32_t trigger_time, void *cb_arg) {
+uint32_t CTXRGHT_fallback(uint32_t trigger_time, void *cb_arg) {
     cs_tap_code(KC_COMM);
     update_last_key(KC_COMM);
-    reset_magic_punctuation_buffer();
+    reset_context_buffer();
     return 0;
 }
 
-static inline bool apply_magic_punctuation_rule(size_t i) {
+static inline bool apply_context_rule(size_t i) {
     keymatch_rule_t const *rule = &match_rules[i];
 
-    recent_key_state.magic_punct = true;
+    recent_key_state.context = true;
 
     cs_send_string_punct(rule->output);
-    reset_magic_punctuation_buffer();
+    reset_context_buffer();
     cancel_deferred_exec(magic_state.token);
     if (rule->track.consume_next) {
         update_last_keys(rule->track.keycode, rule->track.length);
@@ -3896,7 +3939,7 @@ static inline bool apply_magic_punctuation_rule(size_t i) {
     return !rule->track.consume_next;
 }
 
-static bool process_magic_punctuation(uint16_t keycode, keyrecord_t* record) {
+static bool process_context_keys(uint16_t keycode, keyrecord_t* record) {
     if (!record->event.pressed) {
         return true;
     }
@@ -3904,37 +3947,41 @@ static bool process_magic_punctuation(uint16_t keycode, keyrecord_t* record) {
         return true;
     }
 
+    if (!is_bspc(keycode) && magic_log.valid) {
+        reset_magic_log();
+    }
+
     if (is_bspc(keycode)) {
-        reset_magic_punctuation_buffer();
+        reset_context_buffer();
     }
 
     switch (keycode) {
-        case PCTLEFT:
+        case CTXLEFT:
             if (shifted()) {
                 cs_tap_code16(LSFT(KC_QUOT));
                 return true;
             }
-            if (ctrl_on()) {
+            if (ctrl_on() || meta_on()) {
                 tap_code16(KC_DQUO);
                 return true;
             }
             magic_state.active = LEFT;
             cancel_deferred_exec(magic_state.token);
-            magic_state.token = defer_exec(500, PCTLEFT_fallback, NULL);
+            magic_state.token = defer_exec(CONTEXT_RESOLVE_DELAY, CTXLEFT_fallback, NULL);
             break;
 
-        case PCTRGHT:
+        case CTXRGHT:
             if (shifted()) {
                 cs_tap_code16(LSFT(KC_NUHS));
                 return true;
             }
-            if (ctrl_on()) {
+            if (ctrl_on() || meta_on()) {
                 tap_code16(KC_COMM);
                 return true;
             }
             magic_state.active = RIGHT;
             cancel_deferred_exec(magic_state.token);
-            magic_state.token = defer_exec(500, PCTRGHT_fallback, NULL);
+            magic_state.token = defer_exec(CONTEXT_RESOLVE_DELAY, CTXRGHT_fallback, NULL);
             break;
 
         default:
@@ -3949,43 +3996,43 @@ static bool process_magic_punctuation(uint16_t keycode, keyrecord_t* record) {
             continue;
         }
 
-        const bool immediate = rule->next.kind == IMMEDIATE && is_magic_punct(keycode) &&
+        const bool immediate = rule->next.kind == IMMEDIATE && is_context_key(keycode) &&
             pattern_match_key(rule->prev, magic_state.current);
         const bool sequential = pattern_match_key(rule->prev, magic_state.last_key) &&
             pattern_match_key(rule->next, keycode);
 
         if (immediate) {
             reset_magic_log();
-            return apply_magic_punctuation_rule(i);
+            return apply_context_rule(i);
         }
         if (sequential) {
             update_magic_log();
-            return apply_magic_punctuation_rule(i);
+            return apply_context_rule(i);
         }
     }
 
-    recent_key_state.magic_punct = false;
+    recent_key_state.context = false;
 
     if (!magic_state.token) {
-        update_magic_punctuation_buffer(keycode);
+        update_context_buffer(keycode);
         return true;
     }
 
-    if (!is_magic_punct(keycode)) {
+    if (!is_context_key(keycode)) {
         cancel_deferred_exec(magic_state.token);
-        resolve_magic_punctuation_fallback();
-        reset_magic_punctuation_buffer();
-        update_magic_punctuation_buffer(keycode);
+        resolve_context_key_fallback();
+        reset_context_buffer();
+        update_context_buffer(keycode);
         return true;
     }
     if (keycode == magic_state.current) {
         cancel_deferred_exec(magic_state.token);
-        resolve_magic_punctuation_fallback();
-        reset_magic_punctuation_buffer();
+        resolve_context_key_fallback();
+        reset_context_buffer();
         return true;
     }
 
-    update_magic_punctuation_buffer(keycode);
+    update_context_buffer(keycode);
     return true;
 }
 
@@ -4006,6 +4053,8 @@ static uint32_t ctrl_linger_callback(uint32_t trigger_time, void *cb_arg) {
     return 0;
 }
 
+#define LINGERING_MOD_TIMEOUT 500
+
 static bool process_lingering_mods(uint16_t keycode, keyrecord_t* record) {
     if (!record->event.pressed) {
         return true;
@@ -4013,7 +4062,7 @@ static bool process_lingering_mods(uint16_t keycode, keyrecord_t* record) {
 
     if (keycode == CS_LCTL) {
         ctrl_linger = true;
-        defer_exec(500, ctrl_linger_callback, NULL);
+        defer_exec(LINGERING_MOD_TIMEOUT, ctrl_linger_callback, NULL);
         clear_oneshot_mods();
         return true;
     }
@@ -4205,12 +4254,16 @@ static bool process_clock_controls(uint16_t keycode, keyrecord_t* record) {
 // Events
 //==============================================================================
 
+void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
+    process_replace_space(keycode, record);
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t* record) {
     if (!process_case_lock(keycode, record)) { return false; }
     if (!process_cycling_macros(keycode, record)) { return false; }
     if (!process_capsword(keycode, record)) { return false; }
     if (!process_punctuation_space(keycode, record)) { return false; }
-    if (!process_magic_punctuation(keycode, record)) { return false; }
+    if (!process_context_keys(keycode, record)) { return false; }
     // Reactive features go before key tracking
     if (!process_key_tracking(keycode, record)) { return false; }
     if (!process_lingering_mods(keycode, record)) { return false; }
@@ -5168,7 +5221,7 @@ static void render_right_thumb(const char* progmem_data) {
 }
 
 static void render_overlays(void) {
-    if (IS_LAYER_ON(_UTILITY) || IS_LAYER_ON(_TOUHOU)){
+    if (IS_LAYER_ON(_UTILITY) || IS_LAYER_ON(_TOUHOU)) {
         return;
     }
 
